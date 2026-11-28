@@ -53,3 +53,7 @@ Bản thiết kế tối giản cũ (màu `#0F766E`, cấm bóng đổ) được
 | Q-39 | Link sản phẩm đầu vào mẫu | Dùng `https://shopee.vn/product/123/456` làm giá trị đã dán ở các màn Link Paste Field (Filled/Success, mời đăng ký). Chỉ là chuỗi minh họa đúng host được nhận | Bảng dữ liệu mẫu không có link đầu vào; tránh chữ giữ chỗ |
 | Q-40 | Mã frame Homepage | Frame trang 05 đặt `[H-xx]` (H-01…H-05), vì `U-01` thuộc `/login` trong inventory | PO duyệt 2026-11-29 |
 | Q-41 | Ghi chú dev | Không đặt ghi chú dev ("Minh họa, đọc từ API"…) trong giao diện; chuyển thành annotation ngoài frame | PO duyệt 2026-11-29 |
+| Q-42 | Màu badge tiền | `Đã xác nhận` = xanh dương nhạt (`primary-subtle` + `primary-text`: đang giữ, chưa rút được); chỉ `Có thể rút` dùng xanh lá; `Đã chi trả` = xám đậm (`color/body` nền, chữ trắng); `Đang chờ` vàng, `Đã hủy` đỏ | PO duyệt Homepage 2026-11-29; tránh hai trạng thái cùng màu xanh lá |
+| Q-43 | Tab bar mobile thành viên | 5 tab: Trang chủ · Link · Đơn · Ví · Tài khoản (bỏ tab Rút, vì Rút vào từ Ví). Tab Tài khoản mở bottom sheet/menu tài khoản, không có route `/account` | PO duyệt 2026-11-29; không bịa route. Q-12 vẫn đúng (không có Rút ở menu chính). `docs/01-tong-quan.md` có nhắc tab Rút: PO cần cập nhật |
+| Q-44 | Nhãn số "đang khóa" | Hiển thị là "Đang chờ chi trả" kèm "Yêu cầu rút #18"; dùng nhất quán ở Ví, Rút tiền, Admin | PO duyệt 2026-11-29 |
+
