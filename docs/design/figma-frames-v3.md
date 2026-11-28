@@ -22,3 +22,15 @@ Mã `H-xx` (không dùng `U-01`, vì `U-01` là `/login`), xem Q-40.
 
 ## 07 - User App (page `1:8`)
 `[U-06] Links`, `[U-07] Orders`, `[U-08] Order detail` (panel/sheet), `[U-09] Wallet`, `[U-10] Withdraw`, `[U-11] Add bank account` (dialog/sheet), `[NAV] Account menu`: 64 frame, 2 cỡ mỗi trạng thái.
+
+## 08 - Admin (page `1:9`)
+`[A-01]…[A-10]` Desktop 1440; A-02, A-03, A-05 có thêm Desktop 1024. Hộp thoại là frame 900 cao có scrim.
+
+## 09 - System States (page `1:10`)
+S-01 404 · S-02 500 · S-03 Offline · S-04 Hết phiên · S-05 Bảo trì · S-06 Điều khoản (bản nháp) · S-07 Quyền riêng tư (bản nháp) · S-08 Giới hạn tốc độ · S-09 Banner đồng bộ: mỗi màn Desktop và Mobile.
+
+## 10 - User Flows / 11 - Prototype
+Flow starting points trang 11: F1 `148:18399` · F2 `148:19206` · F3 `148:19869` · F4 `148:20409` · F5 `148:20601` · F6 `148:21334`.
+
+## 14 - Roadmap v2 / 15 - Proposals
+Roadmap v2: TikTok Shop, iOS 393, Android 412. Proposals (Q-28): A-11 Cài đặt, A-12 Key Muse AI, A-13 Nhật ký, A-14 Nhập CSV, U-12 Khiếu nại.

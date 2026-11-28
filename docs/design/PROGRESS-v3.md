@@ -15,7 +15,12 @@ Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong fi
 - [x] Lô 5 Homepage (Claude tự dựng; PO duyệt có điều kiện 2026-11-29, đã xử lý 10 điểm): [H-01…H-07] + 8 trạng thái Codex [H-08…H-15] (H-14 Claude hoàn thiện, Q-45)
 - [x] Lô 6 Auth: 40 frame (U-01 6 · U-02 4 · U-03 3 · U-04 2 · U-05 5 trạng thái × Desktop/Mobile), builder lưu ở `99 - Scratch`
 - [x] Lô 7 User App: 64 frame (U-06 Links 6 · U-07 Đơn 5 · U-08 Chi tiết đơn 4 · U-09 Ví 5 · U-10 Rút tiền 7 · U-11 Thêm TK 4 · NAV menu tài khoản 1, × 2 cỡ); 0 fill rời, 0 layer mặc định, 1927 instance liên kết
-- [~] Lô 8 Admin: đang làm
+- [x] Lô 8 Admin: 41 frame (A-01 3 · A-02 6 gồm 1024 · A-03 6 · A-04 2 · A-05 10 · A-06 3 · A-07 2 · A-08 2 · A-09 3 · A-10 4); 1024 cho A-02, A-03, A-05 (Q-33)
+- [x] Lô 9 System States: 18 frame (S-01…S-09 × Desktop/Mobile)
+- [x] Lô 10 User Flows: 6 sơ đồ F1…F6, mỗi bước là siêu liên kết tới frame thật
+- [x] Lô 11 Prototype + Motion: 38 node trang 11, 6 Flow starting point, 31 reaction (Dissolve 200 ms ease-out); Motion Spec trang 12
+- [x] Lô 12 Roadmap v2: 4 frame (TikTok Shop desktop/mobile, app iOS 393, Android 412) + nút Tải ứng dụng, nhãn "v2 – CHƯA TRIỂN KHAI"
+- [x] Lô 13 Handoff, Proposals (A-11…A-14, U-12), Cover, dọn `99 - Scratch`; audit cả file
 - [ ] 4 Patterns + IA · [ ] 5 Homepage · [ ] 6 Auth · [ ] 7a/b/c User App
 - [ ] 8 Admin · [ ] 9 System States · [ ] 10 User Flows · [ ] 11 Prototype + Motion · [ ] 12a/b Roadmap v2 · [ ] 13 Handoff/Proposals/Cover
 
@@ -40,6 +45,10 @@ Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong fi
 | 4 | 12 frame | 0 | 0 | 0 | 0 |
 | 5 | 15 frame | 0 | 0 | 0 | 0 |
 | 3b/3c | 10 section, 77 set | 0 | 0 | 0 | 1 |
+| 6 Auth | 40 frame | 0 | 0 | 0 | 2 |
+| 7 User App | 64 frame | 0 | 0 | 0 | 3 |
+| 8 Admin | 41 frame | 0 | 0 | 0 | 2 |
+| 9–15 | 18+6+38+1+5+1+6 | 0 | 0 | 0 | 1 |
 
 ## Chấm thẩm mỹ tổng thể (bắt buộc từ 2026-11-29)
 Mỗi lô màn hình: đặt ảnh full-page cạnh mốc v2 (`F9j60hceMWa7Hyn0K48TEO`) và chấm từng section: phân tầng nền, lưới 1440/768/390, phân cấp chữ, minh họa, footer. v3 phải tốt hơn v2 ở mọi section; không chỉ đếm lỗi kỹ thuật. Lỗi bố cục (cắt section, trống mảng lớn, tràn chữ, nút sai loại) là P0.
@@ -48,3 +57,17 @@ Mỗi lô màn hình: đặt ảnh full-page cạnh mốc v2 (`F9j60hceMWa7Hyn0K
 - - Trang 02: sau khi sửa component (Footer, Stepper, Hero, Wallet…), các set bị xếp lại lưới nhưng chưa dàn lại layout tài liệu của từng Section (việc dọn ở Lô 13).
 - Mode Dark của collection Semantic chỉ là bản sao Light (Figma tự sao khi tạo mode); tài liệu đã cảnh báo, chưa trong phạm vi.
 - Một số khoảng cách trong layer tài liệu trang 01 là số trực tiếp, chưa bind variable (chỉ ảnh hưởng frame tài liệu).
+
+## Audit toàn file (2026-11-29, sau khi sửa)
+Hex rời 0 · instance bị detach 0 · layer tên mặc định 0 · chữ không có text style 0 · khoảng 9.957 instance liên kết, khoảng 43.000 node. Trang 02: các Section đã dàn lại không chồng nhau.
+
+## Việc PO cần cập nhật (không sửa trong lượt này)
+- `docs/01-tong-quan.md`: ghi TikTok Shop và app là v2 (Q-27); tab Rút ở mobile bỏ, thay Tài khoản (Q-43); nhãn "Đang khóa" thành "Đang chờ chi trả" (Q-44).
+- Q-25: `backend/app/modules/links/service.py` chỉ nhận `shopee.vn`/`www.shopee.vn`; nếu muốn nhận `s.shopee.vn` hoặc `shope.ee` phải sửa mã, không phải thiết kế.
+
+## Giới hạn thêm
+- Script dựng trang (builder) lưu tạm ở `99 - Scratch` đã bị xóa khi dọn; muốn sinh lại hàng loạt phải viết lại.
+- Prototype chỉ bấm được nhánh chính; nhánh lỗi và nhập liệu không bấm được (Q-23).
+- Chưa kiểm tra bằng trình đọc màn hình; chưa chạy kiểm tra tương phản tự động cho mọi frame.
+- Mode Dark của Semantic chỉ là bản sao Light.
+- Prototype trang 11 là bản sao frame: sửa frame gốc ở trang 05–09 thì phải nhân bản lại.
