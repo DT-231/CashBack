@@ -14,7 +14,7 @@ Bản thiết kế tối giản cũ (màu `#0F766E`, cấm bóng đổ) được
 | Q-08 | "Tổng đã nhận/đã chi trả" | Không đưa vào card ví (`/me/wallet` không có trường này). Chỉ có ở badge "Đã chi trả" trong lịch sử | Không bịa dữ liệu |
 | Q-09 | Nút "Rút tiền" trong mã đang vô hiệu "Sắp có" (`WalletPage`); `/withdraw` đã có | Thiết kế nút bật (hiện `/withdraw` đã tồn tại); có trạng thái disabled khi dưới ngưỡng / có yêu cầu mở / `withdrawals_disabled` | Khớp `08-api.md` |
 | Q-10 | Footer: không có trang Điều khoản/Quyền riêng tư | Giữ đúng tên 2 trang, gắn nhãn "đang chờ luật sư duyệt", link vô hiệu | PO-INBOX #5, T-064 |
-| Q-11 | FAQ route | Không có; dùng 3 câu hỏi nhanh trong section "Cách nhận hoàn tiền", không có mục menu FAQ | Không bịa route |
+| Q-11 | FAQ route | Không có route riêng; 3 câu hỏi nhanh nằm trong section "Cách nhận hoàn tiền" (anchor `#faq`). **Cập nhật 2026-11-29 (PO):** header khách có mục "Câu hỏi thường gặp" cuộn tới `#faq`; menu thành viên không có mục này | Không bịa route; PO yêu cầu ở lượt duyệt Homepage |
 | Q-12 | Menu "Rút tiền" | Không thêm vào menu chính (vào qua Ví); `/withdraw` có trên thanh tab mobile của thành viên | Giữ menu gọn như brief |
 | Q-13 | Cam đỏ gần Shopee | Coral chỉ làm chấm/nền nhỏ trên trang Proposals, không có trên homepage chính | R-02, brief |
 | Q-14 | Rủi ro thương hiệu | Chữ "Shopee" chỉ ở dạng chữ thường; footer có dòng miễn trừ "CashBack không phải là Shopee hay đối tác chính thức của Shopee". **R-02** (điều khoản Shopee về chia hoa hồng) chưa được xác nhận bằng văn bản: nếu Shopee cấm, cả sản phẩm phải đổi, không chỉ thiết kế | `10-rui-ro.md` R-02 |
@@ -32,7 +32,7 @@ Bản thiết kế tối giản cũ (màu `#0F766E`, cấm bóng đổ) được
 | Q-22 | Không vẽ do chưa có API | Nhật ký thao tác admin, trạng thái email/Telegram trong Health, lịch sử cập nhật cookie | Không có endpoint tương ứng |
 | Q-23 | Prototype | Khung là bản sao trên trang 12, hotspot trong suốt trên nút, Dissolve 200 ms ease-out, 3 luồng có điểm bắt đầu | Prototype Figma chỉ nối khung cùng trang; không nối nhánh lỗi/nhập liệu |
 | Q-24 | Bảng dữ liệu | Dựng từ layer theo mẫu "Table (composed)" thay vì instance `Table Row` | Cần badge và nút trong ô; `Table Row` chỉ chứa chữ (vẫn có trong trang 02) |
-| Q-25 | `PROMPT_figma_fix.md` | Không có trong repo; làm các điểm chính được nêu: nút Rút tiền Primary, bỏ chữ giữ chỗ lộ ra, Success cho Link Paste Field + Toast, FAQ chỉ mở câu đầu, link rút gọn `s.shopee.vn` (links/service.py) và `shope.ee` (client.py) | Theo prompt |
+| Q-25 | `PROMPT_figma_fix.md` | Không có trong repo; làm các điểm chính được nêu: nút Rút tiền Primary, bỏ chữ giữ chỗ lộ ra, Success cho Link Paste Field + Toast, FAQ chỉ mở câu đầu. **Cập nhật 2026-11-29:** `links/service.py` chỉ nhận host `shopee.vn` và `www.shopee.vn` (từ chối `s.shopee.vn`, không nhắc `shope.ee`), nên UI chỉ ghi `shopee.vn`, không ghi `s.shopee.vn` / `shope.ee` | Khớp mã `backend/app/modules/links/service.py` dòng 63-66 |
 | Q-26 | Nút Danger | Thêm `Type=Danger` vào Button (đỏ `#B42318`, chữ trắng 6,5:1) cho khóa tài khoản, xác nhận gian lận | Cần hành động hủy hoại có dấu hiệu riêng; vẫn chỉ một nút Primary mỗi màn |
 
 ## Lô v3 (file `8Dgxz00WOPIaFrkZGTKLEU`)
@@ -50,3 +50,6 @@ Bản thiết kế tối giản cũ (màu `#0F766E`, cấm bóng đổ) được
 | Q-36 | Cách duyệt | Q-28…Q-35 lấy theo đề xuất ở báo cáo Lô 1 vì PO yêu cầu dựng lại từ đầu; PO có thể đảo ngược ở lô sau | Tiến độ |
 | Q-37 | `Button` có `Icon Position` (VARIANT Left/Right) thay vì BOOLEAN `Icon Right` | Figma không cho BOOLEAN đổi thứ tự layer an toàn; 96 variant | Tránh kẹt khi dựng |
 | Q-38 | Câu lỗi mặc định của `Link Paste Field` ngắn ("Link này không thuộc cửa hàng được hỗ trợ."), câu chi tiết nêu host đặt bằng override TEXT ở từng màn | Component trung lập store (Q-27) | v2 thêm TikTok không đổi component |
+| Q-39 | Link sản phẩm đầu vào mẫu | Dùng `https://shopee.vn/product/123/456` làm giá trị đã dán ở các màn Link Paste Field (Filled/Success, mời đăng ký). Chỉ là chuỗi minh họa đúng host được nhận | Bảng dữ liệu mẫu không có link đầu vào; tránh chữ giữ chỗ |
+| Q-40 | Mã frame Homepage | Frame trang 05 đặt `[H-xx]` (H-01…H-05), vì `U-01` thuộc `/login` trong inventory | PO duyệt 2026-11-29 |
+| Q-41 | Ghi chú dev | Không đặt ghi chú dev ("Minh họa, đọc từ API"…) trong giao diện; chuyển thành annotation ngoài frame | PO duyệt 2026-11-29 |
