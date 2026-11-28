@@ -10,7 +10,9 @@ QUY TẮC CỨNG:
 - Tên layer tiếng Anh có nghĩa (không `Frame 12`); nội dung tiếng Việt thật, không lorem ipsum, không chữ giữ chỗ. Tiền định dạng `1.250.000 ₫`. "60% hoa hồng của đơn", không "hoàn 60%" trơ trọi. Không logo Shopee/TikTok. Một nút Primary mỗi màn.
 - Dữ liệu mẫu CHỈ theo `docs/design/PROGRESS-v3.md` mục "Dữ liệu mẫu duy nhất" (user01@example.com; ví 250.000 ₫ có thể rút / 24.225 ₫ chờ xác nhận / 100.000 ₫ đang khóa; link cashback.vn/go/k7m2p9; đơn ···4821; TK •••• 6789).
 - Page context reset mỗi lần gọi use_figma: setCurrentPageAsync tối đa một lần mỗi call. Đặt node cấp trang cách nhau ≥ 120, không chồng nhau, không để ở (0,0) chồng nhau.
-- Thiếu component cần dùng → DỪNG ở phần đó và báo, không vẽ rời.
+- Thiếu component cần dùng: nếu nó nằm trong danh sách lô này hoặc lô trước thì DỰNG NGAY nó trước rồi dùng (đúng thứ tự phụ thuộc); chỉ báo khi nó không thuộc phạm vi nào. Không vẽ rời layer thay cho instance.
+- CHỐNG DỪNG SỚM: bạn chỉ được kết thúc khi MỌI mục của lô đã xong và đã tự kiểm. Không dừng để hỏi, không dừng vì một quyết định kỹ thuật nhỏ (tự chọn phương án hợp lý, ghi một dòng vào báo cáo). Làm theo thứ tự, từng component set một, tự kiểm cấu trúc sau mỗi nhóm. Câu CUỐI CÙNG của báo cáo phải đúng chuỗi `LÔ_XONG_100%` khi và chỉ khi xong 100% và đã chụp ảnh kiểm; nếu chưa xong thì KHÔNG in chuỗi đó mà liệt kê phần còn lại.
+- Quyết định sẵn cho các điểm hay làm kẹt: vị trí icon trái/phải của Button dùng VARIANT property `Icon Position` (Left/Right) thay vì BOOLEAN; lỗi screenshot trắng sau khi bind nền Section: bỏ qua, chụp khung con/component set để kiểm; Section không cần fill (để trống).
 - Trạng thái giao tiếp: Success dùng success-*, lỗi dùng error-*; chữ Muted chỉ trên nền surface trắng.
 ĐẦU RA bắt buộc: (1) danh sách frame/component set đã tạo kèm node-id, (2) screenshot (node-id) đã chụp kiểm từng nhóm, (3) tự kiểm: số hex rời = 0, số layer tên mặc định = 0, mọi instance còn liên kết component, (4) điểm chưa làm/không chắc. Báo trung thực, không nói xong khi chưa chụp ảnh kiểm.
 KHÔNG: sửa repo code, đọc .env, gọi Shopee/Facebook live, ghi file Figma cũ, xóa frame đã nghiệm thu, tạo file mới.
