@@ -45,3 +45,14 @@
 | I Footer | `/login`, `/register`, `/forgot-password`; trang Điều khoản/Quyền riêng tư chưa có (T-064) | `SiteFooter` (mới) |
 
 Trạng thái tiền ↔ mã: Đang chờ = `refund_state: pending` (đơn `PENDING`); Đã xác nhận = đơn `COMPLETED` còn trong `hold_days`, `expected_release_at` do backend trả; Có thể rút = `available`; Đã chi trả = `paid_out`; Đã hủy / trả hàng = `cancelled` / `reversed`; "Đang khóa cho yêu cầu rút" = `held_vnd`.
+
+## Component mới (v2.0) ↔ React
+| Component Figma (trang 02) | Component React đề xuất | Màn dùng |
+|---|---|---|
+| Toast, Alert Banner | `Toast`, `Alert` (đã có `Alert` trong `components/ui`) | mọi màn |
+| Password Field, Password Strength, OTP Input, Select Field, Textarea, Checkbox, Toggle | `PasswordField`, `PasswordStrength`, `OtpInput`, `SelectField`, `Textarea`, `Checkbox`, `Toggle` | Auth, Rút tiền, Admin |
+| Tab Item, Filter Chip, Stat Card, Table Row, Timeline Item, Skeleton, Avatar | `Tabs`, `FilterChip`, `StatCard`, `DataTable`, `Timeline`, `Skeleton`, `Avatar` | Orders, Admin |
+| Dialog, Bottom Sheet, Dropdown Menu, Menu Item | `Dialog`, `BottomSheet`, `DropdownMenu` | Admin (xác nhận + lý do), mobile |
+| Tab Bar, Sidebar, Sidebar Item, Page Header | `TabBar`, `AdminSidebar`, `PageHeader` | Member mobile, Admin |
+| Bank Account Card, Key Value Row, Copy Field, QR Block | `BankAccountCard`, `KeyValueRow`, `CopyField`, `QrBlock` | Rút tiền, MFA |
+Biến thể nút mới: `Type=Danger` (6 trạng thái) → class `.button.danger`.

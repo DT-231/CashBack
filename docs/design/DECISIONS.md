@@ -20,3 +20,17 @@ Bản thiết kế tối giản cũ (màu `#0F766E`, cấm bóng đổ) được
 | Q-14 | Rủi ro thương hiệu | Chữ "Shopee" chỉ ở dạng chữ thường; footer có dòng miễn trừ "CashBack không phải là Shopee hay đối tác chính thức của Shopee". **R-02** (điều khoản Shopee về chia hoa hồng) chưa được xác nhận bằng văn bản: nếu Shopee cấm, cả sản phẩm phải đổi, không chỉ thiết kế | `10-rui-ro.md` R-02 |
 | Q-15 | Font | **Be Vietnam Pro** nếu có trong Figma; không thì Inter | Brief |
 | Q-16 | Tên nhánh | Brief ghi `design/homepage`; làm từ `design/figma` đang có, tạo nhánh `design/homepage` khi commit | Không động `main` |
+
+## Lô full-system (v2.0)
+| # | Vấn đề | Phương án chọn | Lý do |
+|---|---|---|---|
+| Q-17 | Vai staff | Không thiết kế; khu quản trị chỉ cho admin | `AdminLayout` chỉ cho `role === "admin"`; docs/02 nói staff cần UI riêng nhưng chưa có |
+| Q-18 | Chi tiết đơn (người dùng và admin) | Vẽ nhưng gắn nhãn ĐỀ XUẤT (bottom sheet / drawer), chỉ dùng trường của dòng danh sách | Chưa có route/API chi tiết đơn |
+| Q-19 | Dữ liệu mẫu | Người dùng `user01@example.com`; ví 250.000 ₫ có thể rút, 24.225 ₫ chờ, 100.000 ₫ đang khóa (khớp yêu cầu rút #18); mã link `k7m2p9`; domain `cashback.vn` là mẫu | Nhất quán xuyên màn; domain chưa chốt (PO-INBOX #3). Homepage member cũng đổi từ 70.000 ₫ sang 250.000 ₫ |
+| Q-20 | TOTP ở từng thao tác admin | TOTP chỉ ở đầu phiên (`/admin/mfa`); hộp thoại hành động dùng xác nhận + lý do bắt buộc | Mã hiện có `mfa_required` mức phiên, không hỏi lại. Nếu PO muốn TOTP từng thao tác: đổi backend rồi thêm `OTP Input` vào `Dialog` (component đã có) |
+| Q-21 | Đăng ký thành công | Màn "Kiểm tra email của bạn" (xác minh trong 24 giờ) | docs/04 luồng 1 yêu cầu xác minh; mã hiện hiển thị "Tài khoản đã được tạo, vui lòng đăng nhập" |
+| Q-22 | Không vẽ do chưa có API | Nhật ký thao tác admin, trạng thái email/Telegram trong Health, lịch sử cập nhật cookie | Không có endpoint tương ứng |
+| Q-23 | Prototype | Khung là bản sao trên trang 12, hotspot trong suốt trên nút, Dissolve 200 ms ease-out, 3 luồng có điểm bắt đầu | Prototype Figma chỉ nối khung cùng trang; không nối nhánh lỗi/nhập liệu |
+| Q-24 | Bảng dữ liệu | Dựng từ layer theo mẫu "Table (composed)" thay vì instance `Table Row` | Cần badge và nút trong ô; `Table Row` chỉ chứa chữ (vẫn có trong trang 02) |
+| Q-25 | `PROMPT_figma_fix.md` | Không có trong repo; làm các điểm chính được nêu: nút Rút tiền Primary, bỏ chữ giữ chỗ lộ ra, Success cho Link Paste Field + Toast, FAQ chỉ mở câu đầu, link rút gọn `s.shopee.vn` (links/service.py) và `shope.ee` (client.py) | Theo prompt |
+| Q-26 | Nút Danger | Thêm `Type=Danger` vào Button (đỏ `#B42318`, chữ trắng 6,5:1) cho khóa tài khoản, xác nhận gian lận | Cần hành động hủy hoại có dấu hiệu riêng; vẫn chỉ một nút Primary mỗi màn |
