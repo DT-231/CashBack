@@ -1,0 +1,34 @@
+# PROGRESS v3 – CashBack – Product Design v3
+
+**Figma:** https://www.figma.com/design/8Dgxz00WOPIaFrkZGTKLEU · fileKey `8Dgxz00WOPIaFrkZGTKLEU` · plan DT (`team::1510926121295308364`, seat Full)
+File cũ `F9j60hceMWa7Hyn0K48TEO`: **chỉ đọc**. Font Be Vietnam Pro: xác nhận có (Thin…Black, 2026-11-28).
+
+Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong file v3, làm tiếp lô đầu tiên chưa tick.
+
+## Lô
+- [x] Lô 0: preflight + `lessons-v2.md`
+- [x] Lô 1: báo cáo, PO duyệt (2026-11-28)
+- [~] Lô 2: tạo file + 17 trang (xong); Foundations (đang làm)
+- [ ] Lô 3a/3b/3c Components · [ ] 4 Patterns + IA · [ ] 5 Homepage · [ ] 6 Auth · [ ] 7a/b/c User App
+- [ ] 8 Admin · [ ] 9 System States · [ ] 10 User Flows · [ ] 11 Prototype + Motion · [ ] 12a/b Roadmap v2 · [ ] 13 Handoff/Proposals/Cover
+
+## Trang (node id)
+00 `0:1` · 01 `1:2` · 02 `1:3` · 03 `1:4` · 04 `1:5` · 05 `1:6` · 06 `1:7` · 07 `1:8` · 08 `1:9` · 09 `1:10` · 10 `1:11` · 11 `1:12` · 12 `1:13` · 13 `1:14` · 14 `1:15` · 15 `1:16` · 99 `1:17`
+
+## Dữ liệu mẫu duy nhất (Q-19) – mọi màn phải dùng đúng bảng này
+| Mục | Giá trị |
+|---|---|
+| Người dùng | `user01@example.com` |
+| Ví | Có thể rút **250.000 ₫** · Chờ xác nhận **24.225 ₫** · Đang khóa **100.000 ₫** (khớp yêu cầu rút #18) |
+| Mã link | `k7m2p9` → `cashback.vn/go/k7m2p9` (domain là mẫu) |
+| Đơn | `order_ref` chỉ 4 ký tự cuối, ví dụ `···4821`; không có tên sản phẩm (Q-30) |
+| Tài khoản NH | `•••• 6789`, tên TK in hoa không dấu |
+| Số cấu hình | 60% · 7 ngày · 100.000 ₫ · 48 giờ: ghi chú "dữ liệu minh họa, UI đọc từ API" |
+
+## Chất lượng đo được (cập nhật mỗi lô)
+| Lô | Frame | Hex rời | Detached | Layer tên mặc định | Vòng sửa |
+|---|---|---|---|---|---|
+| 2 | – | – | – | – | – |
+
+## Chưa làm / giới hạn
+(điền khi có)

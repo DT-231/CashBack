@@ -1,0 +1,61 @@
+# Bài học từ Figma v2 (chỉ đọc) → áp dụng cho v3
+
+Nguồn: file `F9j60hceMWa7Hyn0K48TEO` (đọc qua Figma MCP, **không ghi**), `PROGRESS.md`, `DECISIONS.md` (Q-01…Q-26), `figma-frames.md`, `screen-inventory.md`, `tokens.md`, `DESIGN.md`. Ngày: 2026-11-28.
+
+## 1. Kết quả preflight (Lô 0)
+| Mục | Kết quả |
+|---|---|
+| `codex --version` | `codex-cli 0.172.0` |
+| Cách giao việc | `codex exec [OPTIONS] [PROMPT]`; cờ cần: `-s/--sandbox`, `-m`, `-c`, `--skip-git-repo-check`; prompt qua đối số hoặc stdin |
+| Codex ↔ Figma MCP | Có (`figma` OAuth, `https://mcp.figma.com/mcp`). `whoami` OK. **Phải gọi `create_session` trước `get_metadata`**: Codex sẽ từ chối nếu brief cấm mọi thao tác ghi, nên brief phải nói rõ cho phép `create_session` |
+| Codex đọc file v2 | Có: liệt kê được 21 trang (Codex, 16.871 token) |
+| Claude đọc file v2 | Có: `get_metadata` trang 02 OK |
+| Quyền ghi | **Chưa kiểm** (Lô 0 cấm tạo file). Sẽ chứng minh bằng `create_new_file` ở Lô 2 |
+| Plan | `DT` `team::1510926121295308364`, seat **Full**, tier `student`, admin. Plan kia chỉ seat View. Tier student: chưa biết giới hạn rate/quota MCP, theo dõi ở Lô 2–3 |
+| Font Be Vietnam Pro | **Chưa xác nhận trực tiếp** (cần `loadFontAsync` trong file v3). Bằng chứng gián tiếp: v2 đã dùng (DESIGN.md). Máy local không cài font (`fc-list` = 0) nhưng Figma dùng Google Fonts nên không ảnh hưởng. Xác nhận ở Lô 2; không có thì Inter (Q-15) |
+| Cảnh báo Codex | MCP `moc-duc-elementor` (localhost WordPress) lỗi kết nối mỗi lần chạy: ồn log, không ảnh hưởng. Hai MCP cục bộ khác (figwright, playwright) không dùng |
+
+## 2. Hiện trạng file v2 (đã đếm)
+- **21 trang**, trong đó 8 trang **không có trong PROGRESS/tài liệu**: `20 - v3 Home`, `21 - v3 App`, `22 - v3 Admin`, `29 - v3 Assets`, `24 - CashBack Dashboard / System`, `25 - User Dashboard / ACRU`, `26 - Admin Dashboard / ACRU`, `27 - Website`. Là các lần thử khác, không được tài liệu hóa. **Không dùng, không sửa, không xóa.**
+- Trang 02 có ~40 component set, tài liệu đặt thành frame `Doc/<Tên>` xếp dọc rất dài (trục y tới ~20.000), tọa độ tuyệt đối.
+- Button: 5 Type (Primary, Secondary, Ghost, **Danger**, **Accent**) × 6 trạng thái = 30 variant. Accent (nút "Lấy mã" voucher) không có căn cứ nghiệp vụ.
+- Có component lọt từ ý tưởng không có căn cứ: `Voucher Card`, `Product Card` (chip "Hoàn ~… ₫" coral), `Promotion Banner`. Đây là lý do coral/“Ưu đãi” từng rò vào trang chính.
+- `Store Card` chỉ có Shopee và đặt cứng; `Status Badge` đúng 5 trạng thái tiền nhưng **không có** badge cho rút tiền, tài khoản, health, cờ gian lận.
+- `Table Row` chỉ chứa chữ nên bảng dữ liệu phải dựng bằng layer rời (Q-24) → khó bảo trì, dễ "detached".
+- Sidebar admin: 9 variant nguyên chiều cao (260×720) chỉ để đổi mục active.
+
+## 3. Giữ ý tưởng (đúng, dùng lại về nội dung, **dựng lại sạch**)
+1. Danh sách màn + trạng thái trong `screen-inventory.md` (U-01…U-12, A-01…A-10, S-xx): đây là nguồn kiểm kê chuẩn.
+2. Microcopy lỗi đã khớp mã (login/register/verify/reset/withdraw…), câu trung tính ở quên mật khẩu, "24–48 giờ" khi chưa thấy đơn.
+3. Q-02/03/04 (tương phản), Q-07 (ví 3 số, "Đã xác nhận" thuộc đơn), Q-08, Q-09 (nút Rút tiền bật, có disabled), Q-10, Q-11, Q-12, Q-14, Q-17…Q-22, Q-26.
+4. Quy ước tên frame `[U-06] Links / Mobile / Vừa tạo`, dòng "Căn cứ" dưới mỗi hàng, cặp token màu đã kiểm.
+5. Mobile 390 là bản chính; tab bar Link·Đơn·Ví·Rút; bottom sheet thay dialog trên mobile; admin dùng "xác nhận + lý do" (Q-20).
+6. Bộ icon Lucide 1.75 (≈58 icon): dùng làm checklist icon cần có, vẽ lại SVG.
+
+## 4. Lỗi phải tránh (rút từ "Chưa làm / giới hạn" và từ quan sát file)
+| # | Lỗi v2 | Cách v3 phòng |
+|---|---|---|
+| L1 | Prototype chỉ 3/6 luồng, luồng 2, 4, 6 chỉ có sơ đồ | Lô 11 làm đủ 6 luồng, mỗi luồng có Flow starting point + nhánh lỗi chính; sơ đồ nào cũng trỏ frame thật |
+| L2 | Hero/khoảng cách section/footer mobile chỉ chỉnh nhẹ | Lô 5 có checklist nhịp 4/8 và kiểm 3 cỡ bằng screenshot thật, không nghiệm thu khi chưa nhìn ảnh |
+| L3 | Admin chỉ 2 màn có bản 1024 | Mọi màn admin chính có 1024 (xem Q-33); dialog/drawer chỉ cần 1440 |
+| L4 | Không kiểm trình đọc màn hình, không kiểm tương phản tự động toàn frame | Script đo tương phản theo cặp token; ghi rõ "chưa test screen reader" ở báo cáo cuối nếu vẫn chưa |
+| L5 | Bảng dựng từ layer rời (Q-24) | Làm `Data Table` thật: Row có slot cho badge/nút (INSTANCE_SWAP + BOOLEAN), Header, Sort, Footer phân trang |
+| L6 | Component ý tưởng (Voucher/Product/Promo) nằm ở trang 02 lẫn component thật | Trang 02 **chỉ** component có căn cứ; ý tưởng sang trang 15 Proposals, dựng từ instance |
+| L7 | Store hard-code | Mọi component có `Store` (INSTANCE_SWAP + TEXT) và BOOLEAN `Show store` (Q-27) |
+| L8 | Tài liệu component ở frame `Doc/…` rải dọc 20.000px | Mỗi nhóm một section ngang có lưới, mô tả trong panel component, mục lục ở đầu trang 02 |
+| L9 | Khi tạo instance, thuộc tính chữ lấy mặc định của variant đầu (DESIGN.md) | Quy tắc cứng trong brief: luôn set lại mọi TEXT property; kiểm bằng script quét chữ trùng mẫu |
+| L10 | Không có số liệu chất lượng | Mỗi lô chạy script đếm: hex rời, instance bị detach, layer tên mặc định; ghi vào PROGRESS-v3 |
+| L11 | Trang không tài liệu hóa (20–29) gây rối | v3 cấm trang không có trong bảng mục 3 của prompt; `99 - Scratch` dọn ở Lô 13 |
+| L12 | Dữ liệu mẫu lệch giữa màn (từng 70.000 vs 250.000) | Một bảng dữ liệu mẫu duy nhất (Q-19) lưu trong PROGRESS-v3, Codex phải trích từ đó |
+| L13 | Mã hiện chỉ có `/me/orders` với `product_name = null`, `order_ref` 4 ký tự cuối | Hàng đơn không bịa tên sản phẩm; xem Q-30 |
+| L14 | Badge chỉ 5 trạng thái tiền, còn trạng thái khác dùng màu tạm | Thêm `Withdrawal Status`, `Account Status`, `Health Status`, `Flag Status` (cùng khung với `Status Badge`) |
+
+## 5. Trạng thái / màn còn thiếu so với tài liệu
+- **Có trong `08-api.md` nhưng không có trong inventory v2 và chưa có mã** (grep backend/frontend không thấy): `GET/PUT /admin/settings` (tỷ lệ, ngưỡng, hold_days), `POST/DELETE /admin/agent-keys` (key Muse AI), `GET /admin/audit-logs`, `POST /me/claims` (khiếu nại "mua rồi chưa thấy đơn", `04` luồng 7), `POST /admin/imports/orders-csv`. → Q-28.
+- Trạng thái rút tiền `processing` (05) không có trong luồng admin v2.
+- Trạng thái `degraded` của cookie (05) và `partial` sync (09) chưa có hiển thị riêng.
+- Banner "sync không healthy → tiền có thể vào chậm" cho người dùng (09): v2 chỉ có ở Alert chung, thiếu component `Inline Banner` chuyên dụng (yêu cầu 4.3).
+- Màn hình `reset/verify` đủ; chưa có màn "đang bị giới hạn tốc độ" dạng toàn trang (chỉ có lỗi trường).
+- Trạng thái "Tính năng rút tiền tắt" (`withdrawals_disabled`) có trong inventory, cần frame riêng ở Rút tiền.
+- Phân trang / tìm kiếm / lọc ngày chưa có component (`Pagination`, `Search Field`, `Date Range Filter`).
+- Mobile admin dưới 1024: chỉ ghi chú hành vi (giữ như v2, đã chốt trong brief).

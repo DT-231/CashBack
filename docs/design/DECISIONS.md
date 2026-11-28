@@ -34,3 +34,17 @@ Bản thiết kế tối giản cũ (màu `#0F766E`, cấm bóng đổ) được
 | Q-24 | Bảng dữ liệu | Dựng từ layer theo mẫu "Table (composed)" thay vì instance `Table Row` | Cần badge và nút trong ô; `Table Row` chỉ chứa chữ (vẫn có trong trang 02) |
 | Q-25 | `PROMPT_figma_fix.md` | Không có trong repo; làm các điểm chính được nêu: nút Rút tiền Primary, bỏ chữ giữ chỗ lộ ra, Success cho Link Paste Field + Toast, FAQ chỉ mở câu đầu, link rút gọn `s.shopee.vn` (links/service.py) và `shope.ee` (client.py) | Theo prompt |
 | Q-26 | Nút Danger | Thêm `Type=Danger` vào Button (đỏ `#B42318`, chữ trắng 6,5:1) cho khóa tài khoản, xác nhận gian lận | Cần hành động hủy hoại có dấu hiệu riêng; vẫn chỉ một nút Primary mỗi màn |
+
+## Lô v3 (file `8Dgxz00WOPIaFrkZGTKLEU`)
+| # | Vấn đề | Phương án chọn | Lý do |
+|---|---|---|---|
+| Q-27 | TikTok Shop và App mobile | **v2**, chỉ ở trang 14 "Roadmap v2" nhãn "v2 – CHƯA TRIỂN KHAI". Thay một phần Q-06. **PO cần cập nhật `docs/01-tong-quan.md`** (mục Won't) | PO xác nhận 2026-11-28 |
+| Q-28 | `/admin/settings`, `/admin/agent-keys`, `/admin/audit-logs`, `/me/claims`, `imports/orders-csv` có trong `08-api.md` nhưng chưa có mã | Trang 15 Proposals, nhãn ĐỀ XUẤT; nâng lên MVP nếu PO yêu cầu | Không bịa route |
+| Q-29 | Font | Be Vietnam Pro có trong Figma (đã kiểm) | Q-15 |
+| Q-30 | `/me/orders` trả `product_name=null`, `order_ref` 4 ký tự cuối | Hàng đơn: "Đơn ···4821 · ngày · số tiền · badge", không bịa tên SP | Khớp API |
+| Q-31 | 8 trang thử cũ (20–29) trong file v2 | Không đụng; PO tự dọn | File cũ chỉ đọc |
+| Q-32 | Prototype chỉ nối frame cùng trang | Bản sao instance ở trang 11, có nhãn trỏ về frame gốc (giữ Q-23) | Giới hạn Figma |
+| Q-33 | Admin 1024 | Mọi màn admin chính ở trạng thái chính; dialog/drawer chỉ 1440 | Phủ rộng hơn v2 (2 màn) |
+| Q-34 | Tên nhánh | `design/full-system-v3` tạo từ `design/full-system` khi commit; không commit file chưa theo dõi không liên quan | Brief |
+| Q-35 | `processing`, cookie `degraded`, sync `partial` | Thêm badge riêng + Inline Banner | docs/05, 09 |
+| Q-36 | Cách duyệt | Q-28…Q-35 lấy theo đề xuất ở báo cáo Lô 1 vì PO yêu cầu dựng lại từ đầu; PO có thể đảo ngược ở lô sau | Tiến độ |
