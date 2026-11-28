@@ -48,3 +48,5 @@ Bản thiết kế tối giản cũ (màu `#0F766E`, cấm bóng đổ) được
 | Q-34 | Tên nhánh | `design/full-system-v3` tạo từ `design/full-system` khi commit; không commit file chưa theo dõi không liên quan | Brief |
 | Q-35 | `processing`, cookie `degraded`, sync `partial` | Thêm badge riêng + Inline Banner | docs/05, 09 |
 | Q-36 | Cách duyệt | Q-28…Q-35 lấy theo đề xuất ở báo cáo Lô 1 vì PO yêu cầu dựng lại từ đầu; PO có thể đảo ngược ở lô sau | Tiến độ |
+| Q-37 | `Button` có `Icon Position` (VARIANT Left/Right) thay vì BOOLEAN `Icon Right` | Figma không cho BOOLEAN đổi thứ tự layer an toàn; 96 variant | Tránh kẹt khi dựng |
+| Q-38 | Câu lỗi mặc định của `Link Paste Field` ngắn ("Link này không thuộc cửa hàng được hỗ trợ."), câu chi tiết nêu host đặt bằng override TEXT ở từng màn | Component trung lập store (Q-27) | v2 thêm TikTok không đổi component |
