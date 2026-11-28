@@ -8,8 +8,9 @@ Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong fi
 ## Lô
 - [x] Lô 0: preflight + `lessons-v2.md`
 - [x] Lô 1: báo cáo, PO duyệt (2026-11-28)
-- [~] Lô 2: tạo file + 17 trang (xong); Foundations (đang làm)
-- [ ] Lô 3a/3b/3c Components · [ ] 4 Patterns + IA · [ ] 5 Homepage · [ ] 6 Auth · [ ] 7a/b/c User App
+- [x] Lô 2: file + 17 trang + Foundations (11 section, 107 variables, 16 text style, 2 effect, 4 grid; 1 vòng; audit: 365 node, 0 fill rời, 0 layer mặc định, 172/172 chữ có style)
+- [~] Lô 3a Components (Icons·Actions·Inputs·Feedback): đang làm
+- [ ] Lô 3b, 3c Components · [ ] 4 Patterns + IA · [ ] 5 Homepage · [ ] 6 Auth · [ ] 7a/b/c User App
 - [ ] 8 Admin · [ ] 9 System States · [ ] 10 User Flows · [ ] 11 Prototype + Motion · [ ] 12a/b Roadmap v2 · [ ] 13 Handoff/Proposals/Cover
 
 ## Trang (node id)
@@ -28,7 +29,8 @@ Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong fi
 ## Chất lượng đo được (cập nhật mỗi lô)
 | Lô | Frame | Hex rời | Detached | Layer tên mặc định | Vòng sửa |
 |---|---|---|---|---|---|
-| 2 | – | – | – | – | – |
+| 2 | 11 section | 0 | 0 | 0 | 1 |
 
 ## Chưa làm / giới hạn
-(điền khi có)
+- Mode Dark của collection Semantic chỉ là bản sao Light (Figma tự sao khi tạo mode); tài liệu đã cảnh báo, chưa trong phạm vi.
+- Một số khoảng cách trong layer tài liệu trang 01 là số trực tiếp, chưa bind variable (chỉ ảnh hưởng frame tài liệu).
