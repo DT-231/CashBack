@@ -56,4 +56,5 @@ Bản thiết kế tối giản cũ (màu `#0F766E`, cấm bóng đổ) được
 | Q-42 | Màu badge tiền | `Đã xác nhận` = xanh dương nhạt (`primary-subtle` + `primary-text`: đang giữ, chưa rút được); chỉ `Có thể rút` dùng xanh lá; `Đã chi trả` = xám đậm (`color/body` nền, chữ trắng); `Đang chờ` vàng, `Đã hủy` đỏ | PO duyệt Homepage 2026-11-29; tránh hai trạng thái cùng màu xanh lá |
 | Q-43 | Tab bar mobile thành viên | 5 tab: Trang chủ · Link · Đơn · Ví · Tài khoản (bỏ tab Rút, vì Rút vào từ Ví). Tab Tài khoản mở bottom sheet/menu tài khoản, không có route `/account` | PO duyệt 2026-11-29; không bịa route. Q-12 vẫn đúng (không có Rút ở menu chính). `docs/01-tong-quan.md` có nhắc tab Rút: PO cần cập nhật |
 | Q-44 | Nhãn số "đang khóa" | Hiển thị là "Đang chờ chi trả" kèm "Yêu cầu rút #18"; dùng nhất quán ở Ví, Rút tiền, Admin | PO duyệt 2026-11-29 |
+| Q-45 | Banner lỗi trong khối dữ liệu | `Inline Banner` chỉ có SyncDelayed/SyncPartial/Maintenance; lỗi tải dữ liệu dùng `Alert Banner` Type=Error (có nút Thử lại) | Không thêm variant ngoài phạm vi; Codex dừng vì brief cấm sửa trang 02 |
 

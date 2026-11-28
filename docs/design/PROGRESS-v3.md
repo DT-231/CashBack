@@ -12,8 +12,10 @@ Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong fi
 - [x] Lô 3a Components (Icons 61 · Actions · Inputs · Feedback): 23 component set; audit 0 fill rời, 0 layer mặc định, 0 chữ không style, 227 instance liên kết; 4 lượt Codex (3 lượt đầu dừng sớm vì brief quá lớn/thứ tự phụ thuộc sai, lượt resume hoàn tất)
 - [x] Lô 3b-1 Data display · 3b-2 Navigation/Overlays · 3c Layout/Domain: trang 02 có 77 component set, 0 mô tả thiếu, 3613 instance, 0 detached; vòng sửa 1 (gán style cho 205 chữ, bind 60 fill trắng vào color/surface)
 - [x] Lô 4 Patterns (trang 03, 9 frame) + IA (trang 04, 3 frame): 0 hex rời, 0 layer mặc định, 163 instance liên kết
-- [~] Lô 5 Homepage: dựng lại lần 2 bằng Claude (không dùng Codex) theo phản hồi PO 2026-11-29: 5 frame `[H-01…H-05]` (Desktop Khách, Desktop Đã đăng nhập, Mobile Khách, Mobile Đã đăng nhập, Mobile mời đăng ký). Tablet 768 và 8 trạng thái form/dữ liệu chưa dựng lại (đã xóa bản cũ). CHỜ PO DUYỆT THẨM MỸ
-- [ ] Lô 6 Auth · 7a/b/c User App: DỪNG theo lệnh PO; trang 06 (5 frame) và 07 (47 frame) là bản dở của lượt bị ngắt, chưa nghiệm thu
+- [x] Lô 5 Homepage (Claude tự dựng; PO duyệt có điều kiện 2026-11-29, đã xử lý 10 điểm): [H-01…H-07] + 8 trạng thái Codex [H-08…H-15] (H-14 Claude hoàn thiện, Q-45)
+- [x] Lô 6 Auth: 40 frame (U-01 6 · U-02 4 · U-03 3 · U-04 2 · U-05 5 trạng thái × Desktop/Mobile), builder lưu ở `99 - Scratch`
+- [x] Lô 7 User App: 64 frame (U-06 Links 6 · U-07 Đơn 5 · U-08 Chi tiết đơn 4 · U-09 Ví 5 · U-10 Rút tiền 7 · U-11 Thêm TK 4 · NAV menu tài khoản 1, × 2 cỡ); 0 fill rời, 0 layer mặc định, 1927 instance liên kết
+- [~] Lô 8 Admin: đang làm
 - [ ] 4 Patterns + IA · [ ] 5 Homepage · [ ] 6 Auth · [ ] 7a/b/c User App
 - [ ] 8 Admin · [ ] 9 System States · [ ] 10 User Flows · [ ] 11 Prototype + Motion · [ ] 12a/b Roadmap v2 · [ ] 13 Handoff/Proposals/Cover
 
@@ -43,7 +45,6 @@ Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong fi
 Mỗi lô màn hình: đặt ảnh full-page cạnh mốc v2 (`F9j60hceMWa7Hyn0K48TEO`) và chấm từng section: phân tầng nền, lưới 1440/768/390, phân cấp chữ, minh họa, footer. v3 phải tốt hơn v2 ở mọi section; không chỉ đếm lỗi kỹ thuật. Lỗi bố cục (cắt section, trống mảng lớn, tràn chữ, nút sai loại) là P0.
 
 ## Chưa làm / giới hạn
-- Homepage: chưa dựng Tablet 768 và các trạng thái form/dữ liệu (focus, lỗi, đang gửi, thành công, trống, đang tải, lỗi, mất mạng) sau lần dựng lại.
-- Trang 06 (5 frame) và 07 (47 frame) là bản dở của lượt Codex bị ngắt, chưa nghiệm thu, sẽ dựng lại theo chuẩn mới.
+- - Trang 02: sau khi sửa component (Footer, Stepper, Hero, Wallet…), các set bị xếp lại lưới nhưng chưa dàn lại layout tài liệu của từng Section (việc dọn ở Lô 13).
 - Mode Dark của collection Semantic chỉ là bản sao Light (Figma tự sao khi tạo mode); tài liệu đã cảnh báo, chưa trong phạm vi.
 - Một số khoảng cách trong layer tài liệu trang 01 là số trực tiếp, chưa bind variable (chỉ ảnh hưởng frame tài liệu).

@@ -16,3 +16,9 @@ Figma: https://www.figma.com/design/8Dgxz00WOPIaFrkZGTKLEU
 | [H-12…H-15] Mobile / Dữ liệu / Trống · Đang tải · Lỗi · Mất mạng | (Codex, Lô 5S) | trạng thái danh sách link + ví |
 
 Mã `H-xx` (không dùng `U-01`, vì `U-01` là `/login`), xem Q-40.
+
+## 06 - Auth (page `1:7`)
+`[U-01] Login`, `[U-02] Register`, `[U-03] Verify email`, `[U-04] Forgot password`, `[U-05] Reset password`: mỗi trạng thái 2 frame `Desktop 1440` và `Mobile 390` (40 frame). Tên frame = `[mã] màn / cỡ / trạng thái`.
+
+## 07 - User App (page `1:8`)
+`[U-06] Links`, `[U-07] Orders`, `[U-08] Order detail` (panel/sheet), `[U-09] Wallet`, `[U-10] Withdraw`, `[U-11] Add bank account` (dialog/sheet), `[NAV] Account menu`: 64 frame, 2 cỡ mỗi trạng thái.
