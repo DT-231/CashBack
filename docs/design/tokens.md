@@ -1,0 +1,47 @@
+# Token Figma ↔ CSS ↔ `frontend/src/app/globals.css`
+
+`globals.css` hiện **chưa có token**: chỉ có màu cứng (`#08734f`, `#f4f7f5`, `#d4e0d9`…), `Arial`, bo góc 6/12 và bóng `0 2px 8px`. Cột "Biến CSS" là tên đề xuất (code syntax WEB đã đặt trong Figma). Việc chuyển `globals.css` sang token là task frontend riêng, chưa làm ở đây.
+
+## Màu (collection Semantic, alias từ Primitives)
+| Token Figma | Biến CSS | Hex | Thay cho trong globals.css |
+|---|---|---|---|
+| color/primary | `--color-primary` | `#3858F5` | `.button` nền `#08734f` |
+| color/primary-text | `--color-primary-text` | `#2F4BE0` | `a` màu `#075e42`, `.button:hover` |
+| color/primary-subtle | `--color-primary-subtle` | `#E8EDFF` | `.button.secondary` nền `#e1eee7` |
+| color/secondary | `--color-secondary` | `#172C4D` | (mới) footer, khối tối |
+| color/accent | `--color-accent` | `#B8F2D5` | (mới) nền hoàn tiền |
+| color/accent-subtle | `--color-accent-subtle` | `#E9FAF1` | (mới) |
+| color/highlight, highlight-subtle, highlight-text | `--color-highlight*` | `#FF8067` `#FFF0EB` `#C2410C` | chỉ cho Proposals |
+| color/background | `--color-background` | `#F5F7FF` | `:root` nền `#f4f7f5` |
+| color/surface | `--color-surface` | `#FFFFFF` | `.panel`, `.topbar` |
+| color/text/heading | `--color-text-heading` | `#19233D` | `color: #172b24` |
+| color/text/body | `--color-text-body` | `#586174` | |
+| color/text/muted | `--color-text-muted` | `#6B7385` | chỉ trên nền trắng |
+| color/text/disabled | `--color-text-disabled` | `#8992A5` | placeholder, vô hiệu |
+| color/text/on-primary, on-dark, on-dark-muted, on-accent | `--color-text-on-*` | `#FFFFFF` `#FFFFFF` `#C3CCE0` `#172C4D` | `.button` chữ trắng |
+| color/border, border-strong | `--color-border`, `--color-border-strong` | `#E8ECF5`, `#8992A5` | `#d4e0d9`, `#81958a` |
+| color/success, success-text, success-bg | `--color-success*` | `#169B70` `#0F7A57` `#E9FAF1` | |
+| color/warning-icon, -text, -bg | `--color-warning-*` | `#B7791F` `#8A4B00` `#FFF4D6` | `.sensitive-warning` |
+| color/error-icon, -text, -bg | `--color-error-*` | `#D92D20` `#B42318` `#FEECEA` | `.alert` |
+
+## Khác
+| Figma | Biến CSS | Giá trị |
+|---|---|---|
+| space/4…96 | `--space-4`…`--space-96` | 4 8 12 16 20 24 32 40 48 64 80 96 |
+| radius/sm, md, lg, xl, full | `--radius-*` | 8 12 16 24 999 |
+| shadow/sm, shadow/md (effect style) | `--shadow-sm`, `--shadow-md` | `0 1px 2px #172C4D0F, 0 4px 12px #172C4D0F` · `0 8px 24px #172C4D1F` |
+| Text styles | `--font-family: "Be Vietnam Pro"` + class | xem DESIGN.md (frontend chưa tải font này) |
+
+## Section ↔ route ↔ component React
+| Section homepage | Route / API | Component React hiện có / cần có |
+|---|---|---|
+| A Header | `/`, `/links`, `/orders`, `/wallet` · `GET /me/wallet` | chưa có (hiện `.topbar` trong layout; `AdminLayout` chỉ cho admin) → `SiteHeader`, `MobileMenu` |
+| B Hero + Link Paste Field | `/` · `POST /links` | form tạo link nằm ở `/links` (`features/links`, chưa có thư mục) → `LinkPasteField` dùng lại logic đó |
+| C Cửa hàng | `/` (tĩnh) | `StoreCard` (mới) |
+| D Ví (đã đăng nhập) | `/wallet` · `GET /me/wallet` | `features/wallet/WalletPage.tsx` → tách `WalletSummary`, `CashbackCard`; `StatusBadge` dùng chung với `OrdersPage` |
+| D Ví (khách) | `/register` | `StatusList` (tĩnh) |
+| G Link gần đây | `/links` · `GET /me/links` | `RecentLinks` (mới) |
+| F Cách nhận + FAQ | `#how-it-works` (tĩnh) | `Stepper`, `FaqItem` (mới) |
+| I Footer | `/login`, `/register`, `/forgot-password`; trang Điều khoản/Quyền riêng tư chưa có (T-064) | `SiteFooter` (mới) |
+
+Trạng thái tiền ↔ mã: Đang chờ = `refund_state: pending` (đơn `PENDING`); Đã xác nhận = đơn `COMPLETED` còn trong `hold_days`, `expected_release_at` do backend trả; Có thể rút = `available`; Đã chi trả = `paid_out`; Đã hủy / trả hàng = `cancelled` / `reversed`; "Đang khóa cho yêu cầu rút" = `held_vnd`.
