@@ -1,6 +1,6 @@
 # DESIGN – CashBack homepage (D1 Clean & Premium)
 
-Figma: https://www.figma.com/design/F9j60hceMWa7Hyn0K48TEO (plan DT, file mới). Trang: 00 Cover · 01 Design System · 02 Components · 03 Desktop 1440 · 04 Tablet 768 · 05 Mobile 390 · 06 Proposals.
+Figma (nguồn hiện hành, v3): https://www.figma.com/design/8Dgxz00WOPIaFrkZGTKLEU (plan DT). Trang: 00 Cover · 01 Foundations · 02 Components · 03 Patterns · 04 IA · 05 Homepage · 06 Auth · 07 User App · 08 Admin · 09 System States · 10 User Flows · 11 Prototype · 12 Motion Spec · 13 Handoff · 14 Roadmap v2 · 15 Proposals. File v2 `F9j60hceMWa7Hyn0K48TEO` chỉ còn để tham khảo (không dùng làm nguồn). Quy ước frame và route: `figma-frames-v3.md`.
 
 ## Token
 Màu, tương phản và lý do: xem trang 01 trong Figma và `tokens.md`. Điều chỉnh so với brief (chi tiết ở `DECISIONS.md`): Muted `#6B7385` chỉ dùng trên trắng (4,76:1; trên Soft Cloud 4,45:1); Warning `#8A4B00`/`#FFF4D6`, Error `#B42318`/`#FEECEA`; Coral chỉ ở trang Proposals.

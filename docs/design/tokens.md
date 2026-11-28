@@ -1,5 +1,7 @@
 # Token Figma ↔ CSS ↔ `frontend/src/app/globals.css`
 
+> Cập nhật 2026-11-29: token nay nằm ở file Figma v3 `8Dgxz00WOPIaFrkZGTKLEU`, trang 01 (Primitives 50 + Semantic 57; mode Dark chỉ là bản sao Light, chưa dùng). Bảng dưới vẫn đúng tên và hex.
+
 `globals.css` hiện **chưa có token**: chỉ có màu cứng (`#08734f`, `#f4f7f5`, `#d4e0d9`…), `Arial`, bo góc 6/12 và bóng `0 2px 8px`. Cột "Biến CSS" là tên đề xuất (code syntax WEB đã đặt trong Figma). Việc chuyển `globals.css` sang token là task frontend riêng, chưa làm ở đây.
 
 ## Màu (collection Semantic, alias từ Primitives)
