@@ -10,7 +10,8 @@ Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong fi
 - [x] Lô 1: báo cáo, PO duyệt (2026-11-28)
 - [x] Lô 2: file + 17 trang + Foundations (11 section, 107 variables, 16 text style, 2 effect, 4 grid; 1 vòng; audit: 365 node, 0 fill rời, 0 layer mặc định, 172/172 chữ có style)
 - [x] Lô 3a Components (Icons 61 · Actions · Inputs · Feedback): 23 component set; audit 0 fill rời, 0 layer mặc định, 0 chữ không style, 227 instance liên kết; 4 lượt Codex (3 lượt đầu dừng sớm vì brief quá lớn/thứ tự phụ thuộc sai, lượt resume hoàn tất)
-- [~] Lô 3b-1 Data display · 3b-2 Navigation/Overlays · 3c Layout/Domain: đang làm
+- [x] Lô 3b-1 Data display · 3b-2 Navigation/Overlays · 3c Layout/Domain: trang 02 có 77 component set, 0 mô tả thiếu, 3613 instance, 0 detached; vòng sửa 1 (gán style cho 205 chữ, bind 60 fill trắng vào color/surface)
+- [~] Lô 4 Patterns + IA: đang làm
 - [ ] 4 Patterns + IA · [ ] 5 Homepage · [ ] 6 Auth · [ ] 7a/b/c User App
 - [ ] 8 Admin · [ ] 9 System States · [ ] 10 User Flows · [ ] 11 Prototype + Motion · [ ] 12a/b Roadmap v2 · [ ] 13 Handoff/Proposals/Cover
 
@@ -32,6 +33,7 @@ Phiên bị ngắt: đọc file này, kiểm kê chỉ đọc theo TÊN trong fi
 |---|---|---|---|---|---|
 | 2 | 11 section | 0 | 0 | 0 | 1 |
 | 3a | 5 section, 23 set | 0 | 0 | 0 | 4 lượt |
+| 3b/3c | 10 section, 77 set | 0 | 0 | 0 | 1 |
 
 ## Chưa làm / giới hạn
 - Mode Dark của collection Semantic chỉ là bản sao Light (Figma tự sao khi tạo mode); tài liệu đã cảnh báo, chưa trong phạm vi.
