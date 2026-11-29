@@ -1,5 +1,7 @@
 # HANDOFF v3.0 — chốt thiết kế MVP (2026-11-29)
 
+**Trạng thái: SẴN SÀNG CHỐT.** Việc còn lại của PO: lưu Version history `v3.0 – chốt thiết kế MVP` trong Figma (API chưa hỗ trợ đặt tên).
+
 Figma: file `8Dgxz00WOPIaFrkZGTKLEU` ("CashBack – Product Design v3"). Nguồn chuẩn khác: `DECISIONS.md` (Q-xx), `tokens.md`, `screen-inventory.md`, `figma-frames-v3.md`, `lessons-v2.md`. MVP chỉ Shopee + web; TikTok/app chỉ ở trang 14 (v2).
 
 ## 1. Frame theo route

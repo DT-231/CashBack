@@ -99,3 +99,9 @@ Hero navy + `Hero Cards` (14 frame Homepage), Balance Hero ở `Cashback Card`, 
 - Section Heading có icon tròn `primary-subtle` 32 px (bật ở Homepage thành viên). Pattern 10 (4 lời nhắc). Quét chữ/tràn: sạch.
 - Prototype trang 11 dựng lại (39 frame, F1–F8), Consistency board dựng lại. `HANDOFF.md` đã viết.
 - Version history `v3.0 – chốt thiết kế MVP`: Figma API chưa hỗ trợ đặt tên; cần PO bấm tay.
+
+## Rà soát cuối (2026-11-29) — SẴN SÀNG CHỐT v3.0
+- Sửa đúng lỗi thấy trên ảnh: icon trong `Section Heading` căn giữa vòng tròn 32 px (component gốc); `Cashback Card Style=Illustrative` căn giữa nội dung theo chiều dọc (H-03 tablet khách bị trống phía trên); bỏ khối "Link gần đây" ở H-16…H-18 (người dùng mới chưa có link); `Page Header` cho U-13b; nền `Action Item` mặc định trong suốt; mở rộng khung `List Row`, `Action Item` để xem được mọi variant.
+- Đã xem ảnh đầy đủ: H-03, H-04, H-06, H-16, Đăng nhập, Hero Cards tablet/mobile, hover `List Row` (desktop, mobile) và `Action Item`. Không phát hiện lỗi khác.
+- Admin (38 frame có sidebar: padding 48/32, gap 24, có Page Header) và Proposals (A-11…A-14 khớp mẫu Admin; U-12b, U-13b, U-14 khớp mẫu App; U-15 là form một cột giữa trang có chủ đích): đạt mẫu trang.
+- Còn lại cho PO: lưu Version history `v3.0 – chốt thiết kế MVP` bằng tay (Figma API chưa hỗ trợ).
