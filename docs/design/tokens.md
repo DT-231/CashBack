@@ -79,3 +79,10 @@ Biến thể nút mới: `Type=Danger` (6 trạng thái) → class `.button.dang
 | `color/text/on-dark-muted` `#C3CCE0` | `#3858F5` | 3,36:1 | **KHÔNG đạt** — không dùng trên Balance Hero |
 | Placeholder `#8992A5` | `#FFFFFF` | 3,13:1 | Không đạt 4,5; chấp nhận vì là placeholder (hoặc làm đậm `#6B7385` = 4,76:1) |
 **Lệch cần sửa trong Figma:** biến `color/text/on-primary-muted` hiện đang là `#FFFFFF` (trùng `on-primary`, Codex báo "5,41:1" là tỉ lệ của màu trắng, không phải màu muted). Đổi về `#EAEEFF` rồi kiểm lại nhãn "Có thể rút" và dòng "Tối thiểu…" ở mọi `Cashback Card` Full/Compact/Admin. Nút Disabled dưới 4,5:1 được miễn theo WCAG.
+
+
+## v4 (2026-11-30) — bổ sung, không đổi token cũ
+- Text style mới: `Display XL` (Be Vietnam Pro ExtraBold 96/100, −2%), `Display XL Mobile` (44/48), `Number XL` (72/76), `Logo Wordmark` (Bold 24/28, −2%).
+- Vai trò màu: `color/accent` (mint `#B8F2D5`) = tiền hoàn trên nền tối; `color/success` = tiền hoàn trên nền sáng; `color/secondary` (navy) = nền hero/panel; `color/primary` = nút và liên kết.
+- Nút: mọi `Button` bo `radius/full`; `Size=Sm` cao 40, chữ 16.
+- Logo: mark 32×32 bo `radius/sm`, thân `color/secondary`, nắp `color/primary` cao 12, khóa `color/accent` 8×8 tại (19,18). Bản nền tối: thân `color/surface`, khóa `color/secondary`.

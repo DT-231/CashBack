@@ -73,3 +73,12 @@ Nguồn: file `F9j60hceMWa7Hyn0K48TEO` (đọc qua Figma MCP, **không ghi**), `
 - **Vẫn theo `figma-use`:** nạp font trước khi ghi chữ, Auto Layout, resize trước FILL/HUG, không xóa node bên trong instance.
 - **Bài học dữ liệu:** (a) Codex báo "đạt" tương phản bằng cách đặt token muted = trắng → luôn đọc lại GIÁ TRỊ biến, không tin con số trong báo cáo; (b) khi Codex "sửa bố cục" bảng, dữ liệu mẫu bị đồng nhất sai (5 dòng đều user01) → nghiệm thu phải đối chiếu nội dung, không chỉ bố cục.
 - **Tình trạng khi viết:** server `figwright` CHƯA có trong `claude mcp list` của Claude Code (chỉ có trong `~/.codex/config.toml`); đăng ký bằng `claude mcp add figwright -- npx -y @figwright/mcp@latest` cần PO cho phép.
+
+
+## Bài học v4 (2026-11-30): Figwright, hạn mức, chia vai Claude/Codex
+1. **Script `use_figma` lỗi hoàn tác TOÀN BỘ thay đổi của lần chạy đó.** Đây là nguyên nhân các báo cáo "thay đổi tự mất" của Codex. Viết script idempotent, kiểm kê trước, đọc `name` TRƯỚC khi `remove()`, và kiểm lại bằng một lần đọc sau khi chạy.
+2. **Ảnh Figwright có thể cũ** sau khi sửa bằng công cụ khác (ảnh `146:8658` giống hệt ảnh trước khi sửa). Nghiệm thu bằng `get_screenshot` chính thức; ảnh Figwright chỉ dùng cho frame chưa sửa.
+3. **Codex dừng sớm với brief lớn** (4 lượt cho pb2c, 4 lượt không để lại gì cho pb2e1). Chia lô nhỏ, liệt kê ID frame chính xác (kiểm kê trước khi viết brief), cho phép sửa đúng component cần. Khi Codex thất bại 3 vòng cho cùng một lỗi, Claude tự sửa bằng Plugin API.
+4. **Brief giả định sai cấu trúc** (Rút tiền là frame dựng tay, không phải component; `Size=Sm` có sẵn) khiến Codex dừng đúng luật. Đọc cấu trúc thật trước khi giao.
+5. Dùng Monitor chỉ khớp dòng `mcp:` của harness và lỗi hệ thống (không quét chữ trong prompt Codex in lại); thông điệp resume truyền qua file.
+6. Hạn mức Figma MCP chính thức (Education) hạn chế xuất hàng loạt ảnh; chia theo trang, ưu tiên ảnh ghép thu nhỏ.

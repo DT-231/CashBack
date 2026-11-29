@@ -78,3 +78,20 @@ Các mục T-072…T-076 ghi nhãn "Ưu tiên cao, sẽ làm ngay sau MVP". Chi 
 | Token màu/khoảng cách/radius | Sẵn sàng; còn 13 biến FLOAT Semantic trùng Primitives (đã xóa 10/23, cả hai chỗ dùng được; không ảnh hưởng dựng) |
 | Prototype trang 11 | **Chưa sạch:** còn 3 frame cũ không lối vào (U-14 `172:35589`, U-08 cũ `172:35153`, `239:75863`), chờ PO duyệt xóa; chưa thử overlay trong Presentation view |
 | Quét Tầng 1 (fill rời, chữ không style, tràn…) toàn bộ 00–15 | **Chưa chạy lại đầy đủ** (Codex hết credit giữa pa5); chỉ có số liệu từng lô |
+
+
+## 8. Sau Design System v4 và logo (2026-11-30) — chế độ tự chủ
+**Nguồn chuẩn:** `DECISIONS.md` Q-60…Q-75, `PROGRESS-v3.md`, `briefs/autonomous-finish.md`, trang Figma `16 - Design System v4` (id `250:29`).
+**Hướng dấu ấn:** số lớn làm chủ · mint = tiền hoàn trên nền tối (trên nền sáng dùng success) · navy là sân khấu, xanh là hành động · một nút chính mỗi vùng · tiền luôn có vị trí (`Money Track`).
+**Component/style mới:** `Button Pill` (tài liệu), `Money Track` (`289:85476`, trang 02, property `Show all labels`), `Logo Mark` (`246:77321`), `Logo` (`51:3081`, nhãn `cashback`), text style `Display XL`, `Display XL Mobile`, `Number XL`, `Logo Wordmark`; `Cashback Card` có BOOLEAN `Show help link`; `Text Link` có Theme Light/On Dark; `Button` mọi kiểu là pill, `Size=Sm` cao 40.
+**Frame mới/đổi:** Home khách (H-01, H-03, H-05, H-07…H-11) thứ tự Hero → 4 bước → Vì sao bạn yên tâm → Theo dõi hoàn tiền → Câu hỏi nhanh → Footer; `[H-19]` `289:87429` (dialog) và `[H-20]` `289:87547` (bottom sheet) "Vì sao tiền đang chờ?"; H-12…H-15 dùng hero thành viên; Ví một nút Rút tiền (Q-70, Q-71); `[U-06]` vừa tạo (`p4n7w2`); `[U-08]` có `Money Track`; Admin `[A-05]` 18 frame một nút Primary mỗi hàng (Q-74), A-03/A-06/A-07/A-08 nút Sm (Q-75).
+**Logo:** SVG ở `frontend/public/brand/` (`logo.svg`, `logo-on-dark.svg`, `logo-mark.svg`, `logo-mark-on-dark.svg`, `favicon.svg`) — CHƯA commit (luật không sửa frontend); wordmark chữ thường `cashback`, nhỏ nhất mark 16 px, vùng an toàn ½ mark.
+**Việc dev lưu ý:** (1) nút luôn pill (`border-radius: 9999px`), ô nhập thường bo `radius/md`, riêng cụm dán link là một khối pill (Q-67); (2) `Dialog`/`Bottom Sheet` trong Figma chưa có slot nên danh sách đặt chồng (Q-69), khi code dùng children; (3) mint `#B8F2D5` chỉ trên nền tối; (4) Display XL weight 800 chữ thường, không IN HOA.
+**Checklist cập nhật:**
+| Mục | Trạng thái |
+|---|---|
+| Quét Tầng 1 trang 00–15 + 99 | **Xong 16/17 trang** (0 fill rời, 0 chữ không style, 0 tên mặc định, 0 khung đè nhau); trang 13 có 65 chữ không style vì Consistency board là bản thu nhỏ (`rescale`), chấp nhận; trang 99 Scratch không quét |
+| Prototype trang 11 | Đã đồng bộ lại (46 frame, liên kết chuyển sang, 16 điểm bắt đầu luồng, không còn liên kết cũ); **chưa thử bấm F1…F8 trong Presentation view** |
+| Consistency board (trang 13) | Đã dựng lại (18 ô) |
+| Ảnh tham chiếu `reference/` | **Một phần cũ**: ảnh Figwright cho frame đã sửa là ảnh cũ nên chưa xuất lại toàn bộ; xem `reference/INDEX.md` mục "v4" |
+**PO cần làm:** (1) đặt tên phiên bản Figma `v3.1 – chốt thiết kế MVP` (MCP không đặt được); (2) chọn kênh hỗ trợ (đang là placeholder `[Kênh hỗ trợ – PO điền]`); (3) duyệt Q-60…Q-75; (4) quyết định commit SVG logo; (5) quyết định xóa/giữ các frame prototype cũ (đã thay thế, không còn lối vào cũ).

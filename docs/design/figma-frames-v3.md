@@ -37,3 +37,9 @@ Trang 07: [U-12] Account × 5 trạng thái × Desktop/Mobile (`168:36202`…`16
 
 ## 14 - Roadmap v2 / 15 - Proposals
 Roadmap v2: TikTok Shop, iOS 393, Android 412. Proposals (Q-28): A-11 Cài đặt, A-12 Key Muse AI, A-13 Nhật ký, A-14 Nhập CSV, U-15 Khiếu nại, U-12b Bảo mật và ngân hàng, U-13b Tổng đã nhận và biểu đồ, U-14 Chi tiết link, U-16 Thông báo (nhãn "Ưu tiên cao, sẽ làm ngay sau MVP" cho các mục có task T-072…T-076).
+
+
+## Cập nhật 2026-11-30 (v4)
+- Home khách: H-01 `132:1113`, H-03 `132:1849`, H-05 `132:2548`, H-07 `132:3199`, H-08…H-11 `135:12176`/`135:12317`/`135:12458`/`135:12602`. Section: `Section / Hero`, `Section / Steps #how-it-works`, `Section / Why`, `Section / Tracking`, `Section / FAQ`.
+- Frame mới H-19 `289:87429`, H-20 `289:87547`. Component mới: `Logo Mark` `246:77321`, `Money Track` `289:85476`, `Logo` `51:3081`, `Cashback Card` `66:8556`, `Wallet Summary` `66:8615`, `Link Paste Field` `19:911`, `Button` `14:812`.
+- Prototype trang 11: 46 frame mới `303:*` (bản cũ `172:*`, `238:*`, `239:*`, `240:*` đã xóa).

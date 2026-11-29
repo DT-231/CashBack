@@ -43,3 +43,13 @@ Chưa có API/route: nhật ký thao tác admin (audit) trên UI, telegram/email
 
 ## Hệ thống (S-xx)
 404 · lỗi 500 · mất mạng (`ApiError code=network`) · hết phiên (`session_expired` → về `/login`) · bảo trì · Điều khoản / Chính sách quyền riêng tư (chưa có route, T-064: bản nháp, chờ luật sư).
+
+
+## Bổ sung v4 (2026-11-30)
+| Mã | Màn | Frame |
+|---|---|---|
+| H-19 | Home desktop — Vì sao tiền đang chờ (dialog) | `289:87429` |
+| H-20 | Home mobile — Vì sao tiền đang chờ (bottom sheet) | `289:87547` |
+| — | Logo v4 / Spec | `246:84125` (trang 16) |
+| — | Holding / Why money waits (nguồn danh sách 5 trạng thái, desktop `289:86346`, mobile `289:86411`) | trang 05 |
+H-12…H-15 (trạng thái dữ liệu thành viên) nay dùng hero thành viên "Chào mừng quay lại".
