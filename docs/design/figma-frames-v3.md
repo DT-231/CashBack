@@ -30,7 +30,7 @@ Mã `H-xx` (không dùng `U-01`, vì `U-01` là `/login`), xem Q-40.
 S-01 404 · S-02 500 · S-03 Offline · S-04 Hết phiên · S-05 Bảo trì · S-06 Điều khoản (bản nháp) · S-07 Quyền riêng tư (bản nháp) · S-08 Giới hạn tốc độ · S-09 Banner đồng bộ: mỗi màn Desktop và Mobile.
 
 ## 10 - User Flows / 11 - Prototype
-Flow starting points trang 11 (dựng lại 2026-11-29): F1 `169:32422` · F2 `169:32624` · F3 `169:32714` · F4 `169:32843` · F5 `169:32904` · F6 `169:32994` · F7 `169:37023` (Trang chủ → Chi tiết link → Chi tiết đơn → Ví → Rút tiền) · F8 `169:37706` (tab Tài khoản → U-12). Trang 10 có thêm sơ đồ F7, F8.
+Flow starting points trang 11 (dựng lại lần cuối 2026-11-29, v3.0): F1 `172:34904` · F2 `172:35106` · F3 `172:35196` · F4 `172:35325` · F5 `172:35386` · F6 `172:35476` · F7 `172:35556` (Trang chủ → Chi tiết link → Chi tiết đơn → Ví → Rút tiền) · F8 `172:35691` (tab Tài khoản → U-12). Trang 10 có thêm sơ đồ F7, F8. Consistency board trang 13: `172:41342`. Pattern 10 (lời nhắc) trang 03: `172:30216`.
 
 ## Frame mới (đợt đồng bộ)
 Trang 07: [U-12] Account × 5 trạng thái × Desktop/Mobile (`168:36202`…`168:37259`). Trang 05: [H-16] `168:38001`, [H-17] `168:38326`, [H-18] `168:38637` (Homepage người dùng mới). Trang 03: Template 01…07. Trang 02: component `List Row` `168:20139`, `Action Item`, `Cashback Card` thêm thuộc tính `Style`.

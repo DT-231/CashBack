@@ -91,3 +91,11 @@ Hero navy + `Hero Cards` (14 frame Homepage), Balance Hero ở `Cashback Card`, 
 - A7, A8 (mục bấm được + hover `Action Item`), A9 (95 nút phụ chuyển Ghost), A10 một phần (tiêu đề trang 32 px; CHƯA làm icon tròn cạnh tiêu đề section và chữ số tabular).
 - Phần B: U-12 Tài khoản (10 frame), U-13 (khối Tổng quan + H-16…H-18 người dùng mới), lời nhắc Q-51 trên Ví và Homepage; Proposals: U-12b, U-13b, U-14, U-16 (nhãn ưu tiên cao). Backlog T-072…T-076.
 - Phần C: prototype trang 11 dựng lại từ frame mới (32 frame, F7, F8), User Flows trang 10 thêm F7, F8, Consistency board trang 13 (`169:38430`), quét chữ/tràn xong.
+
+## Vòng chốt v3.0 (2026-11-29)
+- U-12: bank list dùng `List Row`, email `user01@example.com`, icon `log-out`/`plus`, cân đáy 2 cột; Account/Flag/Health Status dùng chấm 6 px.
+- `Show store=false` ở mọi `Link Paste Field` (17 chỗ còn lại). Homepage thành viên desktop/tablet gộp "Cách hoạt động" (H-02, H-04, H-16, H-17).
+- P0 Illustrative: sửa bằng thuộc tính INSTANCE_SWAP `Balance hero` trên `Wallet Summary`. Avatar header: nguyên nhân gốc ghi ở `lessons-v2.md` mục 6.
+- Section Heading có icon tròn `primary-subtle` 32 px (bật ở Homepage thành viên). Pattern 10 (4 lời nhắc). Quét chữ/tràn: sạch.
+- Prototype trang 11 dựng lại (39 frame, F1–F8), Consistency board dựng lại. `HANDOFF.md` đã viết.
+- Version history `v3.0 – chốt thiết kế MVP`: Figma API chưa hỗ trợ đặt tên; cần PO bấm tay.
