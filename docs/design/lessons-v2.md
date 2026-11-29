@@ -59,3 +59,10 @@ Nguồn: file `F9j60hceMWa7Hyn0K48TEO` (đọc qua Figma MCP, **không ghi**), `
 - Trạng thái "Tính năng rút tiền tắt" (`withdrawals_disabled`) có trong inventory, cần frame riêng ở Rút tiền.
 - Phân trang / tìm kiếm / lọc ngày chưa có component (`Pagination`, `Search Field`, `Date Range Filter`).
 - Mobile admin dưới 1024: chỉ ghi chú hành vi (giữ như v2, đã chốt trong brief).
+
+## 6. Bài học khi dựng v3 (2026-11-29)
+- **Avatar header bị ẩn tái phát (nguyên nhân gốc):** trong `Header` (trang 02), `Avatar` và `Avatar Menu Indicator` cùng gắn vào MỘT thuộc tính boolean `Show avatar`. Khi đặt `visible=false` trực tiếp lên một trong hai (cả trên variant lẫn instance), Figma chuyển nó thành giá trị thuộc tính, nên ẩn mũi tên cũng tắt luôn avatar, và đặt lại variant có thể trả lại trạng thái cũ. Cách sửa: không ẩn lá bằng `visible`; ở variant Mobile Member Default đã gỡ liên kết `visible` của mũi tên (chỉ giữ `mainComponent`) rồi ẩn; mọi instance đặt `Show avatar=true` (66 instance). Nếu cần tách hẳn, thêm boolean riêng `Show menu arrow`.
+- **Override instance lồng bị mất:** đổi `mainComponent` của instance lồng (vd `Available balance` trong `Wallet Summary`) không bền khi component cha đổi. Cách đúng: mở thành thuộc tính INSTANCE_SWAP ở component cha (`Balance hero`) rồi đặt giá trị trên instance cha. Sự cố làm 3 frame Homepage khách quay lại khối xanh đặc.
+- **Node ẩn không xuất hiện** trong `findOne` của instance; kiểm tra bằng thuộc tính thay vì tìm layer.
+- Đặt độ mờ cho paint sau khi gán biến; nạp đủ font trước khi sửa chữ; `layoutGrow` chỉ số nguyên; `get_screenshot` gọi riêng, không gộp với Bash.
+- Cột 2 thẻ cân đáy: thẻ cao hơn HUG, thẻ còn lại FILL (cả hai FILL thì cột co lại).
