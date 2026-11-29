@@ -105,3 +105,10 @@ Hero navy + `Hero Cards` (14 frame Homepage), Balance Hero ở `Cashback Card`, 
 - Đã xem ảnh đầy đủ: H-03, H-04, H-06, H-16, Đăng nhập, Hero Cards tablet/mobile, hover `List Row` (desktop, mobile) và `Action Item`. Không phát hiện lỗi khác.
 - Admin (38 frame có sidebar: padding 48/32, gap 24, có Page Header) và Proposals (A-11…A-14 khớp mẫu Admin; U-12b, U-13b, U-14 khớp mẫu App; U-15 là form một cột giữa trang có chủ đích): đạt mẫu trang.
 - Còn lại cho PO: lưu Version history `v3.0 – chốt thiết kế MVP` bằng tay (Figma API chưa hỗ trợ).
+
+## Vá theo AUDIT FINAL v3 (2026-11-29) — brief `briefs/patch-audit-final.md`
+Codex làm Figma theo lô `pa1…pa5` (`briefs/pa-run.sh`), Claude giao việc + nghiệm thu bằng ảnh.
+- **Mục 1 (tablet) xong:** `Header Device=Tablet` (Member `187:13128`, Guest `187:13152`) áp H-03, H-04, H-17; xem ảnh H-04 sau sửa: menu "Trang chủ" active. Bản sao trang 11 dựng lại ở pa4. Q-54.
+- **Tài liệu:** Q-54…Q-59, T-077 (backlog) đã ghi.
+- **pa1 (A-05, A-02, Sidebar admin) — Codex xong, Claude đã xem ảnh 146:8658 / 146:8890 / 190:15135:** đạt cấu trúc (cột Ngày gửi/Ngân hàng, hành động theo trạng thái, Xuất CSV, tìm kiếm, Xem thêm, dialog Báo lỗi / Xem số TK đã hiện/ẩn, A-02 khớp 1 yêu cầu 100.000 ₫). Lỗi thấy trên ảnh → lô `pa1b-fix` (nền trắng ở chữ trợ giúp, hành động xếp dọc ở 1440, sát mép ở 1024, "Đăng xuất" lệch ở sidebar).
+- Đang chạy: pa2 (mục 4–8, 10, 14–17) → pa1b → pa3 (9, 11, 18, 20) → pa4 (12, 13) → pa5 (quét Tầng 1 + ảnh).
