@@ -74,3 +74,6 @@ Hex rời 0 · instance bị detach 0 · layer tên mặc định 0 · chữ kh�
 
 ## Sửa theo review luồng tiền (2026-11-29)
 P0-1 A-05 (dialog đủ thông tin, trạng thái admin, 10 frame gồm 1024) · P0-2 dòng lịch sử rút mobile sửa ở `Withdraw Request Row` · P0-3 Ví: tiền ra màu thường + badge · P1-4 header mobile bỏ ba gạch · P1-5 Q-47 · P1-6 thẻ tài khoản. Q-46…Q-48. Đã xem ảnh 34 frame U-09, U-10, A-05.
+
+## Điểm nhấn và chiều sâu (2026-11-29)
+Hero navy + `Hero Cards` (14 frame Homepage), Balance Hero ở `Cashback Card`, `shadow/raised`, Auth desktop chia đôi (20 frame), A-02 thẻ Việc cần xử lý (4 frame, chưa làm bản Đang tải). Q-49. Refero MCP hết hạn gói nên không tra cứu được; làm theo brief của PO.
