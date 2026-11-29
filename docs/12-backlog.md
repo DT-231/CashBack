@@ -380,6 +380,45 @@ Ghi chú: các mục trên là điều kiện **mở cho người ngoài**. Dùn
   - Given ví When mở Then thấy pending/available/held và share %
   - Given đơn When mở Then thấy trạng thái và thời điểm dự kiến vào ví
 
+## E11 — Sau MVP, ưu tiên cao (sẽ làm ngay sau MVP; nguồn: Q-50)  (16 điểm)
+
+### T-072: Là thành viên, tôi muốn đổi mật khẩu để giữ tài khoản an toàn
+- Loại: feature · 3 điểm · Should · Sprint 7 · Owner: claude (đụng auth/ví/bảo mật) · Phụ thuộc: T-034
+- Acceptance criteria:
+  - Given mật khẩu hiện tại đúng và mật khẩu mới đạt chính sách When đổi Then lưu băm mới và ghi audit
+  - Given mật khẩu hiện tại sai When đổi Then 400 và không đổi gì
+  - Given đổi thành công When xong Then các phiên khác bị thu hồi
+
+### T-073: Là thành viên, tôi muốn đăng xuất mọi thiết bị khi nghi bị lộ phiên
+- Loại: feature · 3 điểm · Should · Sprint 7 · Owner: claude (đụng auth/ví/bảo mật) · Phụ thuộc: T-034
+- Acceptance criteria:
+  - Given nhiều phiên đang mở When bấm đăng xuất mọi thiết bị Then mọi refresh token của user bị thu hồi
+  - Given token cũ When gọi API Then 401
+  - Given thao tác When xong Then có audit, không ghi token vào log
+
+### T-074: Là thành viên, tôi muốn `/me` trả cờ `email_verified` để web nhắc xác minh email
+- Loại: feature · 2 điểm · Should · Sprint 7 · Owner: claude (đụng auth/ví/bảo mật) · Phụ thuộc: T-034
+- Acceptance criteria:
+  - Given user chưa xác minh When gọi /me Then email_verified=false
+  - Given user đã xác minh When gọi /me Then email_verified=true
+  - Given schema When đổi Then contract test và frontend/src/lib/types.ts cập nhật
+
+### T-075: Là thành viên, tôi muốn đặt tài khoản ngân hàng mặc định và xóa tài khoản không dùng
+- Loại: feature · 5 điểm · Should · Sprint 7 · Owner: claude (đụng auth/ví/bảo mật) · Phụ thuộc: T-034
+- Acceptance criteria:
+  - Given nhiều tài khoản When đặt mặc định Then đúng một tài khoản là mặc định
+  - Given tài khoản đang gắn yêu cầu rút chưa xong When xóa Then 409
+  - Given xóa hoặc đổi mặc định When thành công Then ghi audit; response và log chỉ có 4 số cuối
+  - Given tài khoản mới When thêm Then vẫn chờ 48 giờ như hiện tại
+
+### T-076: Là thành viên, tôi muốn thấy tổng tiền đã nhận từ trước tới nay, tính từ sổ cái
+- Loại: feature · 3 điểm · Should · Sprint 7 · Owner: claude (đụng auth/ví/bảo mật) · Phụ thuộc: T-034
+- Acceptance criteria:
+  - Given sổ cái When gọi API Then tổng = tổng các khoản đã chi trả, số nguyên VND, không float
+  - Given user mới When gọi Then 0
+  - Given dữ liệu mẫu When đối chiếu Then khớp /me/wallet/entries; UI không tự cộng
+  - Given user khác When gọi Then không thấy dữ liệu của nhau
+
 ## Tổng
 - Must: 178 điểm · Should: 28 · Could: 11 · Tổng: 217
 
