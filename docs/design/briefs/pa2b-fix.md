@@ -1,5 +1,5 @@
 # LÔ pa2b — Sửa lỗi nhìn thấy trên ảnh sau pa1b/pa2 (vòng sửa 1/3)
-LƯU Ý HẠN MỨC: Figma MCP gói Education có giới hạn số lượt gọi và đã chạm giới hạn ở pa2. Gom việc vào ít lần `use_figma` nhất có thể (một script làm nhiều frame), chỉ gọi `get_screenshot` cho frame cần xem, không chụp lại thừa. Nếu bị chặn hạn mức: DỪNG, báo rõ node chưa chụp, KHÔNG in `LÔ_XONG_100%`.
+LƯU Ý: dùng Figwright (xem mục KẾT NỐI FIGMA). Dùng `batch` để sửa nhiều node/frame một lần.
 
 ## A. Trang 08 — A-05 dữ liệu mẫu bị hỏng (pa1b làm mất khác biệt)
 Bảng A-05 1440 (mọi frame) hiện 5 dòng đều `user01@example.com` + `Vietcombank · •••• 6789`. Khôi phục dữ liệu mẫu ĐÚNG (Q-19/Q-53) và đồng nhất ở bảng 1440, bảng 1024, mọi dialog:
@@ -22,3 +22,6 @@ Báo cáo bảng theo A, B1–B5 + node-id ảnh đã chụp.
 1. Nút đóng H-07 (`227:14308`): đặt `aria-label="Đóng"` vào DESCRIPTION của component nút icon (hoặc layer text ẩn tên `aria-label`), không chỉ ở tên instance.
 2. Footer `64:8385`: mục "Hỗ trợ" là dòng placeholder `[Kênh hỗ trợ – PO điền]` kiểu link (màu primary, gạch chân), không cần đích thật; ghi chú trong description component.
 3. Chạy lại phép đếm fill rời/layer tên mặc định/instance mất liên kết trên H-06b (`227:14316`) và 9 frame System States thành viên; chụp H-01 `132:1113`, một frame bị ảnh hưởng bởi Footer ở trang 06 và trang 07, và xem thật.
+
+## D. Token tương phản (sửa lỗi Claude đã đọc được trong file)
+Biến `color/text/on-primary-muted` (`VariableID:201:20570`, collection Semantic `VariableCollectionId:2:3`, mode Light `2:1`, Dark `2:2`) đang alias `color/ffffff` — trùng `on-primary`, KHÔNG còn là "muted". Sửa: tạo biến Primitives `color/eaeeff` = `#EAEEFF` (scopes như các biến màu Primitives khác, codeSyntax WEB `--color-eaeeff`), đặt `on-primary-muted` mode Light = alias `color/eaeeff` (tỉ lệ 4,68:1 trên #3858F5, đạt ≥4,5). Kiểm bằng `get_variable_defs`. Xác nhận nhãn "Có thể rút" và dòng "Tối thiểu…" ở `Cashback Card` Full/Compact/Admin đang bind biến này (không phải fill rời) và đọc được khi chụp ảnh. `on-dark-muted` (#C3CCE0) chỉ dùng trên navy — kiểm không có chỗ nào dùng trên #3858F5.
