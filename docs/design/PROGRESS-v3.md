@@ -112,3 +112,9 @@ Codex làm Figma theo lô `pa1…pa5` (`briefs/pa-run.sh`), Claude giao việc +
 - **Tài liệu:** Q-54…Q-59, T-077 (backlog) đã ghi.
 - **pa1 (A-05, A-02, Sidebar admin) — Codex xong, Claude đã xem ảnh 146:8658 / 146:8890 / 190:15135:** đạt cấu trúc (cột Ngày gửi/Ngân hàng, hành động theo trạng thái, Xuất CSV, tìm kiếm, Xem thêm, dialog Báo lỗi / Xem số TK đã hiện/ẩn, A-02 khớp 1 yêu cầu 100.000 ₫). Lỗi thấy trên ảnh → lô `pa1b-fix` (nền trắng ở chữ trợ giúp, hành động xếp dọc ở 1440, sát mép ở 1024, "Đăng xuất" lệch ở sidebar).
 - Đang chạy: pa2 (mục 4–8, 10, 14–17) → pa1b → pa3 (9, 11, 18, 20) → pa4 (12, 13) → pa5 (quét Tầng 1 + ảnh).
+
+### Cập nhật cuối lượt vá (2026-11-29)
+- Kết nối đổi sang **Figwright** (Figma MCP chính thức hết hạn mức gói Education); Codex làm Figma qua Figwright theo lô pa2b, pa4, pa4b, pa4c, pa5. Codex hết credit giữa pa5 → Claude tự đọc/xuất ảnh.
+- **Xong và đã xem ảnh/dữ liệu thật:** mục 1, 2 (A-05 đủ), 3, 4, 5, 6 (token `#EAEEFF` đã kiểm giá trị thật), 7, 8, 9, 10, 11, 14, 15, 16, 17, 19, 20; 12 một phần; 13 một phần.
+- Xuất 214 PNG vào `docs/design/reference/` (+ `INDEX.md`).
+- **Chưa làm / dở:** xem `HANDOFF.md` mục 7 và báo cáo cuối.

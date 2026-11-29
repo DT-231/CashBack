@@ -1,6 +1,6 @@
 # HANDOFF v3.0 — chốt thiết kế MVP (2026-11-29)
 
-**Trạng thái: SẴN SÀNG CHỐT.** Việc còn lại của PO: lưu Version history `v3.0 – chốt thiết kế MVP` trong Figma (API chưa hỗ trợ đặt tên).
+**Trạng thái: chốt có điều kiện sau lượt vá AUDIT FINAL v3 (2026-11-29)** — xem mục 7 (checklist sẵn sàng code, ghi trung thực mục nào chưa xong). Việc của PO: lưu Version history `v3.0 – chốt thiết kế MVP` trong Figma (API chưa hỗ trợ đặt tên); chọn kênh hỗ trợ; duyệt xóa frame prototype cũ.
 
 Figma: file `8Dgxz00WOPIaFrkZGTKLEU` ("CashBack – Product Design v3"). Nguồn chuẩn khác: `DECISIONS.md` (Q-xx), `tokens.md`, `screen-inventory.md`, `figma-frames-v3.md`, `lessons-v2.md`. MVP chỉ Shopee + web; TikTok/app chỉ ở trang 14 (v2).
 
@@ -55,3 +55,26 @@ Các mục T-072…T-076 ghi nhãn "Ưu tiên cao, sẽ làm ngay sau MVP". Chi 
 - Frontend chưa tải font Be Vietnam Pro; chưa có route `/account`; `GET /me` chưa trả `email_verified`.
 - Không dùng số liệu mà backend không tính (UI không tự cộng tiền).
 - Lỗi đã biết khi dựng: xem `lessons-v2.md` mục 6 (avatar header, instance lồng).
+
+## 7. Sau lượt vá AUDIT FINAL v3 (2026-11-29)
+**Frame mới/đổi:** `Header Device=Tablet` (Member/Guest, Q-54) · H-06b "Link được giữ lại" (`227:14316`) · U-08 Chi tiết đơn MVP (sheet mobile / panel desktop, Q-55; chỉ trạng thái, ngày đặt, giữ đến, số tiền) · U-17 "Vì sao tiền đang chờ?" (sheet/dialog, stepper 3 bước) · A-05 bảng đủ cột (Ngày gửi, Ngân hàng), hành động theo trạng thái (Q-59), Xuất CSV, tìm kiếm trên dòng đã tải, Xem thêm, dialog Báo lỗi / Xem số TK (đã hiện, đã ẩn lại) / Xem mã giao dịch · Sidebar admin có khối phiên 2FA + Đăng xuất · System States có bản Thành viên · Footer có mục "Hỗ trợ" = `[Kênh hỗ trợ – PO điền]` (Q-57).
+**Ảnh tham chiếu:** `docs/design/reference/` (214 PNG trang 05–09, bảng tra `INDEX.md`).
+**Việc dev lưu ý (mục 21 audit):**
+- Nút chỉ có icon (đóng sheet H-07, chevron dòng, copy…) cần `aria-label` và vùng bấm tối thiểu 44 px (`layout/touch-min`). Trong Figma `aria-label="Đóng"` của H-07 mới chỉ ghi ở tên layer, chưa chắc ở description (xem mục chưa xong).
+- Placeholder `#8992A5` trên trắng = 3,13:1, KHÔNG đạt 4,5:1; chấp nhận vì là placeholder, hoặc làm đậm `#6B7385` (4,76:1). PO chọn khi dựng.
+- `color/text/on-primary-muted` = `#EAEEFF` (4,68:1 trên `#3858F5`); `on-dark-muted` `#C3CCE0` chỉ dùng trên navy `#172C4D` (8,67:1), không dùng trên Balance Hero. Chữ Disabled dưới 4,5:1 là chấp nhận được.
+- Ví/Homepage: khối "Đang chờ chi trả" có dòng "Đã trừ khỏi số dư có thể rút"; giá trị số và ký hiệu ₫ trong `Wallet Summary` tách riêng, giữ cách đặt này.
+- "Tổng quan của bạn": chỉ số đúng tuyệt đối; `/me/links` không có tổng nên nhãn "Trong N link gần nhất" (Q-56), chờ T-077.
+- Header 768: dùng `Device=Tablet`, không dùng Tab Bar.
+**Checklist sẵn sàng code (trung thực):**
+| Mục | Trạng thái |
+|---|---|
+| Homepage khách/thành viên 1440, 768, 390 + trạng thái (H-01…H-18, H-06b) | Sẵn sàng |
+| Auth U-01…U-05 | Sẵn sàng |
+| Links, Orders (U-06, U-07), Wallet, Withdraw, Add bank (U-09…U-11), Account U-12 | Sẵn sàng (U-12: `email_verified` chờ T-074) |
+| U-08 Chi tiết đơn MVP, U-17 | Sẵn sàng |
+| Admin A-01…A-10 | Sẵn sàng (A-05: tìm kiếm chỉ lọc dòng đã tải; tìm phía server → Proposals) |
+| System States S-01…S-09 (+ bản Thành viên cho S-01…S-03) | Sẵn sàng |
+| Token màu/khoảng cách/radius | Sẵn sàng; còn 13 biến FLOAT Semantic trùng Primitives (đã xóa 10/23, cả hai chỗ dùng được; không ảnh hưởng dựng) |
+| Prototype trang 11 | **Chưa sạch:** còn 3 frame cũ không lối vào (U-14 `172:35589`, U-08 cũ `172:35153`, `239:75863`), chờ PO duyệt xóa; chưa thử overlay trong Presentation view |
+| Quét Tầng 1 (fill rời, chữ không style, tràn…) toàn bộ 00–15 | **Chưa chạy lại đầy đủ** (Codex hết credit giữa pa5); chỉ có số liệu từng lô |
