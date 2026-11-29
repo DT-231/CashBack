@@ -241,3 +241,8 @@ Nguồn: file `CashBack – Product Design v3` (`8Dgxz00WOPIaFrkZGTKLEU`), xuấ
 | `147-646.png` | S-08 Rate limited / Mobile 390 |
 | `147-397.png` | S-09 User sync banners / Desktop 1440 |
 | `147-762.png` | S-09 User sync banners / Mobile 390 |
+
+
+## Cập nhật v4 (2026-11-30)
+Đã xuất lại bằng `get_screenshot` chính thức (ảnh Figwright cho frame đã sửa là ảnh cũ): `05-homepage/` H-01 `132-1113`, H-03 `132-1849`, H-05 `132-2548`, H-06 `133-4608`, H-02 `132-1484`, H-19 `289-87429`, H-20 `289-87547`; `07-user-app/` `142-3555`, `142-3674`, `142-3823`, `142-3958`, `142-8342`, `142-8548`, `143-8082`, `143-8308`, `142-11549`, `142-11665`, `144-18528`, `144-18690`; `08-admin/` `145-201`, `146-8658`, `146-8890`.
+**Các ảnh còn lại là bản trước v4**: nút vuông/bo nhỏ và logo chữ "C" cũ; dùng làm tham chiếu bố cục, KHÔNG dùng để đối chiếu hình nút/logo. Cần xuất lại khi còn hạn mức Figma MCP.
