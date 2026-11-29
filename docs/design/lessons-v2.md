@@ -66,3 +66,10 @@ Nguồn: file `F9j60hceMWa7Hyn0K48TEO` (đọc qua Figma MCP, **không ghi**), `
 - **Node ẩn không xuất hiện** trong `findOne` của instance; kiểm tra bằng thuộc tính thay vì tìm layer.
 - Đặt độ mờ cho paint sau khi gán biến; nạp đủ font trước khi sửa chữ; `layoutGrow` chỉ số nguyên; `get_screenshot` gọi riêng, không gộp với Bash.
 - Cột 2 thẻ cân đáy: thẻ cao hơn HUG, thẻ còn lại FILL (cả hai FILL thì cột co lại).
+
+## 7. Chuyển sang Figwright (lượt vá AUDIT FINAL v3, 2026-11-29)
+- **Lý do:** Figma MCP chính thức (gói Education) chạm giới hạn lượt gọi giữa lô pa2/pa3: Codex không chụp được ảnh kiểm, `use_figma` báo hết lượt. Figwright (`@figwright/mcp`, qua plugin cục bộ) không giới hạn lượt. Chỉ có MỘT kết nối plugin, nên chỉ MỘT agent ghi Figma tại một thời điểm (Claude tự làm, không giao Codex song song).
+- **Kiểm tra đúng file trước MỌI lệnh ghi:** gọi `ping`, đọc tên file + tên trang trả về; phải là `CashBack – Product Design v3` (`8Dgxz00WOPIaFrkZGTKLEU`). Nếu ping báo file khác → DỪNG, báo PO, không sửa. Không mở file Figma khác (kể cả file v2 `F9j60hceMWa7Hyn0K48TEO`) trong lúc đang chạy: plugin sẽ trỏ sang file đó.
+- **Vẫn theo `figma-use`:** nạp font trước khi ghi chữ, Auto Layout, resize trước FILL/HUG, không xóa node bên trong instance.
+- **Bài học dữ liệu:** (a) Codex báo "đạt" tương phản bằng cách đặt token muted = trắng → luôn đọc lại GIÁ TRỊ biến, không tin con số trong báo cáo; (b) khi Codex "sửa bố cục" bảng, dữ liệu mẫu bị đồng nhất sai (5 dòng đều user01) → nghiệm thu phải đối chiếu nội dung, không chỉ bố cục.
+- **Tình trạng khi viết:** server `figwright` CHƯA có trong `claude mcp list` của Claude Code (chỉ có trong `~/.codex/config.toml`); đăng ký bằng `claude mcp add figwright -- npx -y @figwright/mcp@latest` cần PO cho phép.

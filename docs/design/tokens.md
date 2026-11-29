@@ -69,3 +69,13 @@ Biến thể nút mới: `Type=Danger` (6 trạng thái) → class `.button.dang
 | Balance Hero | nền `color/primary`, chữ `color/text/on-primary`, số 40 px (`Number`), ₫ 24 px `on-dark-muted`, nút trắng chữ primary | Ví, Homepage đăng nhập, Rút tiền |
 | `Hero Cards` (Lg/Sm) | thẻ ví nghiêng -4° + thẻ "Vừa về ví" | Hero khách, Auth desktop |
 | `Status Badge`, `Withdrawal Status` | nền nhạt + chấm 6 px; `Đã chi trả` nền `color/border` chữ `color/body` | Mọi trạng thái |
+
+## Tương phản chữ trên nền primary / navy (lượt vá audit, tính theo công thức WCAG 2.x)
+| Chữ | Nền | Tỉ lệ | Kết luận |
+|---|---|---|---|
+| `color/text/on-primary` `#FFFFFF` | `#3858F5` | 5,41:1 | Đạt AA |
+| `color/text/on-primary-muted` **đề xuất `#EAEEFF`** | `#3858F5` | 4,68:1 | Đạt AA (chữ nhỏ), nhạt hơn on-primary |
+| `color/text/on-dark-muted` `#C3CCE0` | `#172C4D` (navy hero) | 8,67:1 | Đạt, chỉ dùng trên navy |
+| `color/text/on-dark-muted` `#C3CCE0` | `#3858F5` | 3,36:1 | **KHÔNG đạt** — không dùng trên Balance Hero |
+| Placeholder `#8992A5` | `#FFFFFF` | 3,13:1 | Không đạt 4,5; chấp nhận vì là placeholder (hoặc làm đậm `#6B7385` = 4,76:1) |
+**Lệch cần sửa trong Figma:** biến `color/text/on-primary-muted` hiện đang là `#FFFFFF` (trùng `on-primary`, Codex báo "5,41:1" là tỉ lệ của màu trắng, không phải màu muted). Đổi về `#EAEEFF` rồi kiểm lại nhãn "Có thể rút" và dòng "Tối thiểu…" ở mọi `Cashback Card` Full/Compact/Admin. Nút Disabled dưới 4,5:1 được miễn theo WCAG.
