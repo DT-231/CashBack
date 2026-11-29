@@ -17,6 +17,11 @@ Quyền: **K** khách · **U** người dùng đăng nhập · **A** admin (+ TO
 | U-09 | Ví | `/wallet` | `GET /me/wallet`, `/wallet/entries` | 3 số dư, tỷ lệ, lịch sử bút toán | có dữ liệu · ví mới 0 ₫ · đang tải · lỗi · xem thêm | U |
 | U-10 | Rút tiền | `/withdraw` | `GET /me/withdrawals/rules`, `/bank-accounts`, `/withdrawals`; `POST /withdrawals` (Idempotency-Key) | số tiền, tài khoản nhận, lịch sử | mặc định · dưới tối thiểu · vượt số dư · đã có yêu cầu mở · TK chờ 48 giờ · tính năng tắt · đã gửi · lịch sử (requested/approved/paid/rejected/failed) | U |
 | U-11 | Thêm tài khoản ngân hàng | `/withdraw` (form) | `POST /me/bank-accounts` | bank_code, số TK, tên TK; hiển thị 4 số cuối | mặc định · lỗi "Tài khoản ngân hàng không hợp lệ" · "Đã đạt số tài khoản tối đa" · thành công | U |
+| U-12 | Tài khoản | `/account` (route chưa có; tab Tài khoản và menu avatar mở trang này) | `GET /me`, `GET /me/bank-accounts`, `POST /bff/auth/logout`, `POST /auth/verify/resend` | email, trạng thái, danh sách tài khoản ngân hàng (che số), đăng xuất | mặc định, đang đăng xuất, lỗi, thành công, chưa xác minh email |
+| U-13 | Tổng quan cá nhân | khối trên Homepage đã đăng nhập | `GET /me/links` (đếm link, cộng lượt bấm, link nhiều lượt bấm nhất) | Link đã tạo, Tổng lượt bấm, Link nhiều lượt bấm nhất | có dữ liệu, người dùng mới (H-16…H-18) |
+| U-14 | Chi tiết link | **đề xuất** (cần backend) | chưa có | lượt bấm, đơn, tiền hoàn theo link | trang 15 |
+| U-15 | Khiếu nại đơn | **đề xuất** (cần backend) | chưa có | form khiếu nại | trang 15 (trước đây U-12) |
+| U-16 | Thông báo | **đề xuất** (cần backend) | chưa có | danh sách thông báo | trang 15; header MVP không có chuông |
 | — | Điều hướng | header + tab bar (Link, Đơn, Ví, Rút) | — | active, menu tài khoản, đăng xuất | | U |
 
 ## Admin (desktop 1440 chính; 1024 cho 2 màn)

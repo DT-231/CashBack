@@ -30,7 +30,10 @@ Mã `H-xx` (không dùng `U-01`, vì `U-01` là `/login`), xem Q-40.
 S-01 404 · S-02 500 · S-03 Offline · S-04 Hết phiên · S-05 Bảo trì · S-06 Điều khoản (bản nháp) · S-07 Quyền riêng tư (bản nháp) · S-08 Giới hạn tốc độ · S-09 Banner đồng bộ: mỗi màn Desktop và Mobile.
 
 ## 10 - User Flows / 11 - Prototype
-Flow starting points trang 11: F1 `148:18399` · F2 `148:19206` · F3 `148:19869` · F4 `148:20409` · F5 `148:20601` · F6 `148:21334`.
+Flow starting points trang 11 (dựng lại 2026-11-29): F1 `169:32422` · F2 `169:32624` · F3 `169:32714` · F4 `169:32843` · F5 `169:32904` · F6 `169:32994` · F7 `169:37023` (Trang chủ → Chi tiết link → Chi tiết đơn → Ví → Rút tiền) · F8 `169:37706` (tab Tài khoản → U-12). Trang 10 có thêm sơ đồ F7, F8.
+
+## Frame mới (đợt đồng bộ)
+Trang 07: [U-12] Account × 5 trạng thái × Desktop/Mobile (`168:36202`…`168:37259`). Trang 05: [H-16] `168:38001`, [H-17] `168:38326`, [H-18] `168:38637` (Homepage người dùng mới). Trang 03: Template 01…07. Trang 02: component `List Row` `168:20139`, `Action Item`, `Cashback Card` thêm thuộc tính `Style`.
 
 ## 14 - Roadmap v2 / 15 - Proposals
-Roadmap v2: TikTok Shop, iOS 393, Android 412. Proposals (Q-28): A-11 Cài đặt, A-12 Key Muse AI, A-13 Nhật ký, A-14 Nhập CSV, U-12 Khiếu nại.
+Roadmap v2: TikTok Shop, iOS 393, Android 412. Proposals (Q-28): A-11 Cài đặt, A-12 Key Muse AI, A-13 Nhật ký, A-14 Nhập CSV, U-15 Khiếu nại, U-12b Bảo mật và ngân hàng, U-13b Tổng đã nhận và biểu đồ, U-14 Chi tiết link, U-16 Thông báo (nhãn "Ưu tiên cao, sẽ làm ngay sau MVP" cho các mục có task T-072…T-076).
