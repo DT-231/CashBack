@@ -19,3 +19,10 @@ Không sửa component khác, không sửa frame màn hình (chỉ kiểm), khô
 - [ ] Hai thẻ nhỏ cao bằng nhau; trên desktop đáy thẳng hàng với thẻ "Có thể rút".
 - [ ] Không vỡ ở Ví và Home thành viên; skeleton vẫn thay hẳn số tiền.
 Báo cáo: bảng việc 1–2, node-id variant đã sửa, id ảnh SAU SỬA, điểm chưa chắc. Câu cuối `LÔ_XONG_100%` chỉ khi xong thật và đã chụp ảnh.
+
+## Phản hồi review lần 1 (Claude, đã quyết)
+Thẻ `Chờ xác nhận` trong `Wallet Summary` là instance của `Cashback Card` nên không thêm node con được. ĐƯỢC PHÉP sửa thêm component set `Cashback Card` (trang 02) với đúng hai property mới, KHÔNG đổi variant hiện có và KHÔNG xóa gì:
+- BOOLEAN `Show help link` (mặc định TẮT) và TEXT `Help link label` (mặc định `Vì sao tiền đang chờ?`): khi bật, hiện một `Text Link` (Theme Light, Body Small, icon mũi tên) ở cuối thẻ, sau số tiền/ghi chú. Áp cho mọi variant của `Cashback Card` mà `Wallet Summary` dùng cho thẻ nhỏ (Chờ xác nhận, Đang chờ chi trả); trong `Wallet Summary` chỉ BẬT cho thẻ `Chờ xác nhận`.
+- Sau đó trong `Wallet Summary` bỏ liên kết đứng lẻ bên ngoài thẻ (xóa đúng node `66:8577` và các bản tương ứng ở các variant khác), và đặt hai thẻ nhỏ FILL để cao bằng nhau (desktop: đáy hai thẻ thẳng hàng với thẻ "Có thể rút").
+- Header cũ ghi "17 trang": thực tế file có 18 trang (thêm `16 - Design System v4`), đây là điều kiện hợp lệ; tiếp tục làm.
+Kiểm lại bằng ảnh các nơi dùng như việc 2.
