@@ -77,3 +77,9 @@ P0-1 A-05 (dialog đủ thông tin, trạng thái admin, 10 frame gồm 1024) ·
 
 ## Điểm nhấn và chiều sâu (2026-11-29)
 Hero navy + `Hero Cards` (14 frame Homepage), Balance Hero ở `Cashback Card`, `shadow/raised`, Auth desktop chia đôi (20 frame), A-02 thẻ Việc cần xử lý (4 frame, chưa làm bản Đang tải). Q-49. Refero MCP hết hạn gói nên không tra cứu được; làm theo brief của PO.
+
+## Đợt đồng bộ và cá nhân hóa (2026-11-29)
+- Đã lưu brief `docs/design/briefs/round-consistency-personalization.md`.
+- Đã làm trước đó (Figma): hero đăng nhập thu gọn, Wallet Summary bỏ thẻ bao, Hero Cards phóng 1.2, ví minh họa khách, `Show store=false`, badge nền nhạt + chấm 6px, avatar header desktop, header Auth, A-02 Đang tải. Q-42, Q-49 cập nhật.
+- Phần B: đã đối chiếu backend, ghi Q-50. Chưa vẽ Figma.
+- Phần A (A1–A5, A7–A10) và Phần C chưa làm trong Figma.
