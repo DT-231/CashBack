@@ -17,3 +17,8 @@ Dialog theo đúng yêu cầu: Duyệt #18 (user01), Từ chối #18, Xem số T
 4. Dòng "Tối thiểu 100.000 ₫ · mỗi lần một yêu cầu" trong Balance Hero cỡ chữ quá nhỏ (<12px): tăng lên Caption ≥12px, màu `on-primary-muted` giữ ≥4,5:1.
 5. CHỤP ẢNH SAU SỬA và xem thật các node pa2 chưa kịp kiểm: 144:20593, 168:36524, 168:36628, 168:36743, 168:36994, 168:37130, 168:37259, thêm U-08 desktop 143:8082 và U-17 hai frame. Sửa lỗi thấy.
 Báo cáo bảng theo A, B1–B5 + node-id ảnh đã chụp.
+
+## C. Phần dư của pa3 (trang 05, 09, component Footer)
+1. Nút đóng H-07 (`227:14308`): đặt `aria-label="Đóng"` vào DESCRIPTION của component nút icon (hoặc layer text ẩn tên `aria-label`), không chỉ ở tên instance.
+2. Footer `64:8385`: mục "Hỗ trợ" là dòng placeholder `[Kênh hỗ trợ – PO điền]` kiểu link (màu primary, gạch chân), không cần đích thật; ghi chú trong description component.
+3. Chạy lại phép đếm fill rời/layer tên mặc định/instance mất liên kết trên H-06b (`227:14316`) và 9 frame System States thành viên; chụp H-01 `132:1113`, một frame bị ảnh hưởng bởi Footer ở trang 06 và trang 07, và xem thật.
