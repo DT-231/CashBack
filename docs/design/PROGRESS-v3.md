@@ -83,3 +83,6 @@ Hero navy + `Hero Cards` (14 frame Homepage), Balance Hero ở `Cashback Card`, 
 - Đã làm trước đó (Figma): hero đăng nhập thu gọn, Wallet Summary bỏ thẻ bao, Hero Cards phóng 1.2, ví minh họa khách, `Show store=false`, badge nền nhạt + chấm 6px, avatar header desktop, header Auth, A-02 Đang tải. Q-42, Q-49 cập nhật.
 - Phần B: đã đối chiếu backend, ghi Q-50. Chưa vẽ Figma.
 - Phần A (A1–A5, A7–A10) và Phần C chưa làm trong Figma.
+- A2 xong: `Cashback Card` thêm thuộc tính `Style` = Full | Compact | Illustrative | Admin (Balance Hero dùng chung). Rút tiền (22 frame) dùng Compact; Homepage khách (7 frame) dùng Illustrative. Admin chưa có chỗ dùng.
+- A3 xong: component `List Row` (Desktop/Mobile × Default/Hover; số tiền + badge cùng hàng ở desktop, 2 tầng ở mobile). Thay Order Row / Wallet Entry Row / Withdraw Request Row ở trang 07 (168 dòng) và lưới Link của tôi (8 frame). Prototype trang 11 chưa cập nhật (làm ở Phần C).
+- A5 xong: thẻ trang 05–09 bo 16, không bóng, viền 1px (176 frame); Stat Card thêm viền; Input và Button bo 8. Dialog, Bottom Sheet, Drawer, Account menu giữ bóng. Rút tiền vẫn có Balance Hero lồng trong thẻ form, xử lý ở A7.
