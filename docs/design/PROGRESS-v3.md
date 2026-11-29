@@ -118,3 +118,10 @@ Codex làm Figma theo lô `pa1…pa5` (`briefs/pa-run.sh`), Claude giao việc +
 - **Xong và đã xem ảnh/dữ liệu thật:** mục 1, 2 (A-05 đủ), 3, 4, 5, 6 (token `#EAEEFF` đã kiểm giá trị thật), 7, 8, 9, 10, 11, 14, 15, 16, 17, 19, 20; 12 một phần; 13 một phần.
 - Xuất 214 PNG vào `docs/design/reference/` (+ `INDEX.md`).
 - **Chưa làm / dở:** xem `HANDOFF.md` mục 7 và báo cáo cuối.
+
+## Design System v4 và logo (2026-11-29)
+- Claude dựng trang `16 - Design System v4` (id `250:29`): 5 quy tắc, bảng vai trò màu, 3 text style mới, `Button Pill` (`252:37`), `Money Track` (`252:82`), hero mẫu (`252:87`), nên/không nên. Không thêm biến; các trang v3 không đổi. PO chốt hệ thống và giữ tên CashBack (Q-60, Q-62).
+- Logo chốt hướng "ví rút gọn" (Q-61). Giao Codex dựng trên Figma: `briefs/pb1-logo.md`. Claude nghiệm thu bằng ảnh.
+- Còn lại: hero mobile v4; áp v4 vào Home/Ví/Admin (chưa làm); xuất SVG logo vào `frontend/public/brand/` (task riêng sau khi logo được duyệt).
+- **pb1 logo xong (2026-11-30), Claude đã nghiệm thu bằng ảnh và dữ liệu thật:** `Logo Mark` `246:77321`, `Logo` `51:3081`, Spec `246:84125` (trang 16), Cover `246:84116`. Header 72 px không đổi; Footer dùng bản On Dark. Codex làm 2 lượt resume (~240k token mỗi lượt); lượt 1 dừng sớm vì xung đột phạm vi (11 logo vẽ rời trong `Footer`), đã cho phép sửa. Còn lại: Spec trình bày chưa gọn (nhãn lạc, sơ đồ vùng an toàn nhỏ); 23 layer cũ đang ẩn chờ PO duyệt để xóa; xuất SVG vào `frontend/public/brand/`.
+- **pb2a Home khách v4 xong (2026-11-30), Claude nghiệm thu bằng ảnh:** H-01 `132:1113`, H-03 `132:1849`, H-05 `132:2548`, H-07–H-15; việc 0 đã dọn 23 layer logo cũ và bind chữ Logo On Dark (kiểm bằng dữ liệu: 0 layer ẩn còn lại; `Logo` 12 variant, `Footer` 11 instance Logo hiển thị). U-06 `142:3555` và H-02 `132:1484` không vỡ. Còn lại: Q-65 (4 sửa nhỏ) gộp vào lô pb2b (Ví/Admin). SVG logo đã ghi vào `frontend/public/brand/`.
