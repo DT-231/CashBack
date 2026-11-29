@@ -86,3 +86,8 @@ Hero navy + `Hero Cards` (14 frame Homepage), Balance Hero ở `Cashback Card`, 
 - A2 xong: `Cashback Card` thêm thuộc tính `Style` = Full | Compact | Illustrative | Admin (Balance Hero dùng chung). Rút tiền (22 frame) dùng Compact; Homepage khách (7 frame) dùng Illustrative. Admin chưa có chỗ dùng.
 - A3 xong: component `List Row` (Desktop/Mobile × Default/Hover; số tiền + badge cùng hàng ở desktop, 2 tầng ở mobile). Thay Order Row / Wallet Entry Row / Withdraw Request Row ở trang 07 (168 dòng) và lưới Link của tôi (8 frame). Prototype trang 11 chưa cập nhật (làm ở Phần C).
 - A5 xong: thẻ trang 05–09 bo 16, không bóng, viền 1px (176 frame); Stat Card thêm viền; Input và Button bo 8. Dialog, Bottom Sheet, Drawer, Account menu giữ bóng. Rút tiền vẫn có Balance Hero lồng trong thẻ form, xử lý ở A7.
+- A1 một phần: 7 mẫu trang (Template 01…07) trên trang 03; mới chuẩn hóa Rút tiền (2 cột cân chiều cao, Balance Hero Gọn ngoài thẻ), Link/Đơn (List Row), Homepage đã đăng nhập (dải chào). Chưa soát hết mọi màn theo mẫu.
+- A4: header desktop thành viên có avatar + mũi tên; mobile có tab bar ẩn ba gạch và mũi tên (66 instance). A6: badge là component nên đồng bộ; chưa mở từng màn Admin để xem lại.
+- A7, A8 (mục bấm được + hover `Action Item`), A9 (95 nút phụ chuyển Ghost), A10 một phần (tiêu đề trang 32 px; CHƯA làm icon tròn cạnh tiêu đề section và chữ số tabular).
+- Phần B: U-12 Tài khoản (10 frame), U-13 (khối Tổng quan + H-16…H-18 người dùng mới), lời nhắc Q-51 trên Ví và Homepage; Proposals: U-12b, U-13b, U-14, U-16 (nhãn ưu tiên cao). Backlog T-072…T-076.
+- Phần C: prototype trang 11 dựng lại từ frame mới (32 frame, F7, F8), User Flows trang 10 thêm F7, F8, Consistency board trang 13 (`169:38430`), quét chữ/tràn xong.
