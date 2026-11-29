@@ -71,3 +71,6 @@ Hex rời 0 · instance bị detach 0 · layer tên mặc định 0 · chữ kh�
 - Chưa kiểm tra bằng trình đọc màn hình; chưa chạy kiểm tra tương phản tự động cho mọi frame.
 - Mode Dark của Semantic chỉ là bản sao Light.
 - Prototype trang 11 là bản sao frame: sửa frame gốc ở trang 05–09 thì phải nhân bản lại.
+
+## Sửa theo review luồng tiền (2026-11-29)
+P0-1 A-05 (dialog đủ thông tin, trạng thái admin, 10 frame gồm 1024) · P0-2 dòng lịch sử rút mobile sửa ở `Withdraw Request Row` · P0-3 Ví: tiền ra màu thường + badge · P1-4 header mobile bỏ ba gạch · P1-5 Q-47 · P1-6 thẻ tài khoản. Q-46…Q-48. Đã xem ảnh 34 frame U-09, U-10, A-05.
