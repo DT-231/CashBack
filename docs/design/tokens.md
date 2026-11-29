@@ -58,3 +58,14 @@ Trạng thái tiền ↔ mã: Đang chờ = `refund_state: pending` (đơn `PEND
 | Tab Bar, Sidebar, Sidebar Item, Page Header | `TabBar`, `AdminSidebar`, `PageHeader` | Member mobile, Admin |
 | Bank Account Card, Key Value Row, Copy Field, QR Block | `BankAccountCard`, `KeyValueRow`, `CopyField`, `QrBlock` | Rút tiền, MFA |
 Biến thể nút mới: `Type=Danger` (6 trạng thái) → class `.button.danger`.
+
+## Điểm nhấn và chiều sâu (Q-49)
+
+| Token / component | Giá trị | Dùng cho |
+|---|---|---|
+| Effect style `shadow/raised` | 2 drop shadow rgba(23,44,77) 0.30 và 0.18 | Chỉ `Hero Cards` và Balance Hero (Cashback Card Available). Thẻ thường phẳng |
+| `color/secondary` (navy `#172C4D`) | hero Homepage khách, nửa phải Auth, footer | Vùng tối |
+| `color/accent` (mint `#B8F2D5`) | dòng 2 tiêu đề hero, chip hero, chấm thành công, tiền vào | Không dùng cho icon lợi ích |
+| Balance Hero | nền `color/primary`, chữ `color/text/on-primary`, số 40 px (`Number`), ₫ 24 px `on-dark-muted`, nút trắng chữ primary | Ví, Homepage đăng nhập, Rút tiền |
+| `Hero Cards` (Lg/Sm) | thẻ ví nghiêng -4° + thẻ "Vừa về ví" | Hero khách, Auth desktop |
+| `Status Badge`, `Withdrawal Status` | nền nhạt + chấm 6 px; `Đã chi trả` nền `color/border` chữ `color/body` | Mọi trạng thái |
