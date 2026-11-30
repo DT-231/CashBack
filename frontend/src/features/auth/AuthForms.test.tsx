@@ -129,4 +129,13 @@ describe("AuthForm", () => {
     expect(api.resendVerification).toHaveBeenCalledWith("a@b.com");
     expect(await screen.findByText("Nếu tài khoản cần xác minh, chúng tôi đã gửi email mới.")).toBeTruthy();
   });
+
+  it("QA-020: nút hiện/ẩn mật khẩu nằm cùng khối với ô nhập, không nằm cùng khối với dòng lỗi", () => {
+    render(<AuthForm mode="login" />);
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    const input = screen.getByLabelText(/^Mật khẩu/); const toggle = screen.getByRole("button", { name: "Hiện mật khẩu" });
+    const wrap = input.parentElement!;                     // khối bao CHỈ ô nhập + nút
+    expect(wrap.contains(toggle)).toBe(true);
+    expect(wrap.contains(screen.getByText("Hãy nhập mật khẩu."))).toBe(false);
+  });
 });

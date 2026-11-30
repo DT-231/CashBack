@@ -25,15 +25,18 @@ Mức: P0 sai tiền/bảo mật/chặn luồng · P1 sai chức năng hoặc th
 | QA-018 | Dialog, BottomSheet (Trang chủ "Vì sao tiền đang chờ?", đăng ký giữ link) | mọi | F | P1 | `aria-modal` nhưng Tab thoát ra trang bên dưới (không có bẫy focus) | Tab/Shift+Tab xoay vòng trong hộp; Esc đóng và trả focus | e2e `keyboard.spec.ts` + `ui.test.tsx`; đột biến bỏ bẫy → đỏ | ĐÃ SỬA |
 | QA-019 | `scripts/e2e.sh` (hạ tầng test) | — | G | P1 | Bản đầu chạy seed/clean và `DELETE FROM rate_limits` trên **DB dev**; cleanup `trap` dùng đường dẫn tương đối nên lỗi âm thầm (role `cashback_e2e` sót quyền trong DB dev) | DB riêng `cashback_e2e` tạo bằng migration, guard `ALLOW_E2E=1` + host cục bộ, cleanup có cảnh báo | `docs/runbooks/e2e.md` | ĐÃ SỬA |
 
+| QA-020 | `/login`, `/register`, `/reset-password`, `/account` (mọi ô mật khẩu) | 1440, 390 | E | P2 | Ô mật khẩu có dòng lỗi → icon hiện/ẩn bị đặt theo đáy của cả khối (ô + lỗi) nên tụt xuống đè viền dưới ô (tâm icon 466 vs tâm ô 440) | Icon luôn căn giữa dọc theo CHÍNH ô nhập, có hoặc không có lỗi | `shots/QA-020-before-1440.png|390.png`, `shots/QA-020-after-1440.png|390.png` | ĐÃ SỬA: `TextField` có `trailing` (icon nằm trong khối chỉ gồm ô nhập); e2e đo hình học ở 1440 và 390 |
+| QA-021 | Mọi form nhiều ô | mọi | B | P1 | Báo: đăng nhập trống cả Email và Mật khẩu chỉ báo lỗi Mật khẩu | Báo tất cả ô sai cùng lúc, focus ô lỗi đầu tiên | e2e `forms.spec.ts` | ĐÃ SỬA phần có thật; **không tái hiện được ở trang đăng nhập trên HEAD** (đã thử: bấm nút, Enter ở ô Email, Enter ở ô Mật khẩu, bấm đúp, Email toàn khoảng trắng, mô phỏng autofill bắn `input`: luôn đủ cả hai lỗi và focus Email, ở 1440 và 390). Rà mọi form nhiều ô thì **Đặt lại mật khẩu** chỉ báo MỘT lỗi mỗi lần (và xóa cả hai ô khi sai): đã sửa thành lỗi theo từng ô. Nếu PO còn gặp ở đăng nhập, cần trình duyệt/phiên bản và các bước chính xác |
+
 ## Tổng kết
 | Mức | Tổng | Đã sửa | PARKED |
 |---|---|---|---|
 | P0 | 1 (QA-009) | 1 | 0 |
-| P1 | 11 (QA-001,002,003,004,005,011,012,013,014,018,019) | 11 | 0 |
-| P2 | 5 (QA-006,007,008,015,016) | 5 | 0 |
+| P1 | 12 (QA-001,002,003,004,005,011,012,013,014,018,019,021) | 12 | 0 |
+| P2 | 6 (QA-006,007,008,015,016,020) | 6 | 0 |
 | P3 | 2 (QA-010, QA-017) | 0 | 2 |
 
-Tổng 19 lỗi: 17 đã sửa, 2 PARKED (P3). Báo cáo dọn DB dev: `docs/qa/db-cleanup-report.md`.
+Tổng 21 lỗi: 19 đã sửa, 2 PARKED (P3). Báo cáo dọn DB dev: `docs/qa/db-cleanup-report.md`.
 
 ## Đột biến (rà PR #4)
 Mỗi đột biến: commit trước, phá, chạy đúng test e2e liên quan, phải ĐỎ, hoàn lại bằng `git checkout -- <file>`, xác nhận file sạch.

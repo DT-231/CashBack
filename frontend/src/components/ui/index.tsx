@@ -25,9 +25,12 @@ export function Button({ variant = "primary", size = "md", loading = false, bloc
   return <button {...props} className={cls} disabled={disabled || loading} aria-busy={loading || undefined} />;
 }
 
-export function TextField({ label, id, error, hint, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string }) {
+/** `trailing`: nút/icon đặt trong ô, căn giữa theo chiều dọc của CHÍNH ô nhập (không bị dòng lỗi/gợi ý bên dưới kéo lệch). */
+export function TextField({ label, id, error, hint, trailing, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string; trailing?: ReactNode }) {
   const note = error ?? hint;
-  return <label className="grid gap-2 font-semibold text-heading" htmlFor={id}>{label}<input id={id} aria-invalid={error ? true : undefined} aria-describedby={note && id ? `${id}-note` : undefined} {...props} />
+  const input = <input id={id} aria-invalid={error ? true : undefined} aria-describedby={note && id ? `${id}-note` : undefined} {...props} />;
+  return <label className="grid gap-2 font-semibold text-heading" htmlFor={id}>{label}
+    {trailing ? <span className="relative grid">{input}<span className="absolute inset-y-0 right-0 flex items-center">{trailing}</span></span> : input}
     {note && <span id={id ? `${id}-note` : undefined} className={error ? "text-body-sm font-medium text-error-text" : "text-body-sm font-normal text-muted"}>{note}</span>}</label>;
 }
 
