@@ -37,8 +37,8 @@ const ALERT_CLASS = {
   info: "bg-primary-subtle text-primary-text border-primary",
   success: "bg-success-bg text-success-text border-success",
 } as const;
-export function Alert({ children, tone = "error" }: { children: ReactNode; tone?: "error" | "warning" | "info" | "success" }) {
-  return <p role={tone === "error" ? "alert" : "status"} className={`rounded-md border px-4 py-3 ${ALERT_CLASS[tone]}`}>{children}</p>;
+export function Alert({ children, tone = "error", id }: { children: ReactNode; tone?: "error" | "warning" | "info" | "success"; id?: string }) {
+  return <p id={id} role={tone === "error" ? "alert" : "status"} className={`rounded-md border px-4 py-3 ${ALERT_CLASS[tone]}`}>{children}</p>;
 }
 
 export function CopyButton({ value, variant = "secondary", size = "sm" }: { value: string; variant?: ButtonProps["variant"]; size?: ButtonProps["size"] }) {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 vi.mock("@/lib/api-client", () => ({ ApiError: class ApiError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } get isAuth() { return this.status === 401; } }, api: { me: vi.fn(), wallet: vi.fn(), myLinks: vi.fn(), linkSummary: vi.fn(), createLink: vi.fn() } }));
 import { api, ApiError } from "@/lib/api-client";
@@ -57,4 +57,13 @@ it("lỗi tổng link không ảnh hưởng số dư và danh sách, ẩn tổng
   expect(screen.queryByText("Link đã tạo")).toBeNull();
   expect(screen.queryByText("Lượt click")).toBeNull();
   expect(screen.queryByText("Tổng đã nhận")).toBeNull();
+});
+it("QA-003: Đăng nhập là nút pill phụ tách khỏi menu, Đăng ký là nút chính", async () => {
+  vi.mocked(api.me).mockRejectedValue(new ApiError(401, "unauthorized", "", null));
+  render(<HomePage />);
+  const menu = await screen.findByRole("navigation", { name: "Điều hướng chính" });
+  expect(menu.textContent).toBe("Trang chủCách nhận hoàn tiềnCâu hỏi thường gặp");
+  expect(menu.contains(within(screen.getAllByRole("banner")[0]).getByRole("link", { name: "Đăng nhập" }))).toBe(false);
+  expect(within(screen.getAllByRole("banner")[0]).getByRole("link", { name: "Đăng nhập" }).className).toContain("border");
+  expect(within(screen.getAllByRole("banner")[0]).getByRole("link", { name: "Đăng ký" }).className).toContain("bg-primary");
 });

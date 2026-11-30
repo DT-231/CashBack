@@ -33,9 +33,9 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
   const nav = [["/", "Trang chủ"], ["/links", "Link của tôi"], ["/orders", "Đơn hàng"], ["/wallet", "Ví"]] as const;
   const tabs = [["/", "Trang chủ", Home], ["/links", "Link", LinkIcon], ["/orders", "Đơn", ReceiptText], ["/wallet", "Ví", Wallet], ["/account", "Tài khoản", User]] as const;
   if (!ready) return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5"><p role="status">Đang tải tài khoản…</p></main>;
-  return <><header className="flex min-h-16 items-center justify-between gap-4 border-b border-border bg-surface px-4 md:px-6">
-    <a href="/links" aria-label="CashBack, về Link của tôi"><Logo /></a>
-    <nav aria-label="Khu vực thành viên" className="hidden gap-1 md:flex">{nav.map(([href, label]) => <a key={href} href={href} aria-current={here(href)} className="inline-flex min-h-10 items-center rounded-full px-4 font-medium text-body no-underline hover:bg-primary-subtle aria-[current=page]:bg-primary-subtle aria-[current=page]:font-bold aria-[current=page]:text-primary-text">{label}</a>)}</nav>
+  return <><header className="flex min-h-16 items-center gap-8 border-b border-border bg-surface px-4 md:px-6">
+    <a href="/links" aria-label="CashBack, về Link của tôi" className="mr-auto md:mr-0"><Logo /></a>
+    <nav aria-label="Khu vực thành viên" className="mr-auto hidden gap-1 md:flex">{nav.map(([href, label]) => <a key={href} href={href} aria-current={here(href)} className="inline-flex min-h-10 items-center rounded-full px-4 font-medium text-body no-underline hover:bg-primary-subtle aria-[current=page]:bg-primary-subtle aria-[current=page]:font-bold aria-[current=page]:text-primary-text">{label}</a>)}</nav>
     <AccountMenu email={email} balance={balance} onLogout={logout} /></header>
   {stale && <div className="mx-auto w-full max-w-7xl px-4 pt-4 md:px-8"><SyncBanner state="stale" /></div>}
   <div className="pb-20 md:pb-0">{error ? <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5"><p role="alert">{error}</p></main> : children}</div>
