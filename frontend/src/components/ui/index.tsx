@@ -101,3 +101,5 @@ function Overlay({ kind, open, title, description, onClose, children, actions }:
 }
 export function Dialog(props: OverlayProps) { return <Overlay kind="dialog" {...props} />; }
 export function BottomSheet(props: OverlayProps) { return <Overlay kind="sheet" {...props} />; }
+
+export { StateCard } from "./StateCard";

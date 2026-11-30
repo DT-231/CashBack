@@ -57,26 +57,3 @@
   @keyframes fade { from { opacity: 0; } }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 }
-
-/* Tên cũ (CSS rời của trang chưa chuyển). Không thêm mới. */
-:root {
-  --color-text-heading: var(--color-heading);
-  --color-text-body: var(--color-body);
-  --color-text-muted: var(--color-muted);
-  --color-text-disabled: var(--color-disabled);
-  --color-text-on-primary: var(--color-on-primary);
-  --color-text-on-primary-muted: var(--color-on-primary-muted);
-  --color-text-on-dark: var(--color-on-dark);
-  --color-text-on-dark-muted: var(--color-on-dark-muted);
-  --color-text-on-accent: var(--color-on-accent);
-  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-20: 20px; --space-24: 24px;
-  --space-32: 32px; --space-40: 40px; --space-48: 48px; --space-64: 64px; --space-80: 80px; --space-96: 96px;
-  --touch-min: 44px; --control-md: 48px; --control-sm: 40px;
-  --fs-display-xl: 96px; --lh-display-xl: 100px;
-  --fs-display-xl-m: 44px; --lh-display-xl-m: 48px;
-  --fs-number-xl: 72px; --lh-number-xl: 76px;
-  --fs-h1: 40px; --lh-h1: 48px; --fs-h2: 28px; --lh-h2: 36px; --fs-h3: 20px; --lh-h3: 28px;
-  --fs-body-lg: 18px; --lh-body-lg: 28px; --fs-body: 16px; --lh-body: 24px;
-  --fs-body-sm: 14px; --lh-body-sm: 20px; --fs-caption: 12px; --lh-caption: 16px;
-  --motion-fast: 120ms; --motion-base: 200ms;
-}

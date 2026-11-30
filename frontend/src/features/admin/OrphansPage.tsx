@@ -80,17 +80,17 @@ export default function OrphansPage() {
     } finally { actionLock.current = false; setBusy(false); }
   }
 
-  return <main className="page"><section className="panel"><h1>Đơn mồ côi</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Đơn mồ côi</h1>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
-    {loading ? <p role="status">Đang tải đơn mồ côi…</p> : rows.length === 0 ? <p>Không có đơn mồ côi.</p> : <ul className="link-list orphan-list">{rows.map((row) => <li key={row.id}>
+    {loading ? <p role="status">Đang tải đơn mồ côi…</p> : rows.length === 0 ? <p>Không có đơn mồ côi.</p> : <ul className="m-0 list-none p-0 [&>li]:break-words [&>li]:border-b [&>li]:border-border [&>li]:py-4 [&_p]:my-2 [&_form]:mt-4 [&_form]:max-w-[480px]">{rows.map((row) => <li key={row.id}>
       <h2>#{row.id} · {row.order_sn}</h2><p>Trạng thái: {statusLabels[row.status] ?? row.status}</p><p>Hoa hồng: {formatVnd(row.commission_vnd)}</p>
       {row.purchase_time !== null && <p>Ngày mua: {formatDateTime(row.purchase_time)}</p>}<p>Lý do mồ côi: {row.reason}</p>
       <form onSubmit={(event) => submit(event, row)} aria-label={`Gán đơn #${row.id}`}>
-        <label className="field" htmlFor={`orphan-user-${row.id}`}>ID người dùng<input id={`orphan-user-${row.id}`} inputMode="numeric" value={userIds[row.id] ?? ""} onChange={(event) => setUserIds((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
-        <label className="field" htmlFor={`orphan-reason-${row.id}`}>Lý do<input id={`orphan-reason-${row.id}`} value={reasons[row.id] ?? ""} onChange={(event) => setReasons((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
+        <label className="grid gap-2 font-semibold text-heading" htmlFor={`orphan-user-${row.id}`}>ID người dùng<input id={`orphan-user-${row.id}`} inputMode="numeric" value={userIds[row.id] ?? ""} onChange={(event) => setUserIds((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
+        <label className="grid gap-2 font-semibold text-heading" htmlFor={`orphan-reason-${row.id}`}>Lý do<input id={`orphan-reason-${row.id}`} value={reasons[row.id] ?? ""} onChange={(event) => setReasons((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
         <Button type="submit" disabled={busy || !validUserId(userIds[row.id] ?? "") || (reasons[row.id] ?? "").trim().length < 3}>{busy ? "Đang gán…" : "Gán"}</Button>
       </form>
-      {confirmId === row.id && <div className="orphan-confirm" role="group" aria-label="Xác nhận gán">
+      {confirmId === row.id && <div className="mt-4 grid justify-items-start gap-2.5 rounded-sm border border-border bg-background p-4" role="group" aria-label="Xác nhận gán">
         <p>Gán đơn #{row.id} cho người dùng {Number(userIds[row.id])}? Người này sẽ nhận hoàn tiền của đơn.</p>
         <Button type="button" disabled={busy} onClick={() => void assign(row)}>Xác nhận gán</Button><Button type="button" className="secondary" disabled={busy} onClick={() => setConfirmId(null)}>Hủy</Button>
       </div>}

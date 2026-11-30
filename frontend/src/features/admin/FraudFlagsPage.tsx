@@ -70,10 +70,10 @@ export default function FraudFlagsPage() {
     } finally { actionLock.current = false; setBusy(false); }
   }
 
-  return <main className="page"><section className="panel"><h1>Cờ gian lận</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Cờ gian lận</h1>
     <nav aria-label="Lọc trạng thái">{filters.map(([value, label]) => <Button key={value} type="button" className={status === value ? undefined : "secondary"} aria-pressed={status === value} onClick={() => setStatus(value)}>{label}</Button>)}</nav>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
-    {loading ? <p role="status">Đang tải cờ gian lận…</p> : rows.length === 0 ? <p>Không có cờ gian lận.</p> : <ul className="link-list">{rows.map((row) => <li key={row.id}>
+    {loading ? <p role="status">Đang tải cờ gian lận…</p> : rows.length === 0 ? <p>Không có cờ gian lận.</p> : <ul className="m-0 list-none p-0 [&>li]:break-words [&>li]:border-b [&>li]:border-border [&>li]:py-4 [&_p]:my-2">{rows.map((row) => <li key={row.id}>
       <h2>#{row.id} · {row.email}</h2><p>Người dùng: {row.user_id}</p><p>Luật: {ruleLabels[row.rule] ?? row.rule}</p><p>Điểm: {row.score}</p>
       <p>Trạng thái: {statusLabels[row.status] ?? row.status}</p>
       {Object.entries(row.detail ?? {}).map(([key, value]) => <p key={key}>{detailLabels[key] ?? key}: {String(value)}</p>)}
@@ -81,7 +81,7 @@ export default function FraudFlagsPage() {
       {row.resolved_at !== null && <p>Xử lý lúc: {formatDateTime(row.resolved_at)}</p>}
       {row.resolution_note !== null && <p>Ghi chú: {row.resolution_note}</p>}
       {row.status === "open" && <form onSubmit={(event: FormEvent) => event.preventDefault()} aria-label={`Xử lý cờ #${row.id}`}>
-        <label className="field" htmlFor={`flag-note-${row.id}`}>Ghi chú (bắt buộc)<input id={`flag-note-${row.id}`} value={notes[row.id] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
+        <label className="grid gap-2 font-semibold text-heading" htmlFor={`flag-note-${row.id}`}>Ghi chú (bắt buộc)<input id={`flag-note-${row.id}`} value={notes[row.id] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
         <Button type="button" disabled={busy || (notes[row.id] ?? "").trim().length < 3} onClick={() => void resolve(row, "dismissed")}>Bỏ qua</Button>
         <Button type="button" disabled={busy || (notes[row.id] ?? "").trim().length < 3} onClick={() => void resolve(row, "confirmed")}>Xác nhận gian lận</Button>
       </form>}

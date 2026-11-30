@@ -5,9 +5,9 @@ export const metadata = { title: "Hỗ trợ · CashBack" };
 
 export default function SupportPage() {
   const email = supportEmail();
-  return <main className="page">
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5 max-sm:my-4">
     <a href="/" aria-label="Về trang chủ"><Logo /></a>
-    <section className="panel"><h1>Hỗ trợ</h1>
+    <section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Hỗ trợ</h1>
       {email ? <p>Gửi email cho chúng tôi tại <a href={`mailto:${email}`}>{email}</a>. Chúng tôi phản hồi trong 24 giờ làm việc.</p>
         : <p role="status">Kênh hỗ trợ sẽ sớm được cập nhật. Chúng tôi phản hồi trong 24 giờ làm việc khi kênh mở.</p>}
       <h2>Thông tin cần gửi kèm</h2>

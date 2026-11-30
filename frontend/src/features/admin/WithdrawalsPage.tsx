@@ -133,29 +133,29 @@ export default function WithdrawalsPage() {
     finally { lock.current = false; setExporting(false); }
   }
 
-  return <main className="page admin-withdrawals"><section className="panel"><h1>Yêu cầu rút tiền</h1>
-    <label className="field">Lọc trạng thái<select value={filter} onChange={(event) => void changeFilter(event.target.value as WithdrawalStatus | "all")}>{statuses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Yêu cầu rút tiền</h1>
+    <label className="grid gap-2 font-semibold text-heading">Lọc trạng thái<select value={filter} onChange={(event) => void changeFilter(event.target.value as WithdrawalStatus | "all")}>{statuses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
     <Button type="button" disabled={exporting} onClick={exportCsv}>{exporting ? "Đang xuất…" : "Tải CSV chuyển khoản (các yêu cầu đã duyệt)"}</Button>
     {exportMessage && <p role="status">{exportMessage}</p>}{error && <Alert>{error}</Alert>}
-    {loading ? <p role="status">Đang tải yêu cầu…</p> : rows.length === 0 ? <p>Không có yêu cầu rút tiền.</p> : <ul className="link-list withdrawal-list">{rows.map((row) => <li key={row.id}>
+    {loading ? <p role="status">Đang tải yêu cầu…</p> : rows.length === 0 ? <p>Không có yêu cầu rút tiền.</p> : <ul className="m-0 list-none p-0 [&>li]:break-words [&>li]:border-b [&>li]:border-border [&>li]:py-4 [&_p]:my-2 [&>li]:min-w-0">{rows.map((row) => <li key={row.id}>
       <h2>Yêu cầu #{row.id}</h2><p>Người dùng: {row.user_id}</p><p>Số tiền: {formatVnd(row.amount_vnd)}</p>
       <p>Ngân hàng: {row.bank_code ?? ""} · •••• {row.last4 ?? ""}</p><p>Trạng thái: {labels[row.status] ?? row.status}</p>
-      <p>Ngày tạo: {formatDateTime(row.created_at)}</p><p>Nội dung chuyển khoản: <span className="transfer-note">{row.transfer_note}</span></p>
+      <p>Ngày tạo: {formatDateTime(row.created_at)}</p><p>Nội dung chuyển khoản: <span className="break-words">{row.transfer_note}</span></p>
       {row.provider_ref && <p>Mã giao dịch: {row.provider_ref}</p>}{row.decided_reason && <p>Lý do: {row.decided_reason}</p>}
-      <div className="withdrawal-actions">
+      <div className="mt-4 grid gap-3 [&_form]:max-w-[480px]">
         {row.status === "requested" && <>
           <Button type="button" disabled={busyId === row.id} onClick={() => void act(row.id, () => api.adminApprove(row.id))}>{busyId === row.id ? "Đang xử lý…" : "Duyệt"}</Button>
-          <form onSubmit={(event) => void submitReason(event, row, "reject")}><label className="field">Lý do từ chối<input minLength={3} value={rejectReasons[row.id] ?? ""} onChange={(event) => setRejectReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (rejectReasons[row.id] ?? "").trim().length < 3}>Từ chối</Button></form>
+          <form onSubmit={(event) => void submitReason(event, row, "reject")}><label className="grid gap-2 font-semibold text-heading">Lý do từ chối<input minLength={3} value={rejectReasons[row.id] ?? ""} onChange={(event) => setRejectReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (rejectReasons[row.id] ?? "").trim().length < 3}>Từ chối</Button></form>
         </>}
         {row.status === "approved" && <>
           <Button type="button" disabled={busyId === row.id} onClick={() => void viewAccount(row)}>{busyId === row.id ? "Đang tải…" : "Xem số tài khoản"}</Button>
-          <form onSubmit={(event) => void submitPaid(event, row)}><label className="field">Mã giao dịch ngân hàng<input value={providerRefs[row.id] ?? ""} onChange={(event) => setProviderRefs((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || !(providerRefs[row.id] ?? "").trim()}>Đánh dấu đã chi trả</Button></form>
-          <form onSubmit={(event) => void submitReason(event, row, "fail")}><label className="field">Lý do chuyển khoản lỗi<input minLength={3} value={failReasons[row.id] ?? ""} onChange={(event) => setFailReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (failReasons[row.id] ?? "").trim().length < 3}>Chuyển khoản lỗi</Button></form>
-          <form onSubmit={(event) => void submitReason(event, row, "reject")}><label className="field">Lý do từ chối<input minLength={3} value={rejectReasons[row.id] ?? ""} onChange={(event) => setRejectReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (rejectReasons[row.id] ?? "").trim().length < 3}>Từ chối</Button></form>
+          <form onSubmit={(event) => void submitPaid(event, row)}><label className="grid gap-2 font-semibold text-heading">Mã giao dịch ngân hàng<input value={providerRefs[row.id] ?? ""} onChange={(event) => setProviderRefs((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || !(providerRefs[row.id] ?? "").trim()}>Đánh dấu đã chi trả</Button></form>
+          <form onSubmit={(event) => void submitReason(event, row, "fail")}><label className="grid gap-2 font-semibold text-heading">Lý do chuyển khoản lỗi<input minLength={3} value={failReasons[row.id] ?? ""} onChange={(event) => setFailReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (failReasons[row.id] ?? "").trim().length < 3}>Chuyển khoản lỗi</Button></form>
+          <form onSubmit={(event) => void submitReason(event, row, "reject")}><label className="grid gap-2 font-semibold text-heading">Lý do từ chối<input minLength={3} value={rejectReasons[row.id] ?? ""} onChange={(event) => setRejectReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (rejectReasons[row.id] ?? "").trim().length < 3}>Từ chối</Button></form>
         </>}
       </div>
-      {account?.withdrawal_id === row.id && <section className="payout-account"><h3>Thông tin tài khoản nhận</h3><p className="sensitive-warning">Thông tin nhạy cảm, mỗi lần xem đều được ghi nhật ký</p>
-        <p>Ngân hàng: {account.bank_code}</p><p>Số tài khoản: <span className="sensitive-value">{account.account_no}</span></p><p>Tên chủ tài khoản: {account.account_name}</p><p>Số tiền: {formatVnd(account.amount_vnd)}</p><p>Nội dung chuyển khoản: <span className="transfer-note">{accountNote}</span></p>
+      {account?.withdrawal_id === row.id && <section className="mt-5 rounded-sm border border-border bg-background p-4"><h3>Thông tin tài khoản nhận</h3><p className="rounded-md bg-warning-bg p-3 text-warning-text">Thông tin nhạy cảm, mỗi lần xem đều được ghi nhật ký</p>
+        <p>Ngân hàng: {account.bank_code}</p><p>Số tài khoản: <span className="break-words">{account.account_no}</span></p><p>Tên chủ tài khoản: {account.account_name}</p><p>Số tiền: {formatVnd(account.amount_vnd)}</p><p>Nội dung chuyển khoản: <span className="break-words">{accountNote}</span></p>
         <Button type="button" onClick={clearAccount}>Ẩn</Button>
       </section>}
     </li>)}</ul>}
