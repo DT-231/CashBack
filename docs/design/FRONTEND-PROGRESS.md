@@ -43,3 +43,15 @@ Trang 15 Proposals; đổi mật khẩu, đăng xuất mọi thiết bị, `emai
 | `3b26791` Tailwind + components/ui | 735 pass, 0 skip; 735 pass, 0 skip (kiểm sau, ghi 2026-11-30; lần đầu đã báo nhầm 470 pass/265 skip vì thiếu Postgres) |
 | `5215863` task UI-* bắt buộc Tailwind | như trên (chỉ đổi tài liệu) |
 Từ nay có skip là gate đỏ, không commit.
+
+## Cập nhật 2026-11-30 (Tailwind, merge 4 nhánh, admin, system states)
+- Đã merge `task/UI-AUTH|HOME|LINKS-ORDERS|WALLET` vào `ui/v3` sau review (không có file cấm, không assert class). Chốt: khối navy Auth theo Figma; giữ link sau đăng nhập (`lib/saved-link.ts`); "Đang chờ chi trả" + "Đã trừ khỏi số dư có thể rút" (Q-79).
+- Layout thành viên (header + Tab Bar mobile 5 tab) và Admin (sidebar + khối phiên 2FA + Đăng xuất) bằng Tailwind. Mọi class CSS cũ trong `globals.css` đã xóa; còn style cấp phần tử trong `@layer base` và `prefers-reduced-motion`.
+- System States: S-01 404, S-02 500 (`error.tsx`, `global-error.tsx`), S-03 offline (`NetworkBanner`, `/offline`), S-04 `/session-expired`, S-05 `/maintenance`, S-06/S-07 `/terms`, `/privacy` (bản nháp), S-08 `/rate-limited`. S-09 (banner đồng bộ) chưa làm.
+- Gate: `make test` 735 pass 0 skip (2 lần), frontend 343 pass, `tsc` và `build` xanh, `ruff` xanh.
+- Nghiệm thu Playwright 1440/768/390: ảnh trong `docs/design/compare/` (public `*`, thành viên `m-*`, admin `a-*`), không trang nào tràn ngang. Đây là ảnh sản phẩm; CHƯA ghép cạnh ảnh Figma và chưa soi từng pixel.
+| Bước | Trạng thái |
+|---|---|
+| 5 Chuyển động | chỉ có `prefers-reduced-motion` và animation Dialog/Skeleton; chưa có Motion Spec riêng |
+## Còn thiếu
+Admin A-05 ở 1024 (menu `⋯`, Q-74/Q-75) và khớp Figma từng bảng admin; S-09; ghép ảnh Figma; Motion Spec; trang `/support`, `/verify-email`, `/forgot-password`... chưa soi lại sau Tailwind.

@@ -44,5 +44,5 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <p role="status" className="text-body-sm text-muted">{mfa === "verified" ? "Phiên 2FA đã xác minh" : mfa === "unverified" ? "Phiên 2FA chưa xác minh" : "Đang kiểm tra phiên 2FA…"}</p>
         <Button type="button" variant="secondary" size="sm" onClick={logout}>Đăng xuất</Button></div>
     </aside>
-    <div className="min-w-0">{children}</div></div>;
+    <div className="min-w-0 overflow-x-hidden">{children}</div></div>;
 }

@@ -133,7 +133,7 @@ export default function WithdrawalsPage() {
     finally { lock.current = false; setExporting(false); }
   }
 
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Yêu cầu rút tiền</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Yêu cầu rút tiền</h1>
     <label className="grid gap-2 font-semibold text-heading">Lọc trạng thái<select value={filter} onChange={(event) => void changeFilter(event.target.value as WithdrawalStatus | "all")}>{statuses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
     <Button type="button" disabled={exporting} onClick={exportCsv}>{exporting ? "Đang xuất…" : "Tải CSV chuyển khoản (các yêu cầu đã duyệt)"}</Button>
     {exportMessage && <p role="status">{exportMessage}</p>}{error && <Alert>{error}</Alert>}

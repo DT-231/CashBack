@@ -70,7 +70,7 @@ export default function FraudFlagsPage() {
     } finally { actionLock.current = false; setBusy(false); }
   }
 
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Cờ gian lận</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Cờ gian lận</h1>
     <nav aria-label="Lọc trạng thái">{filters.map(([value, label]) => <Button key={value} type="button" className={status === value ? undefined : "secondary"} aria-pressed={status === value} onClick={() => setStatus(value)}>{label}</Button>)}</nav>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
     {loading ? <p role="status">Đang tải cờ gian lận…</p> : rows.length === 0 ? <p>Không có cờ gian lận.</p> : <ul className="m-0 list-none p-0 [&>li]:break-words [&>li]:border-b [&>li]:border-border [&>li]:py-4 [&_p]:my-2">{rows.map((row) => <li key={row.id}>

@@ -80,7 +80,7 @@ export default function OrphansPage() {
     } finally { actionLock.current = false; setBusy(false); }
   }
 
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Đơn mồ côi</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Đơn mồ côi</h1>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
     {loading ? <p role="status">Đang tải đơn mồ côi…</p> : rows.length === 0 ? <p>Không có đơn mồ côi.</p> : <ul className="m-0 list-none p-0 [&>li]:break-words [&>li]:border-b [&>li]:border-border [&>li]:py-4 [&_p]:my-2 [&_form]:mt-4 [&_form]:max-w-[480px]">{rows.map((row) => <li key={row.id}>
       <h2>#{row.id} · {row.order_sn}</h2><p>Trạng thái: {statusLabels[row.status] ?? row.status}</p><p>Hoa hồng: {formatVnd(row.commission_vnd)}</p>

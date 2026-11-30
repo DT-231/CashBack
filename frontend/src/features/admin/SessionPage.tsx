@@ -54,7 +54,7 @@ export default function SessionPage() {
     } finally { lock.current = false; setSaving(false); }
   }
 
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Cookie Shopee</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Cookie Shopee</h1>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
     {loading && !status ? <p role="status">Đang tải trạng thái phiên…</p> : status && <section aria-label="Trạng thái phiên Shopee">
       <p>{status.has_cookie ? "Đã lưu cookie" : "Chưa có cookie"}</p><p>Trạng thái: {statusLabels[status.status] ?? status.status}</p>
