@@ -10,3 +10,4 @@
 | UI-ADMIN-SEARCH-SYNC | task/UI-ADMIN-SEARCH-SYNC | Codex | 1 | vitest 398 pass | n/a | tự rà |
 | UI-ADMIN-POLISH | task/UI-ADMIN-POLISH | Codex | 1 | vitest 398 pass | n/a | cần so ảnh (xem dưới) |
 | T-078 ESLint | build/next | Claude | 1 | eslint exit 0; thử file xấu → đỏ (alt-text, click-events, no-static-element) | n/a | tự rà |
+| Đợt 4 rà soát | build/next | Claude | 1 | make test 773 pass 0 skip x2; vitest 400 x2; eslint/tsc sạch; build ok | refresh-song-song bị bắt khi bỏ khóa; reset kill access bị bắt | 2 lỗi thật tìm thấy và sửa (Q-91), DB không còn dòng rác |

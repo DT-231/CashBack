@@ -594,3 +594,19 @@ it("T-079+: cho GET me/wallet/sync-status, chặn ghi", () => {
   expect(isAllowed("GET", ["me", "wallet", "sync-status"])).toBe(true);
   expect(isAllowed("POST", ["me", "wallet", "sync-status"])).toBe(false);
 });
+
+describe("refresh bị xoay vòng giữa chừng không được làm mất phiên khi bước sau lỗi", () => {
+  const exp = (action: string) => new Request(`${ORIGIN}/bff/auth/${action}`, { method: "POST", headers: { cookie: refreshOnly, "x-csrf": "1", origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify({ current_password: "a", new_password: "bbbbbbbbbbbb" }) });
+  it("change-password sai mật khẩu khi access đã hết hạn: vẫn lưu cặp token mới của lần refresh", async () => {
+    const { f } = fakeApi((c) => (c.url.endsWith("auth/refresh") ? { json: TOK(7) } : { status: 400, json: { error: { code: "wrong_password", message: "x", request_id: "r" } } }));
+    const r = await handleAuth(exp("change-password"), "change-password", f);
+    expect(r.status).toBe(400);
+    expect(setCookies(r)[0]).toContain("NEW.access.7");        // nếu không, cookie giữ refresh đã bị dùng: lần sau bị coi là trộm và mọi phiên bị thu hồi
+  });
+  it("logout-all bị giới hạn tốc độ khi access hết hạn: cũng giữ cặp mới", async () => {
+    const { f } = fakeApi((c) => (c.url.endsWith("auth/refresh") ? { json: TOK(8) } : { status: 429, json: { error: { code: "rate_limited", message: "x", request_id: "r" } } }));
+    const r = await handleAuth(exp("logout-all"), "logout-all", f);
+    expect(r.status).toBe(429);
+    expect(setCookies(r)[0]).toContain("NEW.access.8");
+  });
+});

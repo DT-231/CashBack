@@ -73,7 +73,7 @@ describe("MemberLayout", () => {
     render(<MemberLayout><p>Nội dung thành viên</p></MemberLayout>);
     await waitFor(() => expect(api.syncStatus).toHaveBeenCalledTimes(1));
     if (healthy) expect(screen.queryByText(/Đồng bộ đơn hàng đang chậm/)).toBeNull();
-    else { const banner = await screen.findByText(/Đồng bộ đơn hàng đang chậm/); expect(banner.textContent).not.toMatch(/giờ|lần cuối/); expect(banner.previousElementSibling?.tagName).toBe("HEADER"); }
+    else { const banner = await screen.findByText(/Đồng bộ đơn hàng đang chậm/); expect(banner.textContent).not.toMatch(/giờ|lần cuối/); expect(banner.parentElement?.previousElementSibling?.tagName).toBe("HEADER"); }
   });
 
   it("bỏ qua lỗi trạng thái đồng bộ", async () => {

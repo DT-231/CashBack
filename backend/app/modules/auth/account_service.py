@@ -70,6 +70,7 @@ class AccountService:
             if uid is None:
                 raise InvalidToken("Liên kết không hợp lệ, đã dùng hoặc đã hết hạn")
             repository.set_password(conn, uid, pw_hash)
+            repository.bump_session_version(conn, uid)                # access token đã phát (kẻ đang giữ phiên) cũng chết ngay
             repository.delete_all(conn, uid)                          # đăng xuất mọi thiết bị
             repository.invalidate_email_tokens(conn, uid, "reset")
             repository.activate_if_unverified(conn, uid)

@@ -24,7 +24,7 @@ def pg():
         c.execute(text(f"DELETE FROM wallet_entries WHERE user_id IN {users}"))
         c.execute(text("ALTER TABLE wallet_entries ENABLE TRIGGER wallet_entries_no_change"))
         c.execute(text(f"DELETE FROM wallets WHERE user_id IN {users}"))
-        c.execute(text("DELETE FROM shopee_orders WHERE order_sn LIKE 'ITEST-S-%'"))
+        c.execute(text("DELETE FROM shopee_orders WHERE order_sn LIKE 'ITEST-S-%' OR order_sn LIKE 'ITEST-Q-%'"))
         c.execute(text(f"DELETE FROM refresh_tokens WHERE user_id IN {users}"))
         c.execute(text("DELETE FROM users WHERE email LIKE 'itest-%@example.test'"))
     eng.dispose()

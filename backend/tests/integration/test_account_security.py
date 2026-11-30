@@ -155,3 +155,46 @@ def test_reset_password_also_proves_email(api, pg):
         c.execute(text("INSERT INTO email_tokens(user_id, purpose, token_hash, expires_at) VALUES (:u,'reset',:h, now()+interval '1 hour')"), {"u": uid, "h": hashed})
     assert api.post(f"{AUTH}/reset", json={"token": raw, "password": NEW}).status_code == 204
     assert api.get(f"{AUTH}/me", headers=h(login(api, email, NEW))).json()["email_verified"] is True
+
+
+def test_reset_password_also_kills_already_issued_access_tokens(api, pg):
+    email = signup(api)
+    t = login(api, email)
+    with pg.begin() as c:
+        uid = c.execute(text("SELECT id FROM users WHERE email = :e"), {"e": email}).scalar_one()
+    from app.core import security
+    raw, hashed = security.new_refresh_token()
+    with pg.begin() as c:
+        c.execute(text("INSERT INTO email_tokens(user_id, purpose, token_hash, expires_at) VALUES (:u,'reset',:h, now()+interval '1 hour')"), {"u": uid, "h": hashed})
+    assert api.get(f"{AUTH}/me", headers=h(t)).status_code == 200
+    assert api.post(f"{AUTH}/reset", json={"token": raw, "password": NEW}).status_code == 204
+    assert api.get(f"{AUTH}/me", headers=h(t)).status_code == 401                # trước đây còn sống tới khi hết hạn
+
+
+def test_refresh_running_during_logout_all_cannot_leave_a_live_token(api, pg):
+    """Giữ khóa như đăng xuất mọi thiết bị đang chạy dở: refresh song song phải CHỜ, rồi thất bại (token đã bị xóa)."""
+    import threading
+    import time
+    email = signup(api)
+    t = login(api, email)
+    result = {}
+    conn = pg.connect()
+    tx = conn.begin()
+    uid = conn.execute(text("SELECT id FROM users WHERE email = :e"), {"e": email}).scalar_one()
+    conn.execute(text("UPDATE users SET session_version = session_version + 1 WHERE id = :u"), {"u": uid})   # = bước đầu của logout-all
+
+    def do_refresh():
+        result["status"] = api.post(f"{AUTH}/refresh", json={"refresh_token": t["refresh_token"]}).status_code
+    th = threading.Thread(target=do_refresh)
+    try:
+        th.start()
+        time.sleep(0.6)
+        assert "status" not in result                                              # đang chờ khóa, chưa phát token mới
+        conn.execute(text("DELETE FROM refresh_tokens WHERE user_id = :u"), {"u": uid})
+        tx.commit()
+    finally:
+        if tx.is_active:
+            tx.rollback()                                                          # test hỏng cũng không giữ khóa làm treo bước dọn dẹp
+        conn.close()
+    th.join(timeout=10)
+    assert result["status"] == 401

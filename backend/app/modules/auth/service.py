@@ -57,6 +57,7 @@ class AuthService:
         token_hash = security.hash_refresh_token(raw_token)
         reused_by = None
         with self.engine.begin() as conn:
+            repository.lock_refresh_owner(conn, token_hash)
             row = repository.consume_refresh(conn, token_hash)
             if row is not None:
                 uid, mfa_at = row

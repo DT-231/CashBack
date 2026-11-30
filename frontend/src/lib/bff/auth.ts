@@ -40,11 +40,12 @@ export async function handleAuth(request: Request, action: string, f: Fetch = fe
   if (action in swap) {
     const { access, refresh } = readTokens(request);
     let token = access;
-    if (!token && refresh) token = (await refreshTokens(f, refresh, visitor))?.access_token;
+    let renewed: Tokens | null = null;                      // refresh token cũ đã bị xoay vòng: PHẢI lưu cặp mới kể cả khi bước sau lỗi
+    if (!token && refresh) { renewed = await refreshTokens(f, refresh, visitor); token = renewed?.access_token; }
     if (!token) return errorResponse(401, "unauthorized", "Chưa đăng nhập", clearCookies());
     const body = await request.text();
     const r = await callApi(f, "POST", swap[action], { token, body, requestId: rid, visitor });
-    if (!r.ok) return passThrough(r);                      // mfa_invalid, wrong_password, rate_limited...: chuyển nguyên, KHÔNG đổi cookie
+    if (!r.ok) return passThrough(r, renewed ? sessionCookies(renewed) : []);   // mfa_invalid, wrong_password, rate_limited...: chuyển nguyên lỗi
     const t = (await r.json()) as Tokens;
     const h = new Headers({ "content-type": "application/json", "cache-control": "no-store" });
     for (const c of sessionCookies(t)) h.append("set-cookie", c);
@@ -54,12 +55,13 @@ export async function handleAuth(request: Request, action: string, f: Fetch = fe
     // Muốn thu hồi refresh token ở backend thì cần access token còn hạn: nếu hết hạn thì làm mới rồi mới đăng xuất.
     const { access, refresh } = readTokens(request);
     let token = access;
-    if (!token && refresh) token = (await refreshTokens(f, refresh, visitor))?.access_token;
+    let renewed: Tokens | null = null;
+    if (!token && refresh) { renewed = await refreshTokens(f, refresh, visitor); token = renewed?.access_token; }
     if (action === "logout-all") {
       // Khác "logout": nếu backend không xác nhận thì KHÔNG báo thành công (người dùng tưởng các phiên đã bị thu hồi).
       if (!token) return errorResponse(401, "unauthorized", "Chưa đăng nhập", clearCookies());
       const r = await callApi(f, "POST", "auth/logout-all", { token, requestId: rid, visitor });
-      if (!r.ok) return passThrough(r);
+      if (!r.ok) return passThrough(r, renewed ? sessionCookies(renewed) : []);
     } else if (token) await callApi(f, "POST", "auth/logout", { token, requestId: rid, visitor }).catch(() => undefined);
     const h = new Headers({ "cache-control": "no-store" });
     for (const c of clearCookies()) h.append("set-cookie", c);

@@ -30,6 +30,12 @@ def save_refresh(conn: Connection, user_id: int, token_hash: str, ttl_days: int,
                  {"u": user_id, "h": token_hash, "d": ttl_days, "m": mfa_at})
 
 
+def lock_refresh_owner(conn: Connection, token_hash: str) -> None:
+    """Khóa DÙNG CHUNG dòng user chủ token trước khi dùng token. Đăng xuất mọi thiết bị/đổi mật khẩu cập nhật dòng này (khóa độc quyền) nên
+    một lần refresh chạy song song không thể phát token mới sau khi các token cũ đã bị xóa."""
+    conn.execute(text("SELECT 1 FROM users WHERE id = (SELECT user_id FROM refresh_tokens WHERE token_hash = :h) FOR SHARE"), {"h": token_hash})
+
+
 def consume_refresh(conn: Connection, token_hash: str):
     """Thu hồi và trả (user_id, mfa_at) nếu token còn hạn và chưa dùng; None nếu không. Một câu lệnh nên hai request song song
     không cùng thắng. `mfa_at` được GIỮ NGUYÊN qua các lần xoay vòng (không tự gia hạn: hết `mfa_max_age_hours` phải nhập lại mã)."""
