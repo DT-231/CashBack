@@ -69,11 +69,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <TextField label="Email" id={`${mode}-email`} type="email" autoComplete="email" required error={emailErr || undefined} value={email} onChange={(e) => { setEmail(e.target.value); setEmailErr(""); }} />
       <PasswordField label="Mật khẩu" id={`${mode}-password`} autoComplete={registering ? "new-password" : "current-password"} required error={passwordErr || undefined} value={password} onChange={(e) => { setPassword(e.target.value); setPasswordErr(""); }} />
       {error && <Alert>{error}</Alert>}
-      {!registering && <a href="/forgot-password">Quên mật khẩu?</a>}
+      {!registering && <a href="/forgot-password" className="inline-flex min-h-11 items-center">Quên mật khẩu?</a>}
       {unverified && !resent && <Button type="button" variant="secondary" loading={resending} onClick={resend}>{resending ? "Đang gửi…" : "Gửi lại email xác minh"}</Button>}
       {resent && <p role="status">Nếu tài khoản cần xác minh, chúng tôi đã gửi email mới.</p>}
       <Button type="submit" block loading={busy}>{busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}</Button>
     </form>
-    <p className="mt-6 text-center text-body-sm">{registering ? "Đã có tài khoản? " : "Chưa có tài khoản? "}<a href={registering ? "/login" : "/register"}>{registering ? "Đăng nhập" : "Đăng ký"}</a></p>
+    <p className="mt-6 text-center text-body-sm">{registering ? "Đã có tài khoản? " : "Chưa có tài khoản? "}<a href={registering ? "/login" : "/register"} className="inline-flex min-h-11 items-center px-1">{registering ? "Đăng nhập" : "Đăng ký"}</a></p>
   </AuthLayout>;
 }
