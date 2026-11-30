@@ -33,11 +33,11 @@ cov:
 
 # Đồng bộ đơn một lần (MOCK=1 mặc định: dùng fixture, không gọi Shopee). Cần: make db-up
 sync-once:
-	cd backend && DATABASE_URL=$(DB_URL) SUBID_SECRET=$${SUBID_SECRET:-dev-subid-secret-0123456789abcdef} ../$(PY) -m app.main_worker sync-once
+	cd backend && DATABASE_URL=$(DB_URL) ../$(PY) -m app.main_worker sync-once
 
 # Chốt ví từ các đơn đã đồng bộ / làm cả hai bước
 settle-once:
-	cd backend && DATABASE_URL=$(DB_URL) SUBID_SECRET=$${SUBID_SECRET:-dev-subid-secret-0123456789abcdef} ../$(PY) -m app.main_worker settle-once
+	cd backend && DATABASE_URL=$(DB_URL) ../$(PY) -m app.main_worker settle-once
 
 run-once:
-	cd backend && DATABASE_URL=$(DB_URL) SUBID_SECRET=$${SUBID_SECRET:-dev-subid-secret-0123456789abcdef} ../$(PY) -m app.main_worker run-once
+	cd backend && DATABASE_URL=$(DB_URL) ../$(PY) -m app.main_worker run-once

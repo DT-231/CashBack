@@ -410,6 +410,8 @@ def test_worker_settle_once_runs_and_reports(monkeypatch, capsys, pg):
     make_order(pg, u)
     monkeypatch.setenv("DATABASE_URL", DB_URL)
     monkeypatch.setenv("SUBID_SECRET", "s" * 32)
+    monkeypatch.setenv("JWT_SECRET", "j" * 32)
+    monkeypatch.setenv("IP_SALT", "i" * 20)
     assert main_worker.main(["settle-once"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["settle"]["accrued"] >= 1 and out["settle"]["errors"] == 0

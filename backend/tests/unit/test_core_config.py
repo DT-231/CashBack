@@ -89,17 +89,6 @@ def test_bff_secret_status_and_warnings():
         assert "short" not in w[0].replace("quá ngắn", "")     # không in giá trị secret
 
 
-def test_bff_warning_is_logged_at_startup(monkeypatch, caplog):
-    import logging
-    from app import main_api
-    called = {}
-    monkeypatch.setattr(main_api, "load_settings", lambda: Settings(bff_enabled=True))
-    monkeypatch.setattr("uvicorn.run", lambda *a, **k: called.setdefault("ran", True))
-    with caplog.at_level(logging.WARNING):
-        main_api.main()
-    assert called.get("ran") and any("BFF_SHARED_SECRET" in r.getMessage() for r in caplog.records)
-
-
 def test_withdrawals_cannot_be_enabled_without_mandatory_admin_totp():
     import base64
     import os
@@ -116,7 +105,7 @@ def test_main_refuses_to_start_when_withdrawals_enabled_and_db_user_is_privilege
     import base64
     import os
     key = base64.urlsafe_b64encode(os.urandom(32)).decode()
-    monkeypatch.setattr(main_api, "load_settings", lambda: Settings(withdrawals_enabled=True, bank_enc_key=key, database_url="postgresql://x"))
+    monkeypatch.setattr(main_api, "load_settings", lambda: _full(withdrawals_enabled=True, bank_enc_key=key, database_url="postgresql://x"))
     monkeypatch.setattr(dbmod, "make_engine", lambda s: type("E", (), {"dispose": lambda self: None})())
     monkeypatch.setattr("uvicorn.run", lambda *a, **k: started.setdefault("ran", True))
 
@@ -132,7 +121,7 @@ def test_main_skips_the_db_privilege_check_when_withdrawals_disabled(monkeypatch
     from app import main_api
     from app.core import db as dbmod
     called = []
-    monkeypatch.setattr(main_api, "load_settings", lambda: Settings())
+    monkeypatch.setattr(main_api, "load_settings", lambda: _full())
     monkeypatch.setattr(dbmod, "assert_least_privilege", lambda e: called.append(1))
     monkeypatch.setattr("uvicorn.run", lambda *a, **k: None)
     main_api.main()
@@ -159,3 +148,60 @@ def test_encode_never_uses_previous_keys():
     from app.core import subid
     s = Settings(subid_secret="c" * 20, subid_secret_previous="a" * 20)
     assert subid.decode(subid.encode("l", 1, 1, s.subid_secret.get_secret_value()), ["x" * 20, "a" * 20]).status == "invalid"
+
+
+def _full(**kw):
+    base = dict(subid_secret="s" * 32, jwt_secret="j" * 32, shopee_aff_id="17399999999", ip_salt="i" * 20)
+    return Settings(_env_file=None, **{**base, **kw})
+
+
+def test_full_secrets_pass():
+    _full().validate_required_secrets()
+
+
+@pytest.mark.parametrize("field,value,name", [
+    ("subid_secret", "", "SUBID_SECRET"), ("subid_secret", "short", "SUBID_SECRET"),
+    ("jwt_secret", "", "JWT_SECRET"), ("jwt_secret", "j" * 31, "JWT_SECRET"),
+    ("shopee_aff_id", "  ", "SHOPEE_AFF_ID"), ("ip_salt", "", "IP_SALT"),
+])
+def test_missing_secret_refuses_to_start_and_names_the_variable(field, value, name):
+    with pytest.raises(ConfigError, match=name) as e:
+        _full(**{field: value}).validate_required_secrets()
+    assert "env-and-secrets.md" in str(e.value) and value.strip() not in str(e.value).replace(name, "") or not value.strip()
+
+
+def test_bff_and_bank_key_required_only_when_enabled():
+    _full().validate_required_secrets()                                   # tắt: không cần
+    with pytest.raises(ConfigError, match="BFF_SHARED_SECRET"):
+        _full(bff_enabled=True).validate_required_secrets()
+    _full(bff_enabled=True, bff_shared_secret="x" * 16).validate_required_secrets()
+    with pytest.raises(ConfigError, match="BANK_ENC_KEY"):
+        _full(withdrawals_enabled=True).validate_required_secrets()
+
+
+def test_all_missing_are_reported_at_once():
+    with pytest.raises(ConfigError) as e:
+        Settings(_env_file=None).validate_required_secrets()
+    assert all(n in str(e.value) for n in ("SUBID_SECRET", "JWT_SECRET", "SHOPEE_AFF_ID", "IP_SALT"))
+
+
+def test_main_api_and_worker_refuse_without_secrets(monkeypatch, capsys):
+    from app import main_api, main_worker
+    monkeypatch.setattr(main_api, "load_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr("uvicorn.run", lambda *a, **k: pytest.fail("không được khởi động"))
+    with pytest.raises(ConfigError, match="SUBID_SECRET"):
+        main_api.main()
+    monkeypatch.setattr(main_worker, "load_settings", lambda: Settings(_env_file=None))
+    assert main_worker.main(["sync-once"]) == 2
+    assert "SUBID_SECRET" in capsys.readouterr().err
+
+
+def test_api_and_worker_loading_the_same_env_file_agree_on_subid(tmp_path):
+    """Makefile không còn khóa cứng: worker đọc cùng .env với API nên giải mã đúng link API đã phát."""
+    from app.core import subid
+    env = tmp_path / ".env"
+    env.write_text("SUBID_SECRET=" + "k" * 32 + "\nJWT_SECRET=" + "j" * 32 + "\nSHOPEE_AFF_ID=17399999999\nIP_SALT=" + "i" * 20 + "\n")
+    api, worker = load_settings(env), load_settings(env)
+    api.validate_required_secrets(); worker.validate_required_secrets()
+    code = subid.encode("l", 7, 9, api.subid_secret.get_secret_value())
+    assert subid.decode(code, worker.subid_keys()).status == "ok"

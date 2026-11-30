@@ -188,6 +188,26 @@ class Settings(BaseSettings):
                 "(một khách đăng nhập sai nhiều lần sẽ chặn tất cả). Đặt cùng một BFF_SHARED_SECRET (>= 16 ký tự) cho backend và BFF")
         return out
 
+    def validate_required_secrets(self) -> None:
+        """Từ chối khởi động khi thiếu khóa bí mật bắt buộc (T-079). Gọi ở mọi entrypoint chạy thật (API, worker); test không gọi.
+        Gom TẤT CẢ biến thiếu vào một lỗi, chỉ nêu tên biến, không bao giờ in giá trị."""
+        bad = []
+        if len(self.subid_secret.get_secret_value().encode()) < 16:
+            bad.append("SUBID_SECRET (>= 16 byte)")
+        if len(self.jwt_secret.get_secret_value()) < 32:
+            bad.append("JWT_SECRET (>= 32 ký tự)")
+        if not self.aff_id:
+            bad.append("SHOPEE_AFF_ID")
+        if not self.ip_salt.get_secret_value():
+            bad.append("IP_SALT")
+        if self.bff_enabled and len(self.bff_shared_secret.get_secret_value()) < 16:
+            bad.append("BFF_SHARED_SECRET (>= 16 ký tự, khi BFF_ENABLED=1)")
+        if self.withdrawals_enabled and not self.bank_enc_key.get_secret_value():
+            bad.append("BANK_ENC_KEY (khi WITHDRAWALS_ENABLED=1)")
+        if bad:
+            raise ConfigError("Thiếu hoặc sai khóa bắt buộc: " + ", ".join(bad)
+                              + ". Tạo bằng scripts/init-env.sh; xem docs/runbooks/env-and-secrets.md")
+
     def validate_for_serving(self) -> None:
         if self.subid_secret_previous.get_secret_value().strip():
             self.subid_keys()

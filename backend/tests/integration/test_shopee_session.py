@@ -153,6 +153,8 @@ def test_worker_uses_the_db_cookie_and_records_the_result(settings, pg, api, mon
     seen = {}
     monkeypatch.setenv("DATABASE_URL", DB_URL)
     monkeypatch.setenv("SUBID_SECRET", "s" * 32)
+    monkeypatch.setenv("JWT_SECRET", "j" * 32)
+    monkeypatch.setenv("IP_SALT", "i" * 20)
     monkeypatch.setenv("MOCK", "0")
     monkeypatch.setenv("BANK_ENC_KEY", KEY)
     monkeypatch.setenv("SHOPEE_COOKIE", "env-cookie=should-lose")
