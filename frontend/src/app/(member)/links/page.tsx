@@ -76,7 +76,7 @@ export default function LinksPage() {
       {!loaded ? <div role="status">Đang tải danh sách… <Skeleton /></div> : links.length === 0 && !listError ? <EmptyState title="Bạn chưa tạo link nào" /> : null}
       {listError && <ErrorRetry onRetry={() => void loadFirst()}>{listError}</ErrorRetry>}
       {links.length > 0 && <ul className="overflow-hidden rounded-lg border border-border bg-surface">{links.map((link) => <li key={link.code} className="relative flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 last:border-b-0 hover:bg-background sm:flex-nowrap">
-        <div className="min-w-0 flex-1"><h3 className="font-bold text-heading">{link.go_url ? <a className="after:absolute after:inset-0" href={link.go_url}>{productName(link.product)}</a> : productName(link.product)}</h3><p className="text-body-sm text-muted"><span className="tabular-nums">{link.clicks} lượt bấm</span> · {formatDateTime(link.created_at)}</p></div>
+        <div className="min-w-0 flex-1"><h3 className="font-bold text-heading">{link.go_url ? <a className="after:absolute after:inset-0" href={link.go_url}>{productName(link.product)}</a> : productName(link.product)}</h3><p className="text-body-sm text-muted"><span className="tabular-nums">{link.clicks} lượt bấm</span> · <span className="tabular-nums">{link.orders} đơn</span> · {formatDateTime(link.created_at)}</p></div>
         {link.go_url && <div className="relative z-10"><CopyButton value={link.go_url} /></div>}
       </li>)}</ul>}
       {hasMore && <div><Button type="button" variant="secondary" loading={loadingMore} onClick={loadMore}>{loadingMore ? "Đang tải…" : "Xem thêm"}</Button></div>}

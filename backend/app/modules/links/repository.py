@@ -27,7 +27,8 @@ def insert_user_link(conn: Connection, user_id: int, product_id: int, code: str)
 def list_user_links(conn: Connection, user_id: int, limit: int, offset: int):
     return conn.execute(text(
         "SELECT l.code, l.created_at, p.shop_id, p.item_id, p.name, "
-        "(SELECT count(*) FROM clicks c WHERE c.link_id=l.id) AS clicks "
+        "(SELECT count(*) FROM clicks c WHERE c.link_id=l.id) AS clicks, "
+        "(SELECT count(*) FROM shopee_orders o WHERE o.link_id=l.id AND o.user_id=l.user_id) AS orders "
         "FROM links l JOIN products p ON p.id=l.product_id WHERE l.user_id=:u "
         "ORDER BY l.created_at DESC, l.id DESC LIMIT :lim OFFSET :off"),
         {"u": user_id, "lim": limit, "off": offset}).mappings().all()

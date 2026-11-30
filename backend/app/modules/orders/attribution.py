@@ -12,6 +12,7 @@ class Attribution:
     source_type: str                 # user | post | legacy | unknown
     user_id: int | None = None
     click_id: int | None = None
+    link_id: int | None = None       # link đã tạo ra đơn: sub_id loại l có sẵn; loại u suy từ click (service điền)
     post_id: int | None = None
     orphan_reason: str | None = None  # có giá trị = đơn mồ côi (thuộc admin, staff gán tay được)
 
@@ -36,7 +37,7 @@ def attribute(utm_content: str, secret, exists: Lookup) -> Attribution:
     if d.type == "l":
         if not exists("link", d.owner, d.ref):
             return Attribution("unknown", orphan_reason="link_not_found")
-        return Attribution("user", user_id=d.owner)
+        return Attribution("user", user_id=d.owner, link_id=d.ref)
     if d.type == "p":
         if not exists("post", d.owner, d.ref):
             return Attribution("unknown", orphan_reason="post_not_found")

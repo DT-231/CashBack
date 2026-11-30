@@ -8,3 +8,5 @@
 - Sau gate: dev DB đã `seed_ui_review.py clean` (còn sót 4 user `review-*` từ bản e2e cũ, giờ 0); trigger `wallet_entries_*`/`audit_logs_*` đều BẬT (`tgenabled=O`); không còn DB/role `cashback_e2e|gate`.
 - **Phần A (QA-020/021) + xoay khoá — gate (2 vòng, xanh):** ruff · pytest 777 (0 lỗi, 0 skip, DB tạm; gồm test `rekey_encrypted`) · vitest 417 · tsc · eslint · build · `make e2e` 61/61 (dùng khoá mới).
 - Khởi động lại với khoá mới để smoke rồi đã dừng; review data đã `clean`. Để chạy lại: API cần `DATABASE_URL` của role `cashback_app` (`~/.cashback-secrets/app-db.url`) vì `WITHDRAWALS_ENABLED=1`.
+- **Đợt U-14/gửi lại email (2026-12-01):** trên `main` sau khi merge PR #2, #3, #4 và xóa nhánh `ui/v3`, `build/next`, `qa/full`: `make e2e` **70 passed, 0 skip** (DB riêng `cashback_e2e`, cleanup sạch).
+

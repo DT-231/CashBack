@@ -548,6 +548,20 @@ describe("T-072/073: đổi mật khẩu và đăng xuất mọi thiết bị qu
     expect((await r.json()).error.code).toBe("wrong_password");
     expect(setCookies(r)).toHaveLength(0);
   });
+  it("resend-my-verification: gắn Bearer, chuyển nguyên 202; lỗi 429 giữ Retry-After; không có phiên thì 401", async () => {
+    const ok = fakeApi(() => ({ status: 202, json: { ok: true } }));
+    const r = await handleAuth(post("resend-my-verification"), "resend-my-verification", ok.f);
+    expect(r.status).toBe(202);
+    expect(ok.calls[0].url).toContain("/api/v1/auth/verify/resend-me");
+    expect(ok.calls[0].headers.authorization).toBe(`Bearer ${ACCESS}`);
+    const limited = fakeApi(() => ({ status: 429, json: { error: { code: "rate_limited", message: "x", request_id: "r" } }, headers: { "retry-after": "42" } }));
+    const r2 = await handleAuth(post("resend-my-verification"), "resend-my-verification", limited.f);
+    expect(r2.status).toBe(429);
+    expect(r2.headers.get("retry-after")).toBe("42");
+    const none = fakeApi(() => ({ status: 202 }));
+    expect((await handleAuth(post("resend-my-verification", ""), "resend-my-verification", none.f)).status).toBe(401);
+    expect(none.calls).toHaveLength(0);
+  });
   it("logout-all thành công: gọi backend rồi xóa cookie", async () => {
     const { f, calls } = fakeApi(() => ({ status: 204 }));
     const r = await handleAuth(post("logout-all"), "logout-all", f);

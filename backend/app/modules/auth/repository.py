@@ -157,3 +157,16 @@ def bump_session_version(conn: Connection, user_id: int) -> int:
 
 def invalidate_email_tokens(conn: Connection, user_id: int, purpose: str) -> None:
     conn.execute(text("UPDATE email_tokens SET used_at = now() WHERE user_id = :u AND purpose = :p AND used_at IS NULL"), {"u": user_id, "p": purpose})
+
+
+def lock_user_for_resend(conn: Connection, user_id: int):
+    """Khóa hàng user (tuần tự hóa hai lần bấm đồng thời) và trả email + trạng thái xác minh."""
+    return conn.execute(text("SELECT email, email_verified_at FROM users WHERE id = :u FOR UPDATE"), {"u": user_id}).mappings().first()
+
+
+def verify_token_stats(conn: Connection, user_id: int, window_seconds: int):
+    """Số giây từ token xác minh gần nhất; số token xác minh phát trong cửa sổ; số giây tới khi token cũ nhất trong cửa sổ ra khỏi cửa sổ."""
+    return conn.execute(text(
+        "SELECT EXTRACT(EPOCH FROM now() - max(created_at)) AS since_last, count(*) FILTER (WHERE created_at > now() - make_interval(secs => :w)) AS in_window, "
+        "EXTRACT(EPOCH FROM min(created_at) FILTER (WHERE created_at > now() - make_interval(secs => :w)) + make_interval(secs => :w) - now()) AS until_free "
+        "FROM email_tokens WHERE user_id = :u AND purpose = 'verify'"), {"u": user_id, "w": window_seconds}).mappings().one()

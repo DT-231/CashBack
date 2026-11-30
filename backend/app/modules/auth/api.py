@@ -163,6 +163,13 @@ def resend_verification(body: EmailIn, request: Request, background: BackgroundT
     return {"ok": True}
 
 
+@router.post("/verify/resend-me", status_code=202)
+def resend_my_verification(request: Request, background: BackgroundTasks, user: UserOut = Depends(current_user)):
+    """Gửi lại thư xác minh cho người đang đăng nhập (1 lần/60 giây, 5 lần/ngày). Luôn 202 `{ok: true}` dù đã xác minh hay chưa."""
+    background.add_task(_send_link, request, _account(request).resend_my_verification(user.id), "verify")
+    return {"ok": True}
+
+
 @router.post("/forgot", status_code=202)
 def forgot_password(body: EmailIn, request: Request, background: BackgroundTasks):
     """Luôn 202 như nhau dù email có tồn tại hay không."""

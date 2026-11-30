@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 import { api } from "@/lib/api-client";
 import LinksPage from "../../src/app/(member)/links/page";
 
-const link = (code: string) => ({ code, go_url: `https://example.com/${code}`, product: { shop_id: 1, item_id: 2, name: "Bàn" }, created_at: "2026-01-02T03:04:00Z", clicks: 7 });
+const link = (code: string) => ({ code, go_url: `https://example.com/${code}`, product: { shop_id: 1, item_id: 2, name: "Bàn" }, created_at: "2026-01-02T03:04:00Z", clicks: 7, orders: 2 });
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(api.myLinks).mockResolvedValue([]); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn().mockResolvedValue(undefined) } }); });
 afterEach(cleanup);
 
@@ -20,6 +20,12 @@ describe("LinksPage", () => {
     await waitFor(() => expect(api.myLinks).toHaveBeenLastCalledWith({ limit: 50, offset: 50 }));
     expect(screen.getAllByText("7 lượt bấm")).toHaveLength(70);
     await waitFor(() => expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull());
+  });
+
+  it("U-14: mỗi link hiện số đơn của nó", async () => {
+    vi.mocked(api.myLinks).mockResolvedValueOnce([link("a")]);
+    render(<LinksPage />);
+    expect(await screen.findByText("2 đơn")).toBeTruthy();
   });
 
   it("hiện link dự phòng khi go_url chưa sẵn sàng", async () => {

@@ -4,6 +4,7 @@ import { expect, type Browser, type Page } from "@playwright/test";
 
 export const PASSWORD = process.env.SEED_PASSWORD ?? "";
 export const MEMBER = "review-member@example.test";
+export const UNVERIFIED = "review-unverified@example.test";   // duy nhất chưa xác minh email (banner + nút gửi lại)
 export const MEMBER2 = "review-member2@example.test";
 export const PAYER = "review-payer@example.test";
 export const PAYER2 = "review-payer2@example.test";

@@ -103,7 +103,7 @@ class UserLinkService:
             rows = repository.list_user_links(conn, user_id, limit, offset)
         return [UserLinkOut(code=r["code"], go_url=self._go_url(r["code"]),
                             product=ProductOut(shop_id=r["shop_id"], item_id=r["item_id"], name=r["name"]),
-                            created_at=r["created_at"], clicks=r["clicks"]) for r in rows]
+                            created_at=r["created_at"], clicks=r["clicks"], orders=r["orders"]) for r in rows]
 
     def summary_for_user(self, user_id: int) -> LinkSummaryOut:
         with self.engine.connect() as conn:

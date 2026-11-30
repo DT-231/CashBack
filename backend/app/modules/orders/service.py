@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 
 from sqlalchemy import Engine
@@ -115,7 +115,10 @@ class OrderSync:
         return self._posts.post_exists(owner)
 
     def _attribute(self, o: NormalizedOrder, secret) -> Attribution:
-        return attribute(o.utm_content, secret, self._exists)
+        attr = attribute(o.utm_content, secret, self._exists)
+        if attr.click_id is not None and attr.link_id is None:       # sub_id loại u mang click; link suy từ click (đã kiểm click thuộc link của user)
+            attr = replace(attr, link_id=self._clicks.link_of_click(attr.click_id))
+        return attr
 
     def _upsert(self, conn, o: NormalizedOrder, secret, res: SyncResult) -> None:
         res.rows += 1
@@ -170,6 +173,8 @@ class UserOrder:
     status: str
     purchase_time: datetime | None
     completed_at: datetime | None
+    link_code: str | None = None
+    product_name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -192,7 +197,7 @@ class OrderReader:
     def orders_for_user(self, user_id: int, limit: int = 50, offset: int = 0) -> list[UserOrder]:
         with self.engine.connect() as conn:
             rows = repository.user_orders(conn, user_id, limit, offset)
-        return [UserOrder(r["id"], r["order_sn"], r["status"], r["purchase_time"], r["completed_at"]) for r in rows]
+        return [UserOrder(r["id"], r["order_sn"], r["status"], r["purchase_time"], r["completed_at"], r["link_code"], r["product_name"]) for r in rows]
 
     def sync_health(self) -> SyncHealth | None:
         """Lần đồng bộ đơn đã kết thúc gần nhất (None nếu chưa từng sync)."""
