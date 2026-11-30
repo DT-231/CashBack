@@ -42,12 +42,12 @@ Q-42 màu badge (Đã chi trả xám nhạt) · Q-43 tab bar 5 tab, không có r
 ## 5. Proposals (trang 15) và task backend
 | Mục | Frame | Cần backend |
 |---|---|---|
-| Bảo mật và ngân hàng (U-12b) | "[Đề xuất U-12b]" | T-072 đổi mật khẩu, T-073 đăng xuất mọi thiết bị, T-075 đặt mặc định/xóa tài khoản ngân hàng |
-| Tổng đã nhận và biểu đồ (U-13b) | "[Đề xuất U-13b]" | T-076 tổng đã nhận từ sổ cái; API tiền hoàn theo tháng (chưa có task) |
-| Chi tiết link (U-14) | "[Đề xuất U-14]" | API chi tiết link (chưa có task) |
+| Bảo mật và ngân hàng (U-12b) | **ĐÃ VÀO MVP** (`/account`) | T-072 đổi mật khẩu, T-073 đăng xuất mọi thiết bị, T-075 mặc định/xóa tài khoản ngân hàng: xong (backend + BFF + giao diện) |
+| Tổng đã nhận và biểu đồ (U-13b) | **Một phần vào MVP**: thẻ "Tổng đã nhận" ở Home và Ví | T-076 xong (`paid_total_vnd`); biểu đồ theo tháng chưa có API |
+| Chi tiết link (U-14) | "[Đề xuất U-14]" (HOÃN, Q-89) | cần lưu `link_id` trên đơn trước; tổng link/lượt bấm (T-077) đã vào Home |
 | Khiếu nại đơn (U-15) | "[Đề xuất U-15]" | T-062 |
 | Thông báo (U-16) | "[Đề xuất U-16]" | bảng và API thông báo (chưa có task); header MVP không có chuông |
-| Cờ `email_verified` | trạng thái "Chưa xác minh email" của U-12 | T-074 |
+| Cờ `email_verified` | trạng thái "Email chưa xác minh" ở `/account` | T-074 xong; chưa có nút gửi lại (PO-INBOX #7) |
 | Admin A-11…A-14 | "[Đề xuất A-xx]" | xem Q-28 |
 Các mục T-072…T-076 ghi nhãn "Ưu tiên cao, sẽ làm ngay sau MVP". Chi tiết tiêu chí chấp nhận: `docs/12-backlog.md` (E11).
 
@@ -109,3 +109,8 @@ Các mục T-072…T-076 ghi nhãn "Ưu tiên cao, sẽ làm ngay sau MVP". Chi 
 ## Cập nhật lượt 5
 - Admin (đặc biệt Rút tiền) **chỉ dùng trên máy tính**: bảng lưới 5 cột cố định, chưa có bố cục 390px (Q-86). Menu ⋯ là `<details>` trong luồng nên không bị cắt, nhưng chưa nghiệm thu trực quan ở 390px.
 - Khóa bí mật và biến môi trường: `docs/runbooks/env-and-secrets.md`; tạo `.env` bằng `scripts/init-env.sh`; backend chưa bắt buộc khóa lúc khởi động (T-079).
+
+## Cập nhật lượt 6 (build/next)
+- Đã làm: T-079 (khóa bắt buộc), T-072…T-077, tìm đơn theo mã (admin), `sync-status` + SyncBanner thành viên, ESLint (T-078), chỉnh Admin Sức khỏe/Đối soát/Cookie. Q-87…Q-91.
+- Admin Đối soát: Figma vẽ bảng nhiều tháng, sản phẩm chọn MỘT tháng (Q-88). Chi tiết link hoãn (Q-89).
+- Ảnh nghiệm thu mới: `compare/side-by-side/account-security-1440.png|390.png`, `admin-health-1440.png`. Chỉ dữ liệu giả của `seed_ui_review.py`.
