@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import { Alert, Button, TextField } from "@/components/ui";
+import { AuthLayout } from "./AuthLayout";
+import { PasswordField } from "./PasswordField";
 
 function message(error: unknown, registering = false): string {
   if (!(error instanceof ApiError)) return "Có lỗi xảy ra. Vui lòng thử lại.";
@@ -55,15 +57,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     finally { setResending(false); }
   }
 
-  return <main className="panel auth-panel"><h1>{registering ? "Tạo tài khoản" : "Đăng nhập"}</h1>
-    <form onSubmit={submit}>
+  return <AuthLayout><h1 className="text-h2 text-heading">{registering ? "Tạo tài khoản" : "Đăng nhập"}</h1>
+    <form onSubmit={submit} className="mt-6 grid gap-5">
       <TextField label="Email" id={`${mode}-email`} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      <TextField label="Mật khẩu" id={`${mode}-password`} type="password" autoComplete={registering ? "new-password" : "current-password"} required value={password} onChange={(e) => setPassword(e.target.value)} />
+      <PasswordField label="Mật khẩu" id={`${mode}-password`} autoComplete={registering ? "new-password" : "current-password"} required value={password} onChange={(e) => setPassword(e.target.value)} />
       {error && <Alert>{error}</Alert>}
       {!registering && <a href="/forgot-password">Quên mật khẩu?</a>}
-      {unverified && !resent && <Button type="button" disabled={resending} onClick={resend}>{resending ? "Đang gửi…" : "Gửi lại email xác minh"}</Button>}
+      {unverified && !resent && <Button type="button" variant="secondary" loading={resending} onClick={resend}>{resending ? "Đang gửi…" : "Gửi lại email xác minh"}</Button>}
       {resent && <p role="status">Nếu tài khoản cần xác minh, chúng tôi đã gửi email mới.</p>}
-      <Button type="submit" disabled={busy}>{busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}</Button>
+      <Button type="submit" block loading={busy}>{busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}</Button>
     </form>
-  </main>;
+    <p className="mt-6 text-center text-body-sm">{registering ? "Đã có tài khoản? " : "Chưa có tài khoản? "}<a href={registering ? "/login" : "/register"}>{registering ? "Đăng nhập" : "Đăng ký"}</a></p>
+  </AuthLayout>;
 }
