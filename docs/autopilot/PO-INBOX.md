@@ -17,3 +17,4 @@
 | 5 | Chạy `scripts/init-env.sh`, sao lưu 5 khóa (SUBID_SECRET, JWT_SECRET, IP_SALT, BANK_ENC_KEY, BACKUP_ENC_KEY) ra hai nơi ngoài máy | T-079: API/worker từ chối khởi động nếu thiếu khóa | Không chạy được API/worker nữa nếu chưa có `.env` |
 | 6 | Kênh hỗ trợ thật (`NEXT_PUBLIC_SUPPORT_EMAIL`), nội dung pháp lý, tên miền | Chỉ PO quyết (Q-76) | Trang Hỗ trợ hiện câu trung tính, pháp lý là bản nháp |
 | 7 | Gửi lại email xác minh từ trang Tài khoản (nút "Gửi lại") | Cần endpoint cho người đã đăng nhập; hiện chỉ nhắc xác minh (Q-51) | Thành viên chưa xác minh phải vào trang Quên mật khẩu để chứng minh email |
+| 8 | Duyệt hướng làm Chi tiết link (U-14): lưu `link_id` trên đơn (migration + backfill từ `utm_content`) | Hiện đơn từ link trực tiếp không nối được tới link; hiển thị theo link sẽ thiếu đơn/tiền (Q-89) | U-14 chưa có trong sản phẩm |
