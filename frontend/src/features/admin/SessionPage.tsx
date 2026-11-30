@@ -38,6 +38,7 @@ export default function SessionPage() {
     finally { setLoading(false); }
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi mount; hàm đóng trên setter/router ổn định
   useEffect(() => { void reload(); return () => { setCookie(""); }; }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {

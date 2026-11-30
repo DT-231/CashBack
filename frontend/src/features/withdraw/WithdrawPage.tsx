@@ -88,6 +88,7 @@ export default function WithdrawPage() {
         if (!alive.current) return;
         if (!authError(cause)) setLoadError(errorMessage(cause));
       }).finally(() => { if (alive.current) setLoading(false); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- authError chỉ phụ thuộc router
   }, [router]);
   useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, [load]);
 
