@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogOut, Plus } from "lucide-react";
 import { Alert, Button, Dialog, Skeleton, StatusBadge, TextField } from "@/components/ui";
 import { ApiError, api } from "@/lib/api-client";
+import { focusFirstProblem } from "@/lib/form";
 import type { BankAccountOut } from "@/lib/types";
 
 const STATUS: Record<string, [string, "success" | "error" | "warning" | "neutral"]> = { active: ["Hoạt động", "success"], locked: ["Bị khóa", "error"], unverified: ["Chưa xác minh", "warning"] };
@@ -69,7 +70,10 @@ export default function AccountPage() {
     event.preventDefault();
     if (actionLock.current) return;
     setCurrentError(""); setNewError(""); setPasswordMessage(""); setPasswordSuccess(false);
-    if (newPassword.length < 10) { setNewError("Mật khẩu mới tối thiểu 10 ký tự"); return; }
+    const e1 = currentPassword ? "" : "Hãy nhập mật khẩu hiện tại.";
+    const e2 = newPassword.length >= 10 ? "" : newPassword ? "Mật khẩu mới tối thiểu 10 ký tự" : "Hãy nhập mật khẩu mới (tối thiểu 10 ký tự).";
+    setCurrentError(e1); setNewError(e2);
+    if (focusFirstProblem([["current-password", e1], ["new-password", e2]])) return;
     actionLock.current = true; setBusy(true);
     try {
       await api.changePassword({ current_password: currentPassword, new_password: newPassword });
@@ -118,7 +122,7 @@ export default function AccountPage() {
       <div className="grid gap-6">
       <section className="grid gap-4 rounded-lg border border-border bg-surface p-6">
         <h2 className="m-0 text-h3 font-bold text-heading">Bảo mật</h2>
-        <form className="grid gap-4" onSubmit={changePassword}>
+        <form noValidate className="grid gap-4" onSubmit={changePassword}>
           <div className="relative"><TextField id="current-password" label="Mật khẩu hiện tại" aria-label="Mật khẩu hiện tại" type={showCurrent ? "text" : "password"} autoComplete="current-password" className="pr-12" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} error={currentError} required /><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-[2.25rem]" aria-label={showCurrent ? "Ẩn mật khẩu hiện tại" : "Hiện mật khẩu hiện tại"} onClick={() => setShowCurrent(!showCurrent)}>{showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}</Button></div>
           <div className="relative"><TextField id="new-password" label="Mật khẩu mới" aria-label="Mật khẩu mới" type={showNew ? "text" : "password"} autoComplete="new-password" className="pr-12" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={newError} required /><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-[2.25rem]" aria-label={showNew ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"} onClick={() => setShowNew(!showNew)}>{showNew ? <EyeOff size={18} /> : <Eye size={18} />}</Button></div>
           {passwordMessage && <Alert tone={passwordSuccess ? "success" : "error"}>{passwordMessage}</Alert>}

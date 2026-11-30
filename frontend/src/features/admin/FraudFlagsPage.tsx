@@ -86,7 +86,7 @@ export default function FraudFlagsPage() {
       <span role="cell"><StatusBadge tone={TONE[row.status] ?? "neutral"}>{statusLabels[row.status] ?? row.status}</StatusBadge></span>
       <div role="cell" className="min-w-0"><h2 className="m-0 break-words text-body font-semibold">#{row.id} · {row.email}</h2><p className="m-0 text-body-sm text-muted">Người dùng: {row.user_id}</p></div>
       <span role="cell" className="tabular-nums">Điểm: {row.score}</span>
-      <div role="cell">{row.status === "open" && <form className="grid min-w-52 gap-2 [&_input]:min-h-10" onSubmit={(event: FormEvent) => event.preventDefault()} aria-label={`Xử lý cờ #${row.id}`}>
+      <div role="cell">{row.status === "open" && <form noValidate className="grid min-w-52 gap-2 [&_input]:min-h-10" onSubmit={(event: FormEvent) => event.preventDefault()} aria-label={`Xử lý cờ #${row.id}`}>
         <label className="grid gap-2 font-semibold text-heading" htmlFor={`flag-note-${row.id}`}>Ghi chú (bắt buộc)<input id={`flag-note-${row.id}`} value={notes[row.id] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
         <Button type="button" disabled={busy || (notes[row.id] ?? "").trim().length < 3} onClick={() => void resolve(row, "dismissed")}>Bỏ qua</Button>
         <Button type="button" disabled={busy || (notes[row.id] ?? "").trim().length < 3} onClick={() => void resolve(row, "confirmed")}>Xác nhận gian lận</Button>

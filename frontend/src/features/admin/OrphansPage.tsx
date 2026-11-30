@@ -90,7 +90,7 @@ export default function OrphansPage() {
       <span role="cell"><StatusBadge tone={TONE[row.status] ?? "neutral"}>{statusLabels[row.status] ?? row.status}</StatusBadge></span>
       <span role="cell" className="text-body-sm">{row.purchase_time !== null ? formatDateTime(row.purchase_time) : "—"}</span>
       <span role="cell" className="text-right font-semibold tabular-nums text-heading">{formatVnd(row.commission_vnd)}</span>
-      <div role="cell"><form className="grid min-w-52 gap-2 [&_input]:min-h-10" onSubmit={(event) => submit(event, row)} aria-label={`Gán đơn #${row.id}`}>
+      <div role="cell"><form noValidate className="grid min-w-52 gap-2 [&_input]:min-h-10" onSubmit={(event) => submit(event, row)} aria-label={`Gán đơn #${row.id}`}>
         <label className="grid gap-2 font-semibold text-heading" htmlFor={`orphan-user-${row.id}`}>ID người dùng<input id={`orphan-user-${row.id}`} inputMode="numeric" value={userIds[row.id] ?? ""} onChange={(event) => setUserIds((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
         <label className="grid gap-2 font-semibold text-heading" htmlFor={`orphan-reason-${row.id}`}>Lý do<input id={`orphan-reason-${row.id}`} value={reasons[row.id] ?? ""} onChange={(event) => setReasons((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
         <Button type="submit" disabled={busy || !validUserId(userIds[row.id] ?? "") || (reasons[row.id] ?? "").trim().length < 3}>{busy ? "Đang gán…" : "Gán"}</Button>

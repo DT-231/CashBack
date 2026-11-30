@@ -64,7 +64,7 @@ export default function SessionPage() {
       {status.last_ok_at !== null && <p>Lần OK gần nhất: {formatDateTime(status.last_ok_at)}</p>}
       {status.updated_at !== null && <p>Cập nhật lúc: {formatDateTime(status.updated_at)}</p>}
     </section>}
-    <form className="grid min-w-0 justify-items-start gap-3 rounded-lg border border-border bg-surface p-5" onSubmit={(event) => void submit(event)}>
+    <form noValidate className="grid min-w-0 justify-items-start gap-3 rounded-lg border border-border bg-surface p-5" onSubmit={(event) => void submit(event)}>
       <label className="grid w-full gap-2 font-semibold text-heading" htmlFor="shopee-cookie">Dán cookie mới<textarea id="shopee-cookie" autoComplete="off" value={cookie} onChange={(event) => setCookie(event.target.value)} /></label>
       <Button type="submit" disabled={saving || !cookie.trim()}>{saving ? "Đang lưu…" : "Lưu cookie"}</Button>
     </form>

@@ -55,20 +55,24 @@ export default function MfaPage() {
     catch (cause) { handleError(cause); }
     finally { busyLock.current = false; setBusy(false); }
   }
+  const CODE_PROBLEM = "Mã xác minh gồm đúng 6 chữ số.";
+  function codeProblem(): boolean { if (/^\d{6}$/.test(code.replace(/\s/g, ""))) return false; setError(CODE_PROBLEM); setTimeout(() => document.getElementById("mfa-code")?.focus(), 0); return true; }
   async function enable(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busyLock.current) return;
+    if (busyLock.current || codeProblem()) return;
     busyLock.current = true; setBusy(true); setError("");
-    try { const result = await api.mfaEnable(code); setCodes(result.recovery_codes); setSaved(false); setStatus({ enabled: true, pending: false, verified: false }); setSetup(null); }
+    try { const result = await api.mfaEnable(code.replace(/\s/g, "")); setCodes(result.recovery_codes); setSaved(false); setStatus({ enabled: true, pending: false, verified: false }); setSetup(null); }
     catch (cause) { handleError(cause); }
     finally { setCode(""); busyLock.current = false; setBusy(false); }
   }
   async function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busyLock.current) return;
+    if (recovery) { if (!recoveryCode.trim()) { setError("Hãy nhập mã khôi phục."); setTimeout(() => document.getElementById("mfa-code")?.focus(), 0); return; } }
+    else if (codeProblem()) return;
     busyLock.current = true; setBusy(true); setError("");
     try {
-      await api.mfaVerify(recovery ? { recovery_code: recoveryCode } : { code });
+      await api.mfaVerify(recovery ? { recovery_code: recoveryCode } : { code: code.replace(/\s/g, "") });
       setCode(""); setRecoveryCode(""); setSetup(null); setCodes([]);
       router.replace("/admin/withdrawals");
     } catch (cause) { handleError(cause); }
@@ -84,8 +88,8 @@ export default function MfaPage() {
           <p>Bí mật TOTP (nhập thủ công vào ứng dụng xác thực)</p><p className="break-words rounded-sm bg-background p-3 font-mono">{setup.secret}</p>
           <label className="grid gap-2 font-semibold text-heading">Địa chỉ otpauth (chỉ đọc)<textarea readOnly value={setup.otpauth_uri} rows={3} /></label>
           <Button type="button" className="secondary" onClick={() => { setSetup(null); setCode(""); }}>Đóng thiết lập</Button>
-          <form onSubmit={enable}>
-            <label className="grid gap-2 font-semibold text-heading">Mã xác minh<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={code} onChange={(event) => setCode(event.target.value)} required /></label>
+          <form noValidate onSubmit={enable}>
+            <label className="grid gap-2 font-semibold text-heading">Mã xác minh<input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-invalid={error ? true : undefined} value={code} onChange={(event) => setCode(event.target.value)} required /></label>
             {error && <Alert>{error}</Alert>}
             <Button type="submit" disabled={busy || !code}>{busy ? "Đang bật…" : "Bật"}</Button>
           </form>
@@ -95,9 +99,9 @@ export default function MfaPage() {
         <label className="flex min-h-11 items-center gap-2.5 [&_input]:min-h-6 [&_input]:w-6"><input type="checkbox" checked={saved} onChange={(event) => setSaved(event.target.checked)} /> Tôi đã lưu các mã này</label>
         <Button type="button" disabled={!saved} onClick={() => setCodes([])}>Tiếp tục</Button>
       </section>}
-      {status.enabled && codes.length === 0 && <form onSubmit={verify}>
-        {recovery ? <label className="grid gap-2 font-semibold text-heading">Mã khôi phục<input autoComplete="off" value={recoveryCode} onChange={(event) => setRecoveryCode(event.target.value)} required /></label>
-          : <label className="grid gap-2 font-semibold text-heading">Mã xác minh<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={code} onChange={(event) => setCode(event.target.value)} required /></label>}
+      {status.enabled && codes.length === 0 && <form noValidate onSubmit={verify}>
+        {recovery ? <label className="grid gap-2 font-semibold text-heading">Mã khôi phục<input id="mfa-code" autoComplete="off" aria-invalid={error ? true : undefined} value={recoveryCode} onChange={(event) => setRecoveryCode(event.target.value)} required /></label>
+          : <label className="grid gap-2 font-semibold text-heading">Mã xác minh<input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-invalid={error ? true : undefined} value={code} onChange={(event) => setCode(event.target.value)} required /></label>}
         <Button type="button" className="secondary" onClick={() => { setRecovery((current) => !current); setCode(""); setRecoveryCode(""); setError(""); }}>{recovery ? "Dùng mã xác minh" : "Dùng mã khôi phục"}</Button>
         {error && <Alert>{error}</Alert>}
         <Button type="submit" disabled={busy || (recovery ? !recoveryCode : !code)}>{busy ? "Đang xác minh…" : "Xác minh phiên"}</Button>

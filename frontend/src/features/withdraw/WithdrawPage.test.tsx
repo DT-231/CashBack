@@ -296,4 +296,21 @@ describe("WithdrawPage", () => {
     await screen.findByText("Tối thiểu mỗi lần: 50.000 ₫");
     expect(api.withdrawalRules).toHaveBeenCalledTimes(2); expect(reload).not.toHaveBeenCalled();
   });
+
+  it("QA-001: form noValidate; để trống báo tiếng Việt, số có phần thập phân/chữ bị chặn, 1.250.000 hợp lệ", async () => {
+    const { container } = render(<WithdrawPage />);
+    await screen.findByLabelText(/^Số tiền rút/);
+    expect([...container.querySelectorAll("form")].every((f) => f.noValidate)).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Gửi yêu cầu rút" }));
+    expect(screen.getByText("Hãy nhập số tiền.")).toBeTruthy();
+    expect(screen.getByText("Hãy chọn tài khoản nhận tiền.")).toBeTruthy();
+    expect(api.requestWithdrawal).not.toHaveBeenCalled();
+    for (const bad of ["abc", "100.5", "-100000"]) {
+      fireEvent.change(screen.getByLabelText(/^Số tiền rút/), { target: { value: bad } });
+      expect(screen.getByLabelText(/^Số tiền rút/).getAttribute("aria-invalid")).toBe("true");
+      expect(screen.getByRole("button", { name: "Gửi yêu cầu rút" }).hasAttribute("disabled")).toBe(true);
+    }
+    fireEvent.change(screen.getByLabelText(/^Số tiền rút/), { target: { value: "100.000" } });
+    expect(screen.getByLabelText(/^Số tiền rút/).getAttribute("aria-invalid")).toBeNull();
+  });
 });
