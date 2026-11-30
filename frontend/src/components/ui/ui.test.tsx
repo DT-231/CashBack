@@ -14,7 +14,7 @@ describe("Button", () => {
   });
   it("dùng class pill theo kiểu và cỡ", () => {
     render(<Button variant="danger-ghost" size="sm">Từ chối</Button>);
-    expect(screen.getByRole("button").className).toContain("danger-ghost sm");
+    const c = screen.getByRole("button").className; expect(c).toContain("rounded-full"); expect(c).toContain("text-error-text"); expect(c).toContain("min-h-10");
   });
 });
 describe("MoneyTrack", () => {

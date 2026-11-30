@@ -1,6 +1,10 @@
 /* Token thiết kế v4 (Figma file 8Dgxz00WOPIaFrkZGTKLEU; docs/design/tokens.md, Q-60…Q-75).
    Đây là nơi DUY NHẤT được viết mã màu hex. Mọi nơi khác dùng var(--…). */
-:root {
+@import "tailwindcss";
+
+/* Tailwind theme: tên class = tên semantic token Figma (bg-primary, text-heading, rounded-lg, shadow-raised…). */
+@theme static {
+  --color-*: initial;
   --color-primary: #3858F5;
   --color-primary-text: #2F4BE0;
   --color-primary-subtle: #E8EDFF;
@@ -9,15 +13,15 @@
   --color-accent-subtle: #E9FAF1;
   --color-background: #F5F7FF;
   --color-surface: #FFFFFF;
-  --color-text-heading: #19233D;
-  --color-text-body: #586174;
-  --color-text-muted: #6B7385;
-  --color-text-disabled: #8992A5;
-  --color-text-on-primary: #FFFFFF;
-  --color-text-on-primary-muted: #EAEEFF;
-  --color-text-on-dark: #FFFFFF;
-  --color-text-on-dark-muted: #C3CCE0;
-  --color-text-on-accent: #172C4D;
+  --color-heading: #19233D;
+  --color-body: #586174;
+  --color-muted: #6B7385;
+  --color-disabled: #8992A5;
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-muted: #EAEEFF;
+  --color-on-dark: #FFFFFF;
+  --color-on-dark-muted: #C3CCE0;
+  --color-on-accent: #172C4D;
   --color-border: #E8ECF5;
   --color-border-strong: #8992A5;
   --color-success: #169B70;
@@ -30,30 +34,49 @@
   --color-error-text: #B42318;
   --color-error-bg: #FEECEA;
   --color-scrim: rgb(23 44 77 / 0.56);
-
-  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-20: 20px; --space-24: 24px;
-  --space-32: 32px; --space-40: 40px; --space-48: 48px; --space-64: 64px; --space-80: 80px; --space-96: 96px;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 9999px;
   --shadow-sm: 0 1px 2px rgb(23 44 77 / 0.06), 0 4px 12px rgb(23 44 77 / 0.06);
   --shadow-md: 0 8px 24px rgb(23 44 77 / 0.12);
   --shadow-raised: 0 12px 28px rgb(23 44 77 / 0.30), 0 4px 10px rgb(23 44 77 / 0.18);
-  --touch-min: 44px;
-  --control-md: 48px;
-  --control-sm: 40px;
-
   --font-sans: var(--font-be-vietnam-pro), "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-display-xl: 96px; --text-display-xl--line-height: 100px;
+  --text-display-xl-m: 44px; --text-display-xl-m--line-height: 48px;
+  --text-number-xl: 72px; --text-number-xl--line-height: 76px;
+  --text-h1: 40px; --text-h1--line-height: 48px;
+  --text-h2: 28px; --text-h2--line-height: 36px;
+  --text-h3: 20px; --text-h3--line-height: 28px;
+  --text-body-lg: 18px; --text-body-lg--line-height: 28px;
+  --text-body-md: 16px; --text-body-md--line-height: 24px;
+  --text-body-sm: 14px; --text-body-sm--line-height: 20px;
+  --text-caption: 12px; --text-caption--line-height: 16px;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-fade: fade 200ms var(--ease-out);
+  --animate-rise: rise 200ms var(--ease-out);
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+}
+
+/* Tên cũ (CSS rời của trang chưa chuyển). Không thêm mới. */
+:root {
+  --color-text-heading: var(--color-heading);
+  --color-text-body: var(--color-body);
+  --color-text-muted: var(--color-muted);
+  --color-text-disabled: var(--color-disabled);
+  --color-text-on-primary: var(--color-on-primary);
+  --color-text-on-primary-muted: var(--color-on-primary-muted);
+  --color-text-on-dark: var(--color-on-dark);
+  --color-text-on-dark-muted: var(--color-on-dark-muted);
+  --color-text-on-accent: var(--color-on-accent);
+  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-20: 20px; --space-24: 24px;
+  --space-32: 32px; --space-40: 40px; --space-48: 48px; --space-64: 64px; --space-80: 80px; --space-96: 96px;
+  --touch-min: 44px; --control-md: 48px; --control-sm: 40px;
   --fs-display-xl: 96px; --lh-display-xl: 100px;
   --fs-display-xl-m: 44px; --lh-display-xl-m: 48px;
   --fs-number-xl: 72px; --lh-number-xl: 76px;
-  --fs-h1: 40px; --lh-h1: 48px;
-  --fs-h2: 28px; --lh-h2: 36px;
-  --fs-h3: 20px; --lh-h3: 28px;
-  --fs-body-lg: 18px; --lh-body-lg: 28px;
-  --fs-body: 16px; --lh-body: 24px;
-  --fs-body-sm: 14px; --lh-body-sm: 20px;
-  --fs-caption: 12px; --lh-caption: 16px;
-
-  --motion-fast: 120ms;
-  --motion-base: 200ms;
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --fs-h1: 40px; --lh-h1: 48px; --fs-h2: 28px; --lh-h2: 36px; --fs-h3: 20px; --lh-h3: 28px;
+  --fs-body-lg: 18px; --lh-body-lg: 28px; --fs-body: 16px; --lh-body: 24px;
+  --fs-body-sm: 14px; --lh-body-sm: 20px; --fs-caption: 12px; --lh-caption: 16px;
+  --motion-fast: 120ms; --motion-base: 200ms;
 }
