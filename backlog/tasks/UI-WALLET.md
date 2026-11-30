@@ -2,7 +2,7 @@
 ## Luật chung frontend-v3 (đọc trước)
 - Đọc docs/design/briefs/frontend-v3.md (mục Ràng buộc), docs/design/HANDOFF.md §2,§8, docs/design/tokens.md, docs/design/lessons-v2.md. Ảnh tham chiếu: docs/design/reference/<thư-mục>/<node-id>.png (bảng tra reference/INDEX.md; ảnh chưa ghi "v4 refresh" là bản cũ về nút/logo: nút luôn pill, logo dùng /brand/*.svg qua components/Logo.tsx).
 - CHỈ sửa lớp trình bày. KHÔNG sửa backend/, frontend/src/lib/bff/*, next.config.ts, lib/api-client.ts, lib/types.ts, tests/ui-rules.test.ts, components/ui/index.tsx (muốn thêm component dùng chung thì tạo file mới ngay trong thư mục task của bạn).
-- Dùng token từ src/app/tokens.css (var(--…)), KHÔNG viết mã hex. Style: tạo file CSS riêng của bạn (vd src/features/<x>/<x>.css) và import từ component; KHÔNG sửa globals.css.
+- **TAILWIND BẮT BUỘC (Q-78):** viết toàn bộ giao diện bằng class Tailwind theo `@theme` trong src/app/tokens.css (`bg-primary`, `text-heading`, `text-body-sm`, `border-border`, `rounded-lg`, `shadow-raised`, `tabular-nums`…). CẤM: tạo file CSS rời (`*.css`), sửa globals.css/tokens.css, mã hex (`#…`, `bg-[#…]`, `text-[#…]`), `style={{color…}}`. Màu, bo góc, bóng chỉ qua class đã map. Số tiền luôn có `tabular-nums`. Icon: lucide-react.
 - Dùng components/ui (Button variant/size/loading, TextField, Alert, StatusBadge, MoneyTrack, Dialog, BottomSheet, Skeleton, EmptyState, CopyButton) và components/Logo.tsx. Icon: lucide-react.
 - Giữ NGUYÊN hành vi và mọi khẳng định trong test hiện có (gọi API, lỗi, chống bấm đúp, điều hướng); test vỡ vì markup thì sửa test nhưng giữ khẳng định hành vi. Component mới có test. Không hard-code số liệu mẫu Figma.
 - Gate trong thư mục frontend: npm test, npx tsc --noEmit, npm run build đều xanh. Không commit.
