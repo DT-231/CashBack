@@ -18,15 +18,15 @@ describe("LinksPage", () => {
     render(<LinksPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Xem thêm" }));
     await waitFor(() => expect(api.myLinks).toHaveBeenLastCalledWith({ limit: 50, offset: 50 }));
-    expect(screen.getAllByText("Số click: 7")).toHaveLength(70);
+    expect(screen.getAllByText("7 lượt bấm")).toHaveLength(70);
     await waitFor(() => expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull());
   });
 
   it("hiện link dự phòng khi go_url chưa sẵn sàng", async () => {
     vi.mocked(api.createLink).mockResolvedValue({ code: "x", go_url: null, direct_url: "https://shopee.vn/item", product: { shop_id: 1, item_id: 2, name: null } });
     render(<LinksPage />);
-    fireEvent.change(screen.getByLabelText("Link sản phẩm Shopee"), { target: { value: "https://shopee.vn/item" } });
-    fireEvent.click(screen.getByRole("button", { name: "Tạo link" }));
+    fireEvent.change(screen.getByLabelText(/^Link sản phẩm/), { target: { value: "https://shopee.vn/item" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo link hoàn tiền" }));
     expect(await screen.findByText("Link chuyển hướng chưa sẵn sàng")).toBeTruthy();
     expect(screen.getByText("https://shopee.vn/item")).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "Sao chép" })[0]);
@@ -37,8 +37,8 @@ describe("LinksPage", () => {
   it("sao chép cả go_url và direct_url trong kết quả tạo link", async () => {
     vi.mocked(api.createLink).mockResolvedValue({ code: "x", go_url: "https://example.com/go/x", direct_url: "https://shopee.vn/item", product: { shop_id: 1, item_id: 2, name: "Bàn" } });
     render(<LinksPage />);
-    fireEvent.change(screen.getByLabelText("Link sản phẩm Shopee"), { target: { value: "https://shopee.vn/item" } });
-    fireEvent.click(screen.getByRole("button", { name: "Tạo link" }));
+    fireEvent.change(screen.getByLabelText(/^Link sản phẩm/), { target: { value: "https://shopee.vn/item" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo link hoàn tiền" }));
     const copyButtons = await screen.findAllByRole("button", { name: "Sao chép" });
     fireEvent.click(copyButtons[0]);
     await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith("https://example.com/go/x"));
@@ -49,7 +49,7 @@ describe("LinksPage", () => {
   it("ẩn xem thêm nếu trang đầu có ít hơn 50 link", async () => {
     vi.mocked(api.myLinks).mockResolvedValue(Array.from({ length: 49 }, (_, i) => link(String(i))));
     render(<LinksPage />);
-    await waitFor(() => expect(screen.getAllByText("Số click: 7")).toHaveLength(49));
+    await waitFor(() => expect(screen.getAllByText("7 lượt bấm")).toHaveLength(49));
     expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
   });
 
@@ -58,9 +58,9 @@ describe("LinksPage", () => {
     let reject!: (error: Error) => void;
     vi.mocked(api.createLink).mockReturnValue(new Promise((_, r) => { reject = r; }));
     render(<LinksPage />);
-    const input = screen.getByLabelText("Link sản phẩm Shopee");
+    const input = screen.getByLabelText(/^Link sản phẩm/);
     fireEvent.change(input, { target: { value: "https://shopee.vn/short" } });
-    const button = screen.getByRole("button", { name: "Tạo link" });
+    const button = screen.getByRole("button", { name: "Tạo link hoàn tiền" });
     fireEvent.click(button); fireEvent.click(button);
     expect(api.createLink).toHaveBeenCalledTimes(1);
     expect(button).toHaveProperty("disabled", true);
@@ -74,9 +74,9 @@ describe("LinksPage", () => {
     vi.mocked(api.createLink).mockResolvedValue({ code: "new", go_url: "https://example.com/new", direct_url: "https://shopee.vn/new", product: { shop_id: 1, item_id: 2, name: "Mới" } });
     vi.mocked(api.myLinks).mockResolvedValueOnce([]).mockResolvedValueOnce([link("new")]);
     render(<LinksPage />);
-    fireEvent.change(screen.getByLabelText("Link sản phẩm Shopee"), { target: { value: "https://shopee.vn/new" } });
-    fireEvent.click(screen.getByRole("button", { name: "Tạo link" }));
-    expect(await screen.findByText("Số click: 7")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Link sản phẩm/), { target: { value: "https://shopee.vn/new" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo link hoàn tiền" }));
+    expect(await screen.findByText("7 lượt bấm")).toBeTruthy();
     expect(api.myLinks).toHaveBeenCalledTimes(2);
   });
 
@@ -92,8 +92,8 @@ describe("LinksPage", () => {
     render(<LinksPage />);
     expect(await screen.findByText("Bạn chưa tạo link nào")).toBeTruthy();
     vi.mocked(api.createLink).mockRejectedValue(new (await import("@/lib/api-client")).ApiError(0, "network", "offline", null));
-    fireEvent.change(screen.getByLabelText("Link sản phẩm Shopee"), { target: { value: "https://shopee.vn/item" } });
-    fireEvent.click(screen.getByRole("button", { name: "Tạo link" }));
+    fireEvent.change(screen.getByLabelText(/^Link sản phẩm/), { target: { value: "https://shopee.vn/item" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo link hoàn tiền" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Không kết nối được máy chủ");
   });
 

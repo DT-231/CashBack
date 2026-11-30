@@ -1,0 +1,9 @@
+import { Logo } from "@/components/Logo";
+import { SiteFooter } from "@/components/SiteFooter";
+
+export const metadata = { title: "Điều khoản sử dụng · CashBack" };
+export default function TermsPage() {
+  return <><header className="flex min-h-16 items-center bg-surface px-6"><a href="/" aria-label="CashBack, trang chủ"><Logo /></a></header>
+    <main className="mx-auto my-12 grid w-[min(100%-2rem,760px)] gap-4"><p role="status" className="rounded-md border border-warning-icon bg-warning-bg px-4 py-3 text-warning-text">Bản nháp, chưa có hiệu lực pháp lý. Nội dung chính thức đang chờ PO duyệt.</p>
+      <h1>Điều khoản sử dụng</h1><p>Nội dung sẽ được bổ sung sau khi được duyệt. Trong lúc chờ, vui lòng xem trang hỗ trợ nếu có câu hỏi.</p><a href="/support" className="font-semibold">Đến trang hỗ trợ</a></main><SiteFooter /></>;
+}

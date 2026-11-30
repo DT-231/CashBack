@@ -20,6 +20,14 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("WalletPage", () => {
+  it("Thử lại gọi lại API tải ví và hiện số dư, không reload", async () => {
+    vi.mocked(api.wallet).mockRejectedValueOnce(new ApiError(0, "network", "network", null));
+    render(<WalletPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }));
+    expect(await screen.findByText("70.000 ₫")).toBeTruthy();
+    expect(api.wallet).toHaveBeenCalledTimes(2);
+  });
+
   it("hiển thị ba số dư, tỷ lệ và nhãn lịch sử từ API", async () => {
     render(<WalletPage />);
     expect(await screen.findByText("24.225 ₫")).toBeTruthy();
@@ -29,7 +37,7 @@ describe("WalletPage", () => {
     expect(screen.getByText("Đơn cũ giữ tỷ lệ tại thời điểm phát sinh.")).toBeTruthy();
     expect(screen.getByText("Hoàn tiền")).toBeTruthy();
     expect(screen.getByText("Trạng thái: Chờ xác nhận")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Rút tiền · Sắp có" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("link", { name: "Rút tiền" }).getAttribute("href")).toBe("/withdraw");
   });
 
   it("tải lịch sử tiếp theo bằng offset và ẩn nút khi trang sau ngắn hơn 50", async () => {
@@ -90,7 +98,7 @@ describe("WalletPage", () => {
     vi.mocked(api.wallet).mockRejectedValueOnce(new ApiError(0, "network_error", "offline", "request-id"));
     render(<WalletPage />);
     expect(await screen.findByText("Không kết nối được máy chủ")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Ví của tôi" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ví" })).toBeTruthy();
   });
 
   it("ẩn phân trang khi trang đầu chưa đủ 50 giao dịch", async () => {
@@ -99,4 +107,13 @@ describe("WalletPage", () => {
     await screen.findByText("Hoàn tiền");
     expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
   });
+});
+
+it("mở và đóng giải thích năm trạng thái tiền chờ", async () => {
+  render(<WalletPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "Vì sao tiền đang chờ?" }));
+  expect(screen.getByRole("dialog", { name: "Vì sao tiền đang chờ?" })).toBeTruthy();
+  for (const text of ["Đang chờ:", "Đã xác nhận:", "Có thể rút:", "Đã chi trả:", "Đã hủy:"]) expect(screen.getByText(text)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

@@ -1,51 +1,33 @@
-:root { color-scheme: light; font-family: Arial, sans-serif; color: #172b24; background: #f4f7f5; }
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
-a { color: #075e42; overflow-wrap: anywhere; }
-.page { width: min(100% - 32px, 760px); margin: 32px auto; display: grid; gap: 20px; }
-.hero { padding-top: 8vh; }
-.hero nav { display: flex; flex-wrap: wrap; gap: 12px; }
-.panel { background: white; border: 1px solid #d4e0d9; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px #183b2910; }
-.auth-panel { width: min(100% - 32px, 440px); margin: 48px auto; }
-form { display: grid; gap: 16px; }
-.field { display: grid; gap: 8px; font-weight: 600; }
-input, select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #81958a; border-radius: 6px; background: white; font: inherit; }
-.button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 16px; border: 0; border-radius: 6px; background: #08734f; color: white; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
-.button:hover { background: #075e42; }
-.button:disabled { opacity: .6; cursor: wait; }
-.button.secondary { background: #e1eee7; color: #164b36; }
-.alert { padding: 12px; border-left: 4px solid #a32626; background: #fff0f0; color: #761919; }
-.topbar { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px max(16px, calc((100% - 760px) / 2)); background: white; border-bottom: 1px solid #d4e0d9; }
-.topbar a { font-weight: 700; text-decoration: none; }
-.topbar nav { display: flex; flex-wrap: wrap; gap: 16px; }
-.topbar nav a { min-height: 44px; display: inline-flex; align-items: center; }
-.result { margin-top: 20px; padding-top: 12px; border-top: 1px solid #d4e0d9; }
-.result p { overflow-wrap: anywhere; }
-.link-list { list-style: none; padding: 0; margin: 0; }
-.link-list li { padding: 16px 0; border-bottom: 1px solid #d4e0d9; overflow-wrap: anywhere; }
-.link-list p { margin: 8px 0; }
-textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #81958a; border-radius: 6px; background: white; font: inherit; overflow-wrap: anywhere; }
-.secret-value, .sensitive-value, .transfer-note { overflow-wrap: anywhere; word-break: break-word; }
-.secret-value { padding: 12px; background: #f4f7f5; font-family: monospace; }
-.recovery-panel, .payout-account { margin-top: 20px; padding: 16px; border: 1px solid #d4e0d9; border-radius: 8px; background: #f8fbf9; }
-.recovery-panel li { margin: 8px 0; font-family: monospace; }
-.check-field { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.check-field input { width: 24px; min-height: 24px; }
-.sensitive-warning { padding: 12px; background: #fff4dc; color: #614400; }
-.withdrawal-actions { display: grid; gap: 12px; margin-top: 16px; }
-.withdrawal-actions form { max-width: 480px; }
-.withdrawal-list > li { min-width: 0; }
-.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
-.admin-card { min-width: 0; padding: 16px; border: 1px solid #d4e0d9; border-radius: 8px; overflow-wrap: anywhere; }
-.admin-card h2, .admin-card h3 { margin-top: 0; }
-.admin-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 16px 0; }
-.admin-filters .field { flex: 1 1 220px; }
-.admin-row-actions { display: grid; gap: 10px; max-width: 480px; margin-top: 12px; }
-.admin-row-actions form { gap: 10px; }
-.admin-table-wrap { max-width: 100%; overflow-wrap: anywhere; }
-.orphan-list form { max-width: 480px; margin-top: 16px; }
-.orphan-confirm { display: grid; justify-items: start; gap: 10px; margin-top: 16px; padding: 16px; border: 1px solid #d4e0d9; border-radius: 8px; background: #f8fbf9; }
-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-th, td { padding: 8px 4px; border-bottom: 1px solid #d4e0d9; text-align: left; overflow-wrap: anywhere; }
-th { font-size: .85rem; }
-@media (max-width: 480px) { .page { margin: 16px auto; gap: 14px; } .panel { padding: 18px; } .topbar { padding-inline: 16px; flex-wrap: wrap; } }
+@import "./tokens.css";
+
+/* Chỉ còn style cấp phần tử (trong @layer base để class Tailwind luôn thắng). Không có class tự đặt. */
+@layer base {
+  :root { color-scheme: light; }
+  html { font-family: var(--font-sans); font-size: 16px; line-height: 24px; color: var(--color-body); background: var(--color-background); }
+  body { margin: 0; min-width: 320px; }
+  h1, h2, h3 { color: var(--color-heading); margin: 0 0 8px; font-weight: 700; }
+  h1 { font-size: var(--text-h1); line-height: var(--text-h1--line-height); letter-spacing: -0.02em; }
+  h2 { font-size: var(--text-h2); line-height: var(--text-h2--line-height); }
+  h3 { font-size: var(--text-h3); line-height: var(--text-h3--line-height); }
+  @media (max-width: 480px) { h1 { font-size: var(--text-h2); line-height: var(--text-h2--line-height); } }
+  p { margin: 0 0 8px; }
+  a { color: var(--color-primary-text); overflow-wrap: anywhere; }
+  dd, td { font-variant-numeric: tabular-nums; } /* số tiền thẳng cột (Q-52) */
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  form { display: grid; gap: 16px; }
+  input, select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-heading); font: inherit; }
+  input::placeholder, textarea::placeholder { color: var(--color-muted); }
+  input[aria-invalid="true"] { border-color: var(--color-error-icon); }
+  textarea { overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 12px 8px; border-bottom: 1px solid var(--color-border); text-align: left; overflow-wrap: anywhere; }
+  th { font-size: var(--text-body-sm); color: var(--color-muted); font-weight: 600; }
+}
+
+/* Chuyển động giảm (Motion Spec trang 12): bỏ trượt và nhấp nháy, giữ mờ dần tối đa 100 ms. MỘT quy tắc duy nhất, không dùng `*` với !important cho animation (sẽ đè các dòng này). */
+@media (prefers-reduced-motion: reduce) {
+  .animate-drop, .animate-slide-up { animation: fade 100ms linear; }
+  .animate-fade { animation-duration: 100ms; }
+  .animate-shimmer { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

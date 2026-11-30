@@ -43,3 +43,7 @@ README-codex-kit.md
 node_modules
 .autopilot-runs/
 .claude/settings.json
+.playwright-mcp/
+.agents/
+codex-design-toolkit/
+CODEX_FIGMA_TOOLKIT_REPORT.md

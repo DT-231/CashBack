@@ -54,7 +54,7 @@ export default function SessionPage() {
     } finally { lock.current = false; setSaving(false); }
   }
 
-  return <main className="page"><section className="panel"><h1>Cookie Shopee</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><h1>Cookie Shopee</h1>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
     {loading && !status ? <p role="status">Đang tải trạng thái phiên…</p> : status && <section aria-label="Trạng thái phiên Shopee">
       <p>{status.has_cookie ? "Đã lưu cookie" : "Chưa có cookie"}</p><p>Trạng thái: {statusLabels[status.status] ?? status.status}</p>
@@ -63,7 +63,7 @@ export default function SessionPage() {
       {status.updated_at !== null && <p>Cập nhật lúc: {formatDateTime(status.updated_at)}</p>}
     </section>}
     <form onSubmit={(event) => void submit(event)}>
-      <label className="field" htmlFor="shopee-cookie">Dán cookie mới<textarea id="shopee-cookie" autoComplete="off" value={cookie} onChange={(event) => setCookie(event.target.value)} /></label>
+      <label className="grid gap-2 font-semibold text-heading" htmlFor="shopee-cookie">Dán cookie mới<textarea id="shopee-cookie" autoComplete="off" value={cookie} onChange={(event) => setCookie(event.target.value)} /></label>
       <Button type="submit" disabled={saving || !cookie.trim()}>{saving ? "Đang lưu…" : "Lưu cookie"}</Button>
     </form>
   </section></main>;

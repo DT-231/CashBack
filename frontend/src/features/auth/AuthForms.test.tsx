@@ -10,9 +10,18 @@ import { api } from "@/lib/api-client";
 import { AuthForm } from "./AuthForms";
 
 beforeEach(() => { vi.clearAllMocks(); });
-afterEach(cleanup);
+afterEach(() => { cleanup(); sessionStorage.clear(); });
 
 describe("AuthForm", () => {
+  it("có link Shopee đã dán trước đó thì sau đăng nhập về trang chủ để điền lại", async () => {
+    sessionStorage.setItem("cashback-home-link", "https://shopee.vn/x-i.1.2");
+    vi.mocked(api.login).mockResolvedValue({ ok: true });
+    render(<AuthForm mode="login" />);
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "a@b.com" } });
+    fireEvent.change(screen.getByLabelText("Mật khẩu"), { target: { value: "0123456789" } });
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+  });
   it("đăng ký rồi đăng nhập trước khi chuyển trang", async () => {
     vi.mocked(api.register).mockResolvedValue({ id: 1, email: "a@b.com", role: "member", status: "active" });
     vi.mocked(api.login).mockResolvedValue({ ok: true });

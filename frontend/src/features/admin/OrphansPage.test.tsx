@@ -33,10 +33,10 @@ describe("OrphansPage", () => {
     adminOrphans.mockResolvedValue([orphan(1), orphan(2, "COMPLETED", null), orphan(3, "CANCELLED"), orphan(4, "RETURNED"), orphan(5, "FUTURE")]);
     render(<OrphansPage />);
     await screen.findByText("#1 · order-1");
-    for (const label of ["Đang chờ", "Hoàn thành", "Đã hủy", "Đã hoàn trả", "FUTURE"]) expect(screen.getAllByText(`Trạng thái: ${label}`).length).toBe(1);
+    for (const label of ["Đang chờ", "Hoàn thành", "Đã hủy", "Đã hoàn trả", "FUTURE"]) expect(screen.getAllByText(label, { selector: "span" }).length).toBe(1);
     expect(screen.getByText("Lý do mồ côi: Lý do nguyên văn 1")).toBeTruthy();
-    expect(screen.getAllByText("Hoa hồng: 12.345 ₫")).toHaveLength(5);
-    expect(screen.getAllByText(/Ngày mua:/)).toHaveLength(4);
+    expect(screen.getAllByText("12.345 ₫")).toHaveLength(5);
+    expect(screen.getAllByText("—", { selector: "span" })).toHaveLength(1); // một đơn không có ngày mua
     expect(document.body.textContent).not.toContain("987654321");
   });
 

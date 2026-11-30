@@ -15,6 +15,14 @@ beforeEach(() => { vi.clearAllMocks(); vi.mocked(api.myOrders).mockResolvedValue
 afterEach(cleanup);
 
 describe("OrdersPage", () => {
+  it("Thử lại gọi lại API tải đơn và hiện danh sách, không reload", async () => {
+    vi.mocked(api.myOrders).mockRejectedValueOnce(new ApiError(0, "network", "network", null));
+    render(<OrdersPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }));
+    expect(await screen.findByText("Đơn hàng …1234")).toBeTruthy();
+    expect(api.myOrders).toHaveBeenCalledTimes(2);
+  });
+
   it("hiển thị đơn theo API, gồm mốc mở khóa do backend trả về", async () => {
     render(<OrdersPage />);
     expect(await screen.findByText("Đơn hàng …1234")).toBeTruthy();
@@ -89,6 +97,30 @@ describe("OrdersPage", () => {
     render(<OrdersPage />);
     await screen.findByText("Đơn hàng …1234");
     expect(screen.queryByText(/^Sản phẩm:/)).toBeNull();
+  });
+
+  it("lọc và mở chi tiết theo trạng thái hoàn tiền", async () => {
+    vi.mocked(api.myOrders).mockResolvedValueOnce([
+      { ...order(1), status: "COMPLETED", refund_state: "pending" },
+      { ...order(2), order_ref: "5678", refund_state: "available" },
+      { ...order(3), order_ref: "9999", status: "CANCELLED", refund_state: "cancelled" },
+    ]);
+    render(<OrdersPage />);
+    await screen.findByText("Đơn hàng …1234");
+    fireEvent.click(screen.getByRole("button", { name: "Đã xác nhận" }));
+    expect(screen.queryByText("Đơn hàng …5678")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Đơn hàng …1234" }));
+    expect(screen.getByRole("dialog").textContent).toContain("Ngày giữ dự kiến");
+    expect(screen.getByLabelText("Tiến trình hoàn tiền").querySelector('[aria-current="step"]')?.textContent).toBe("Đã xác nhận");
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Có thể rút" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đơn hàng …5678" }));
+    expect(screen.getByLabelText("Tiến trình hoàn tiền").querySelector('[aria-current="step"]')?.textContent).toBe("Có thể rút");
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đã hủy / trả hàng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đơn hàng …9999" }));
+    expect(screen.getByText("Đơn bị hủy hoặc trả hàng nên không được tính.")).toBeTruthy();
+    expect(screen.queryByLabelText("Tiến trình hoàn tiền")).toBeNull();
   });
 
   it("ẩn phân trang khi trang đầu chưa đủ 50 đơn", async () => {

@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button } from "@/components/ui";
+import { Download, MoreHorizontal } from "lucide-react";
+import { Alert, Button, StatusBadge, type BadgeTone } from "@/components/ui";
 import { ApiError, api } from "@/lib/api-client";
 import type { AdminWithdrawalOut, PayoutAccountOut, WithdrawalStatus } from "@/lib/types";
 import { formatDateTime, formatVnd } from "@/lib/format";
 
 const LIMIT = 50;
+const TONE: Record<string, BadgeTone> = { requested: "warning", approved: "info", processing: "info", paid: "neutral", rejected: "error", failed: "error" };
 const statuses: { value: WithdrawalStatus | "all"; label: string }[] = [
   { value: "all", label: "Tất cả" }, { value: "requested", label: "Đang chờ duyệt" }, { value: "approved", label: "Đã duyệt" },
   { value: "rejected", label: "Bị từ chối" }, { value: "paid", label: "Đã chi trả" }, { value: "failed", label: "Chuyển khoản lỗi" },
@@ -133,32 +135,39 @@ export default function WithdrawalsPage() {
     finally { lock.current = false; setExporting(false); }
   }
 
-  return <main className="page admin-withdrawals"><section className="panel"><h1>Yêu cầu rút tiền</h1>
-    <label className="field">Lọc trạng thái<select value={filter} onChange={(event) => void changeFilter(event.target.value as WithdrawalStatus | "all")}>{statuses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-    <Button type="button" disabled={exporting} onClick={exportCsv}>{exporting ? "Đang xuất…" : "Tải CSV chuyển khoản (các yêu cầu đã duyệt)"}</Button>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid gap-5"><header><h1 className="m-0">Rút tiền</h1><p className="m-0 text-body">Duyệt, từ chối và đánh dấu đã chuyển khoản.</p></header>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div role="group" aria-label="Lọc nhanh theo trạng thái" className="hidden flex-wrap gap-2 md:flex">{statuses.map((item) => <button key={item.value} type="button" aria-pressed={filter === item.value} onClick={() => void changeFilter(item.value)} className="min-h-10 cursor-pointer rounded-full border-0 bg-surface px-4 text-body-sm font-medium text-body transition hover:bg-primary-subtle aria-pressed:bg-primary-subtle aria-pressed:font-bold aria-pressed:text-primary-text">{item.label}</button>)}</div>
+      <label className="grid gap-2 font-semibold text-heading md:hidden">Lọc trạng thái<select value={filter} onChange={(event) => void changeFilter(event.target.value as WithdrawalStatus | "all")}>{statuses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+      <Button type="button" variant="secondary" disabled={exporting} onClick={exportCsv}><Download size={18} aria-hidden="true" />{exporting ? "Đang xuất…" : "Tải CSV chuyển khoản (các yêu cầu đã duyệt)"}</Button></div>
     {exportMessage && <p role="status">{exportMessage}</p>}{error && <Alert>{error}</Alert>}
-    {loading ? <p role="status">Đang tải yêu cầu…</p> : rows.length === 0 ? <p>Không có yêu cầu rút tiền.</p> : <ul className="link-list withdrawal-list">{rows.map((row) => <li key={row.id}>
-      <h2>Yêu cầu #{row.id}</h2><p>Người dùng: {row.user_id}</p><p>Số tiền: {formatVnd(row.amount_vnd)}</p>
-      <p>Ngân hàng: {row.bank_code ?? ""} · •••• {row.last4 ?? ""}</p><p>Trạng thái: {labels[row.status] ?? row.status}</p>
-      <p>Ngày tạo: {formatDateTime(row.created_at)}</p><p>Nội dung chuyển khoản: <span className="transfer-note">{row.transfer_note}</span></p>
-      {row.provider_ref && <p>Mã giao dịch: {row.provider_ref}</p>}{row.decided_reason && <p>Lý do: {row.decided_reason}</p>}
-      <div className="withdrawal-actions">
-        {row.status === "requested" && <>
-          <Button type="button" disabled={busyId === row.id} onClick={() => void act(row.id, () => api.adminApprove(row.id))}>{busyId === row.id ? "Đang xử lý…" : "Duyệt"}</Button>
-          <form onSubmit={(event) => void submitReason(event, row, "reject")}><label className="field">Lý do từ chối<input minLength={3} value={rejectReasons[row.id] ?? ""} onChange={(event) => setRejectReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (rejectReasons[row.id] ?? "").trim().length < 3}>Từ chối</Button></form>
-        </>}
-        {row.status === "approved" && <>
-          <Button type="button" disabled={busyId === row.id} onClick={() => void viewAccount(row)}>{busyId === row.id ? "Đang tải…" : "Xem số tài khoản"}</Button>
-          <form onSubmit={(event) => void submitPaid(event, row)}><label className="field">Mã giao dịch ngân hàng<input value={providerRefs[row.id] ?? ""} onChange={(event) => setProviderRefs((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || !(providerRefs[row.id] ?? "").trim()}>Đánh dấu đã chi trả</Button></form>
-          <form onSubmit={(event) => void submitReason(event, row, "fail")}><label className="field">Lý do chuyển khoản lỗi<input minLength={3} value={failReasons[row.id] ?? ""} onChange={(event) => setFailReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (failReasons[row.id] ?? "").trim().length < 3}>Chuyển khoản lỗi</Button></form>
-          <form onSubmit={(event) => void submitReason(event, row, "reject")}><label className="field">Lý do từ chối<input minLength={3} value={rejectReasons[row.id] ?? ""} onChange={(event) => setRejectReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (rejectReasons[row.id] ?? "").trim().length < 3}>Từ chối</Button></form>
-        </>}
+    {loading ? <p role="status">Đang tải yêu cầu…</p> : rows.length === 0 ? <p>Không có yêu cầu rút tiền.</p> : <div className="overflow-x-auto rounded-lg border border-border bg-surface"><ul role="table" aria-label="Danh sách yêu cầu rút tiền" className="m-0 min-w-[720px] list-none p-0">
+      <li role="row" className="grid grid-cols-[1.3fr_1.5fr_1fr_1.2fr_1.5fr] gap-3 px-4 py-3 text-body-sm font-semibold text-heading"><span role="columnheader">Yêu cầu</span><span role="columnheader">Người dùng</span><span role="columnheader" className="text-right">Số tiền</span><span role="columnheader">Trạng thái</span><span role="columnheader">Thao tác</span></li>
+      {rows.map((row) => <li role="rowgroup" key={row.id} className="border-t border-border px-4 py-4">
+      <div role="row" className="grid grid-cols-[1.3fr_1.5fr_1fr_1.2fr_1.5fr] items-center gap-3">
+        <div role="cell"><h2 className="m-0 text-body-sm font-bold">Yêu cầu #{row.id}</h2><p className="m-0 whitespace-nowrap text-body-sm text-muted">{formatDateTime(row.created_at)}</p></div>
+        <div role="cell" className="min-w-0 break-words text-body-sm"><p className="m-0">Người dùng #{row.user_id}</p><p className="m-0 text-muted">{row.bank_code ?? ""} · •••• {row.last4 ?? ""}</p></div>
+        <p role="cell" className="m-0 text-right font-semibold tabular-nums text-heading">{formatVnd(row.amount_vnd)}</p>
+        <div role="cell"><StatusBadge tone={TONE[row.status] ?? "neutral"}>{labels[row.status] ?? row.status}</StatusBadge></div>
+        <div role="cell" className="flex flex-wrap items-center gap-2">
+          {row.status === "requested" && <Button type="button" size="sm" disabled={busyId === row.id} onClick={() => void act(row.id, () => api.adminApprove(row.id))}>{busyId === row.id ? "Đang xử lý…" : "Duyệt"}</Button>}
+          {row.status === "approved" && <Button type="button" size="sm" disabled={busyId === row.id} onClick={() => void viewAccount(row)}>{busyId === row.id ? "Đang tải…" : "Xem số tài khoản"}</Button>}
+          {(row.status === "requested" || row.status === "approved") && <details className="w-full" onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary aria-label={`Thao tác khác cho yêu cầu #${row.id}`} className="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-border-strong text-heading marker:hidden hover:bg-primary-subtle"><MoreHorizontal size={20} aria-hidden="true" /></summary>
+            <div className="mt-2 grid max-w-sm gap-3 rounded-md border border-border bg-background p-4 [&_form]:gap-2">
+              {row.status === "approved" && <><form onSubmit={(event) => void submitPaid(event, row)}><label className="grid gap-2 font-semibold text-heading">Mã giao dịch ngân hàng<input value={providerRefs[row.id] ?? ""} onChange={(event) => setProviderRefs((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || !(providerRefs[row.id] ?? "").trim()}>Đánh dấu đã chi trả</Button></form><form onSubmit={(event) => void submitReason(event, row, "fail")}><label className="grid gap-2 font-semibold text-heading">Lý do chuyển khoản lỗi<input minLength={3} value={failReasons[row.id] ?? ""} onChange={(event) => setFailReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (failReasons[row.id] ?? "").trim().length < 3}>Chuyển khoản lỗi</Button></form></>}
+              <form onSubmit={(event) => void submitReason(event, row, "reject")}><label className="grid gap-2 font-semibold text-heading">Lý do từ chối<input minLength={3} value={rejectReasons[row.id] ?? ""} onChange={(event) => setRejectReasons((current) => ({ ...current, [row.id]: event.target.value }))} required /></label><Button type="submit" disabled={busyId === row.id || (rejectReasons[row.id] ?? "").trim().length < 3}>Từ chối</Button></form>
+            </div></details>}
+        </div>
       </div>
-      {account?.withdrawal_id === row.id && <section className="payout-account"><h3>Thông tin tài khoản nhận</h3><p className="sensitive-warning">Thông tin nhạy cảm, mỗi lần xem đều được ghi nhật ký</p>
-        <p>Ngân hàng: {account.bank_code}</p><p>Số tài khoản: <span className="sensitive-value">{account.account_no}</span></p><p>Tên chủ tài khoản: {account.account_name}</p><p>Số tiền: {formatVnd(account.amount_vnd)}</p><p>Nội dung chuyển khoản: <span className="transfer-note">{accountNote}</span></p>
+      <div role="row"><div role="cell" aria-colspan={5} className="mt-2 grid gap-1 text-body-sm text-muted">
+        <p className="m-0">Nội dung chuyển khoản: <span className="break-words">{row.transfer_note}</span></p>
+        {row.provider_ref && <p className="m-0">Mã giao dịch: {row.provider_ref}</p>}{row.decided_reason && <p className="m-0">Lý do: {row.decided_reason}</p>}
+      </div></div>
+      {account?.withdrawal_id === row.id && <div role="row"><div role="cell" aria-colspan={5}><section className="mt-5 rounded-sm border border-border bg-background p-4"><h3>Thông tin tài khoản nhận</h3><p className="rounded-md bg-warning-bg p-3 text-warning-text">Thông tin nhạy cảm, mỗi lần xem đều được ghi nhật ký</p>
+        <p>Ngân hàng: {account.bank_code}</p><p>Số tài khoản: <span className="break-words">{account.account_no}</span></p><p>Tên chủ tài khoản: {account.account_name}</p><p>Số tiền: {formatVnd(account.amount_vnd)}</p><p>Nội dung chuyển khoản: <span className="break-words">{accountNote}</span></p>
         <Button type="button" onClick={clearAccount}>Ẩn</Button>
-      </section>}
-    </li>)}</ul>}
-    {hasMore && <Button type="button" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Đang tải…" : "Xem thêm"}</Button>}
+      </section></div></div>}
+    </li>)}</ul></div>}
+    <div className="flex items-center justify-between gap-3">{hasMore ? <Button type="button" variant="secondary" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Đang tải…" : "Xem thêm"}</Button> : <span />}{!loading && <p className="m-0 text-body-sm">Hiển thị {rows.length} yêu cầu</p>}</div>
   </section></main>;
 }

@@ -5,8 +5,8 @@ import AdminLayout from "./AdminLayout";
 import { ApiError } from "@/lib/api-client";
 
 const mocks = vi.hoisted(() => ({ replace: vi.fn(), router: { replace: vi.fn() }, me: vi.fn(), logout: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => mocks.router }));
-vi.mock("@/lib/api-client", () => ({ ApiError: class ApiError extends Error { status: number; code: string; constructor(status: number, code: string) { super(code); this.status = status; this.code = code; } get isAuth() { return this.status === 401; } }, api: { me: mocks.me, logout: mocks.logout } }));
+vi.mock("next/navigation", () => ({ useRouter: () => mocks.router, usePathname: () => "/admin" }));
+vi.mock("@/lib/api-client", () => ({ ApiError: class ApiError extends Error { status: number; code: string; constructor(status: number, code: string) { super(code); this.status = status; this.code = code; } get isAuth() { return this.status === 401; } }, api: { me: mocks.me, logout: mocks.logout, mfaStatus: vi.fn().mockResolvedValue({ enabled: true, pending: false, verified: true }) } }));
 
 describe("AdminLayout", () => {
   beforeEach(() => { vi.clearAllMocks(); });
@@ -29,6 +29,8 @@ describe("AdminLayout", () => {
     expect(screen.getByRole("link", { name: "Rút tiền" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Sức khỏe" }).getAttribute("href")).toBe("/admin/health");
     expect(screen.getByRole("link", { name: "Đối soát" }).getAttribute("href")).toBe("/admin/reconciliation");
+    expect(await screen.findByText("Phiên 2FA còn hiệu lực")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Tổng quan" }).getAttribute("aria-current")).toBe("page");
     fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
     await waitFor(() => expect(mocks.router.replace).toHaveBeenCalledWith("/login"));
   });

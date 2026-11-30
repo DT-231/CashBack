@@ -1,0 +1,63 @@
+/* Token thiết kế v4 (Figma file 8Dgxz00WOPIaFrkZGTKLEU; docs/design/tokens.md, Q-60…Q-75).
+   Đây là nơi DUY NHẤT được viết mã màu hex. Mọi nơi khác dùng var(--…). */
+@import "tailwindcss";
+
+/* Tailwind theme: tên class = tên semantic token Figma (bg-primary, text-heading, rounded-lg, shadow-raised…). */
+@theme static {
+  --color-*: initial;
+  --color-primary: #3858F5;
+  --color-primary-text: #2F4BE0;
+  --color-primary-subtle: #E8EDFF;
+  --color-secondary: #172C4D;
+  --color-accent: #B8F2D5;
+  --color-accent-subtle: #E9FAF1;
+  --color-background: #F5F7FF;
+  --color-surface: #FFFFFF;
+  --color-heading: #19233D;
+  --color-body: #586174;
+  --color-muted: #6B7385;
+  --color-disabled: #8992A5;
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-muted: #EAEEFF;
+  --color-on-dark: #FFFFFF;
+  --color-on-dark-muted: #C3CCE0;
+  --color-on-accent: #172C4D;
+  --color-border: #E8ECF5;
+  --color-border-strong: #8992A5;
+  --color-success: #169B70;
+  --color-success-text: #0F7A57;
+  --color-success-bg: #E9FAF1;
+  --color-warning-icon: #B7791F;
+  --color-warning-text: #8A4B00;
+  --color-warning-bg: #FFF4D6;
+  --color-error-icon: #D92D20;
+  --color-error-text: #B42318;
+  --color-error-bg: #FEECEA;
+  --color-scrim: rgb(23 44 77 / 0.56);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgb(23 44 77 / 0.06), 0 4px 12px rgb(23 44 77 / 0.06);
+  --shadow-md: 0 8px 24px rgb(23 44 77 / 0.12);
+  --shadow-raised: 0 12px 28px rgb(23 44 77 / 0.30), 0 4px 10px rgb(23 44 77 / 0.18);
+  --font-sans: var(--font-be-vietnam-pro), "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-display-xl: 96px; --text-display-xl--line-height: 100px;
+  --text-display-xl-m: 44px; --text-display-xl-m--line-height: 48px;
+  --text-number-xl: 72px; --text-number-xl--line-height: 76px;
+  --text-h1: 40px; --text-h1--line-height: 48px;
+  --text-h2: 28px; --text-h2--line-height: 36px;
+  --text-h3: 20px; --text-h3--line-height: 28px;
+  --text-body-lg: 18px; --text-body-lg--line-height: 28px;
+  --text-body-md: 16px; --text-body-md--line-height: 24px;
+  --text-body-sm: 14px; --text-body-sm--line-height: 20px;
+  --text-caption: 12px; --text-caption--line-height: 16px;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 120ms; /* phản hồi hành động (Motion Spec) */
+  --default-transition-timing-function: var(--ease-out);
+  --animate-shimmer: shimmer 1.2s linear infinite;
+  --animate-fade: fade 200ms var(--ease-out);
+  --animate-drop: drop 120ms var(--ease-out);
+  --animate-slide-up: slide-up 320ms var(--ease-out);
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
+  @keyframes slide-up { from { transform: translateY(100%); } }
+}

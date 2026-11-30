@@ -74,29 +74,29 @@ export default function MfaPage() {
     finally { setCode(""); setRecoveryCode(""); busyLock.current = false; setBusy(false); }
   }
 
-  if (loading) return <main className="page"><p role="status">Đang tải trạng thái đăng nhập hai lớp…</p></main>;
-  if (!status) return <main className="page">{error && <Alert>{error}</Alert>}</main>;
-  return <main className="page"><section className="panel"><h1>Đăng nhập hai lớp</h1>
-    {status.verified ? <><p>Phiên này đã xác minh</p><a className="button" href="/admin/withdrawals">Tới danh sách rút tiền</a></> : <>
+  if (loading) return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><p role="status">Đang tải trạng thái đăng nhập hai lớp…</p></main>;
+  if (!status) return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4">{error && <Alert>{error}</Alert>}</main>;
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><h1>Đăng nhập hai lớp</h1>
+    {status.verified ? <><p>Phiên này đã xác minh</p><a className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-2.5 font-bold text-on-primary no-underline hover:bg-primary-text" href="/admin/withdrawals">Tới danh sách rút tiền</a></> : <>
       {!status.enabled && <>
         {!setup ? <Button type="button" disabled={busy} onClick={startSetup}>{status.pending ? "Thiết lập lại" : "Thiết lập"}</Button> : <>
-          <p>Bí mật TOTP (nhập thủ công vào ứng dụng xác thực)</p><p className="secret-value">{setup.secret}</p>
-          <label className="field">Địa chỉ otpauth (chỉ đọc)<textarea readOnly value={setup.otpauth_uri} rows={3} /></label>
+          <p>Bí mật TOTP (nhập thủ công vào ứng dụng xác thực)</p><p className="break-words rounded-sm bg-background p-3 font-mono">{setup.secret}</p>
+          <label className="grid gap-2 font-semibold text-heading">Địa chỉ otpauth (chỉ đọc)<textarea readOnly value={setup.otpauth_uri} rows={3} /></label>
           <Button type="button" className="secondary" onClick={() => { setSetup(null); setCode(""); }}>Đóng thiết lập</Button>
           <form onSubmit={enable}>
-            <label className="field">Mã xác minh<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={code} onChange={(event) => setCode(event.target.value)} required /></label>
+            <label className="grid gap-2 font-semibold text-heading">Mã xác minh<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={code} onChange={(event) => setCode(event.target.value)} required /></label>
             {error && <Alert>{error}</Alert>}
             <Button type="submit" disabled={busy || !code}>{busy ? "Đang bật…" : "Bật"}</Button>
           </form>
         </>}
       </>}
-      {codes.length > 0 && <section className="recovery-panel"><h2>Mã khôi phục</h2><p>Hãy lưu ở nơi an toàn ngoài máy này; sẽ không hiện lại.</p><ul>{codes.map((item, index) => <li key={index}>{item}</li>)}</ul>
-        <label className="check-field"><input type="checkbox" checked={saved} onChange={(event) => setSaved(event.target.checked)} /> Tôi đã lưu các mã này</label>
+      {codes.length > 0 && <section className="mt-5 rounded-sm border border-border bg-background p-4 [&_li]:my-2 [&_li]:font-mono"><h2>Mã khôi phục</h2><p>Hãy lưu ở nơi an toàn ngoài máy này; sẽ không hiện lại.</p><ul>{codes.map((item, index) => <li key={index}>{item}</li>)}</ul>
+        <label className="flex min-h-11 items-center gap-2.5 [&_input]:min-h-6 [&_input]:w-6"><input type="checkbox" checked={saved} onChange={(event) => setSaved(event.target.checked)} /> Tôi đã lưu các mã này</label>
         <Button type="button" disabled={!saved} onClick={() => setCodes([])}>Tiếp tục</Button>
       </section>}
       {status.enabled && codes.length === 0 && <form onSubmit={verify}>
-        {recovery ? <label className="field">Mã khôi phục<input autoComplete="off" value={recoveryCode} onChange={(event) => setRecoveryCode(event.target.value)} required /></label>
-          : <label className="field">Mã xác minh<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={code} onChange={(event) => setCode(event.target.value)} required /></label>}
+        {recovery ? <label className="grid gap-2 font-semibold text-heading">Mã khôi phục<input autoComplete="off" value={recoveryCode} onChange={(event) => setRecoveryCode(event.target.value)} required /></label>
+          : <label className="grid gap-2 font-semibold text-heading">Mã xác minh<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={code} onChange={(event) => setCode(event.target.value)} required /></label>}
         <Button type="button" className="secondary" onClick={() => { setRecovery((current) => !current); setCode(""); setRecoveryCode(""); setError(""); }}>{recovery ? "Dùng mã xác minh" : "Dùng mã khôi phục"}</Button>
         {error && <Alert>{error}</Alert>}
         <Button type="submit" disabled={busy || (recovery ? !recoveryCode : !code)}>{busy ? "Đang xác minh…" : "Xác minh phiên"}</Button>
