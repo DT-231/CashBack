@@ -16,7 +16,11 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.modules.audit import service as audit_service
 from app.modules.audit.service import Actor
+from datetime import datetime, timezone
+
 from app.modules.auth import repository
+from app.modules.auth.errors import PasswordUnchanged, WrongPassword
+from app.modules.auth.schemas import TokenOut
 
 VERIFY_MINUTES = 24 * 60
 RESET_MINUTES = 60
@@ -70,3 +74,29 @@ class AccountService:
             repository.invalidate_email_tokens(conn, uid, "reset")
             repository.activate_if_unverified(conn, uid)
             audit_service.record(conn, self.s, Actor(uid, "user"), "auth.password_reset", target_type="user", target_id=uid, ip=ip)
+
+    # ----- người dùng đã đăng nhập (T-072, T-073) -----
+    def change_password(self, user_id: int, role: str, current: str, new: str, mfa_at: int | None, ip: str | None = None) -> TokenOut:
+        """Đổi mật khẩu: kiểm mật khẩu hiện tại, lưu băm mới, thu hồi MỌI phiên (refresh token + access token cũ qua session_version),
+        rồi cấp cặp token mới cho CHÍNH phiên này (giữ trạng thái TOTP). Mọi thứ cùng một transaction với audit."""
+        from app.modules.auth.service import AuthService         # import muộn: tránh vòng (service dùng repository, không dùng file này)
+        new_hash = security.hash_password(new)                  # băm trước, ngoài khóa hàng
+        with self.engine.begin() as conn:
+            stored = repository.password_hash_for_update(conn, user_id)
+            if not security.verify_password(current, stored):
+                raise WrongPassword("Mật khẩu hiện tại không đúng")
+            if current == new:
+                raise PasswordUnchanged("Mật khẩu mới phải khác mật khẩu hiện tại")
+            repository.set_password(conn, user_id, new_hash)
+            repository.bump_session_version(conn, user_id)
+            repository.delete_all(conn, user_id)
+            audit_service.record(conn, self.s, Actor(user_id, "user"), "auth.password_changed", target_type="user", target_id=user_id, ip=ip)
+            mfa = datetime.fromtimestamp(mfa_at, tz=timezone.utc) if mfa_at else None
+            return AuthService(self.s, self.engine).issue(conn, user_id, role, mfa)
+
+    def logout_all_devices(self, user_id: int, ip: str | None = None) -> None:
+        """Đăng xuất mọi thiết bị: xóa refresh token và vô hiệu access token đã phát (kể cả của phiên này)."""
+        with self.engine.begin() as conn:
+            repository.bump_session_version(conn, user_id)
+            repository.delete_all(conn, user_id)
+            audit_service.record(conn, self.s, Actor(user_id, "user"), "auth.logout_all", target_type="user", target_id=user_id, ip=ip)

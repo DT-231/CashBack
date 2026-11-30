@@ -1,4 +1,4 @@
-/** /bff/auth/{register,login,logout,mfa-verify,forgot,reset,verify-email,resend-verification}. Backend trả token trong body; BFF đổi thành cookie HttpOnly và KHÔNG trả token ra ngoài. */
+/** /bff/auth/{register,login,logout,logout-all,mfa-verify,change-password,forgot,reset,verify-email,resend-verification}. Backend trả token trong body; BFF đổi thành cookie HttpOnly và KHÔNG trả token ra ngoài. */
 import { checkCsrf } from "./csrf";
 import { clearCookies, readTokens, sessionCookies, type Tokens } from "./cookies";
 import { errorResponse } from "./errors";
@@ -34,26 +34,33 @@ export async function handleAuth(request: Request, action: string, f: Fetch = fe
     // Đặt lại mật khẩu thành công: backend đã đăng xuất mọi thiết bị; xóa luôn cookie của trình duyệt này.
     return passThrough(r, action === "reset" && r.ok ? clearCookies() : []);
   }
-  if (action === "mfa-verify") {
-    // Backend trả cặp token MỚI có trạng thái đã xác minh hai lớp: BFF thay cookie, không trả token ra trình duyệt.
+  // Hai việc đều trả cặp token MỚI cho phiên hiện tại: BFF thay cookie, không trả token ra trình duyệt.
+  // mfa-verify: phiên có trạng thái đã xác minh hai lớp. change-password: các phiên khác đã bị backend thu hồi.
+  const swap: Record<string, string> = { "mfa-verify": "auth/mfa/verify", "change-password": "auth/password" };
+  if (action in swap) {
     const { access, refresh } = readTokens(request);
     let token = access;
     if (!token && refresh) token = (await refreshTokens(f, refresh, visitor))?.access_token;
     if (!token) return errorResponse(401, "unauthorized", "Chưa đăng nhập", clearCookies());
     const body = await request.text();
-    const r = await callApi(f, "POST", "auth/mfa/verify", { token, body, requestId: rid, visitor });
-    if (!r.ok) return passThrough(r);                      // mfa_invalid, mfa_state, rate_limited...: chuyển nguyên, KHÔNG đổi cookie
+    const r = await callApi(f, "POST", swap[action], { token, body, requestId: rid, visitor });
+    if (!r.ok) return passThrough(r);                      // mfa_invalid, wrong_password, rate_limited...: chuyển nguyên, KHÔNG đổi cookie
     const t = (await r.json()) as Tokens;
     const h = new Headers({ "content-type": "application/json", "cache-control": "no-store" });
     for (const c of sessionCookies(t)) h.append("set-cookie", c);
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h });
   }
-  if (action === "logout") {
+  if (action === "logout" || action === "logout-all") {
     // Muốn thu hồi refresh token ở backend thì cần access token còn hạn: nếu hết hạn thì làm mới rồi mới đăng xuất.
     const { access, refresh } = readTokens(request);
     let token = access;
     if (!token && refresh) token = (await refreshTokens(f, refresh, visitor))?.access_token;
-    if (token) await callApi(f, "POST", "auth/logout", { token, requestId: rid, visitor }).catch(() => undefined);
+    if (action === "logout-all") {
+      // Khác "logout": nếu backend không xác nhận thì KHÔNG báo thành công (người dùng tưởng các phiên đã bị thu hồi).
+      if (!token) return errorResponse(401, "unauthorized", "Chưa đăng nhập", clearCookies());
+      const r = await callApi(f, "POST", "auth/logout-all", { token, requestId: rid, visitor });
+      if (!r.ok) return passThrough(r);
+    } else if (token) await callApi(f, "POST", "auth/logout", { token, requestId: rid, visitor }).catch(() => undefined);
     const h = new Headers({ "cache-control": "no-store" });
     for (const c of clearCookies()) h.append("set-cookie", c);
     return new Response(null, { status: 204, headers: h });

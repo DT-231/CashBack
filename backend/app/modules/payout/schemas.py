@@ -34,6 +34,7 @@ class BankAccountOut(BaseModel):
     usable_from: datetime            # mốc dùng được để rút (hết thời gian chờ đổi tài khoản)
     usable_now: bool                 # backend tính theo đồng hồ server; UI chỉ hiển thị, không so sánh ngày
     created_at: datetime
+    is_default: bool = False
 
 
 class WithdrawalIn(BaseModel):

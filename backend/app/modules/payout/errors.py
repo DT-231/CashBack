@@ -37,5 +37,13 @@ class DuplicateProviderRef(AppError):
     status, code = 409, "duplicate_provider_ref"
 
 
+class BankAccountNotFound(AppError):
+    status, code = 404, "bank_account_not_found"
+
+
+class BankAccountInUse(AppError):
+    status, code = 409, "bank_account_in_use"
+
+
 class TooManyBankAccounts(AppError):
     status, code = 409, "too_many_bank_accounts"

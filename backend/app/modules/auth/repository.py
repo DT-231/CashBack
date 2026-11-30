@@ -14,7 +14,7 @@ def find_by_email(conn: Connection, email: str):
 
 
 def find_by_id(conn: Connection, user_id: int):
-    return conn.execute(text("SELECT id, email, role, status FROM users WHERE id = :i"),
+    return conn.execute(text("SELECT id, email, role, status, session_version, (email_verified_at IS NOT NULL) AS email_verified FROM users WHERE id = :i"),
                         {"i": user_id}).mappings().first()
 
 
@@ -130,11 +130,23 @@ def consume_email_token(conn: Connection, token_hash: str, purpose: str) -> int 
 
 
 def activate_if_unverified(conn: Connection, user_id: int) -> None:
-    conn.execute(text("UPDATE users SET status = 'active' WHERE id = :u AND status = 'unverified'"), {"u": user_id})
+    """Dùng cho xác minh email và đặt lại mật khẩu: cả hai chứng minh quyền sở hữu email."""
+    conn.execute(text("UPDATE users SET status = CASE WHEN status = 'unverified' THEN 'active' ELSE status END, "
+                      "email_verified_at = COALESCE(email_verified_at, now()) WHERE id = :u"), {"u": user_id})
 
 
 def set_password(conn: Connection, user_id: int, password_hash: str) -> None:
     conn.execute(text("UPDATE users SET password_hash = :p WHERE id = :u"), {"p": password_hash, "u": user_id})
+
+
+def password_hash_for_update(conn: Connection, user_id: int) -> str | None:
+    return conn.execute(text("SELECT password_hash FROM users WHERE id = :u FOR UPDATE"), {"u": user_id}).scalar()
+
+
+def bump_session_version(conn: Connection, user_id: int) -> int:
+    """Access token đã phát mang `sv` cũ nên bị từ chối ngay (không đợi hết hạn)."""
+    return conn.execute(text("UPDATE users SET session_version = session_version + 1 WHERE id = :u RETURNING session_version"),
+                        {"u": user_id}).scalar_one()
 
 
 def invalidate_email_tokens(conn: Connection, user_id: int, purpose: str) -> None:

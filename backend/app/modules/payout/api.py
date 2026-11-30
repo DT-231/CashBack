@@ -36,6 +36,20 @@ def add_bank_account(body: BankAccountIn, request: Request, user: UserOut = Depe
     return _service(request).add_bank_account(user.id, body, audit=audit)
 
 
+@me_router.put("/bank-accounts/{account_id}/default", response_model=BankAccountOut)
+def set_default_account(account_id: int, request: Request, user: UserOut = Depends(current_user),
+                        audit: AuditContext = Depends(audit_context)):
+    _limit(request, "bank_edit", user, request.app.state.settings.rl_bank_add_per_hour * 4)
+    return _service(request).set_default_account(user.id, account_id, audit=audit)
+
+
+@me_router.delete("/bank-accounts/{account_id}", status_code=204)
+def delete_bank_account(account_id: int, request: Request, user: UserOut = Depends(current_user),
+                        audit: AuditContext = Depends(audit_context)):
+    _limit(request, "bank_edit", user, request.app.state.settings.rl_bank_add_per_hour * 4)
+    _service(request).delete_bank_account(user.id, account_id, audit=audit)
+
+
 @me_router.get("/bank-accounts", response_model=list[BankAccountOut])
 def my_bank_accounts(request: Request, user: UserOut = Depends(current_user)):
     return _service(request).list_bank_accounts(user.id)

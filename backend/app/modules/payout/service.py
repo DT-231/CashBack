@@ -22,7 +22,7 @@ from app.core.errors import Forbidden
 from app.modules.audit import service as audit_service
 from app.modules.audit.service import AuditContext, audited
 from app.modules.payout import export, repository
-from app.modules.payout.errors import (BankAccountCoolingDown, BelowMinimum, DuplicateProviderRef, IdempotencyConflict,
+from app.modules.payout.errors import (BankAccountCoolingDown, BankAccountInUse, BankAccountNotFound, BelowMinimum, DuplicateProviderRef, IdempotencyConflict,
                                        InvalidBankAccount, InvalidTransition, OpenRequestExists, TooManyBankAccounts,
                                        WithdrawalNotFound, WithdrawalsDisabled)
 from app.modules.payout.schemas import (AdminWithdrawalOut, BankAccountIn, BankAccountOut, PayoutAccountOut, WithdrawalOut, WithdrawalRules)
@@ -75,6 +75,30 @@ class PayoutService:
             audit_service.record(conn, audit.settings, audit.actor, "bank_account.add", target_type="bank_account",
                                  target_id=row["id"], detail={"bank_code": body.bank_code}, ip=audit.ip)
         return self._account_out(row)
+
+    @audited
+    def set_default_account(self, user_id: int, account_id: int, *, audit: AuditContext) -> BankAccountOut:
+        with self.engine.begin() as conn:
+            WalletMoney.lock(conn, user_id)
+            if not repository.set_default(conn, user_id, account_id):
+                raise BankAccountNotFound("Không tìm thấy tài khoản ngân hàng")
+            audit_service.record(conn, audit.settings, audit.actor, "bank_account.set_default", target_type="bank_account",
+                                 target_id=account_id, ip=audit.ip)
+            row = next(r for r in repository.list_accounts(conn, user_id) if r["id"] == account_id)
+        return self._account_out(row)
+
+    @audited
+    def delete_bank_account(self, user_id: int, account_id: int, *, audit: AuditContext) -> None:
+        """Xóa mềm. Khóa ví TRƯỚC (cùng khóa với request_withdrawal) nên 'đang có yêu cầu rút' không đua với một yêu cầu vừa tạo."""
+        with self.engine.begin() as conn:
+            WalletMoney.lock(conn, user_id)
+            if repository.get_account(conn, user_id, account_id) is None:
+                raise BankAccountNotFound("Không tìm thấy tài khoản ngân hàng")
+            if repository.account_has_open_withdrawal(conn, account_id):
+                raise BankAccountInUse("Tài khoản đang gắn với một yêu cầu rút chưa xong")
+            row = repository.deactivate_account(conn, user_id, account_id)
+            audit_service.record(conn, audit.settings, audit.actor, "bank_account.delete", target_type="bank_account",
+                                 target_id=account_id, detail={"bank_code": row["bank_code"], "was_default": bool(row["was_default"])}, ip=audit.ip)
 
     def _account_out(self, row) -> BankAccountOut:
         return BankAccountOut(**row, usable_now=row["usable_from"] <= self.clock())

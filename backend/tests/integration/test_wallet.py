@@ -386,7 +386,7 @@ def test_wallet_api_shows_only_my_money(api, pg, settings):
     a, ha = login_new_user(api)
     b, hb = login_new_user(api)
     r = api.get("/api/v1/me/wallet", headers=ha)
-    assert r.status_code == 200 and r.json() == {"pending_vnd": 0, "available_vnd": 0, "held_vnd": 0, "share_pct": 60.0}
+    assert r.status_code == 200 and r.json() == {"pending_vnd": 0, "available_vnd": 0, "held_vnd": 0, "paid_total_vnd": 0, "share_pct": 60.0}
     make_order(pg, a)
     wallet_svc(settings, pg, D(1)).settle()
     assert api.get("/api/v1/me/wallet", headers=ha).json()["pending_vnd"] == 24_225

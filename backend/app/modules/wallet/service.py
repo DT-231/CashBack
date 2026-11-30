@@ -58,8 +58,9 @@ class WalletService:
     def wallet(self, user_id: int) -> WalletOut:
         with self.engine.connect() as conn:
             w = repository.get_wallet(conn, user_id)
+            paid = repository.paid_total(conn, user_id)
         w = w or {"pending_vnd": 0, "available_vnd": 0, "held_vnd": 0}
-        return WalletOut(**w, share_pct=self.platform.get_int("user_share_bp") / 100)
+        return WalletOut(**w, paid_total_vnd=paid, share_pct=self.platform.get_int("user_share_bp") / 100)
 
     def entries(self, user_id: int, limit: int = 50, offset: int = 0) -> list[EntryOut]:
         with self.engine.connect() as conn:

@@ -525,3 +525,67 @@ describe("khôi phục tài khoản qua /bff/auth/* (công khai)", () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+describe("T-072/073: đổi mật khẩu và đăng xuất mọi thiết bị qua BFF", () => {
+  const post = (action: string, cookie = withTokens, body: unknown = { current_password: "a", new_password: "bbbbbbbbbbbb" }) =>
+    new Request(`${ORIGIN}/bff/auth/${action}`, { method: "POST", headers: { cookie, "x-csrf": "1", origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify(body) });
+
+  it("change-password thành công: thay cặp cookie, không trả token", async () => {
+    const { f, calls } = fakeApi(() => ({ json: TOK(5) }));
+    const r = await handleAuth(post("change-password"), "change-password", f);
+    expect(r.status).toBe(200);
+    const text = await r.text();
+    expect(JSON.parse(text)).toEqual({ ok: true });
+    expect(text).not.toContain("NEW.access");
+    expect(setCookies(r)[0]).toContain("NEW.access.5");
+    expect(calls[0].url).toContain("/api/v1/auth/password");
+    expect(calls[0].headers.authorization).toBe(`Bearer ${ACCESS}`);
+  });
+  it("change-password sai mật khẩu: chuyển nguyên 400, KHÔNG đổi cookie", async () => {
+    const { f } = fakeApi(() => ({ status: 400, json: { error: { code: "wrong_password", message: "x", request_id: "r" } } }));
+    const r = await handleAuth(post("change-password"), "change-password", f);
+    expect(r.status).toBe(400);
+    expect((await r.json()).error.code).toBe("wrong_password");
+    expect(setCookies(r)).toHaveLength(0);
+  });
+  it("logout-all thành công: gọi backend rồi xóa cookie", async () => {
+    const { f, calls } = fakeApi(() => ({ status: 204 }));
+    const r = await handleAuth(post("logout-all"), "logout-all", f);
+    expect(r.status).toBe(204);
+    expect(calls[0].url).toContain("/api/v1/auth/logout-all");
+    expect(setCookies(r).every((c) => c.includes("Max-Age=0"))).toBe(true);
+  });
+  it("logout-all mà backend lỗi: KHÔNG báo thành công và KHÔNG xóa cookie", async () => {
+    const { f } = fakeApi(() => ({ status: 429, json: { error: { code: "rate_limited", message: "x", request_id: "r" } } }));
+    const r = await handleAuth(post("logout-all"), "logout-all", f);
+    expect(r.status).toBe(429);
+    expect(setCookies(r)).toHaveLength(0);
+  });
+  it("cần CSRF và có phiên", async () => {
+    const { f, calls } = fakeApi(() => ({ json: TOK(1) }));
+    const noCsrf = new Request(`${ORIGIN}/bff/auth/change-password`, { method: "POST", headers: { cookie: withTokens, origin: ORIGIN, "content-type": "application/json" }, body: "{}" });
+    expect((await handleAuth(noCsrf, "change-password", f)).status).toBe(403);
+    expect((await handleAuth(post("change-password", ""), "change-password", f)).status).toBe(401);
+    expect((await handleAuth(post("logout-all", ""), "logout-all", f)).status).toBe(401);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("T-075/076/077: allowlist cho tài khoản ngân hàng mặc định/xóa và tổng link", () => {
+  it("cho đúng các route mới", () => {
+    expect(isAllowed("PUT", ["me", "bank-accounts", "7", "default"])).toBe(true);
+    expect(isAllowed("DELETE", ["me", "bank-accounts", "7"])).toBe(true);
+    expect(isAllowed("GET", ["me", "links", "summary"])).toBe(true);
+  });
+  it("chặn id không phải số nguyên dương, sai phương thức và đường dẫn lạ", () => {
+    for (const id of ["0", "-1", "7abc", "../7", "7%2F", "01"]) {
+      expect(isAllowed("DELETE", ["me", "bank-accounts", id]), id).toBe(false);
+      expect(isAllowed("PUT", ["me", "bank-accounts", id, "default"]), id).toBe(false);
+    }
+    expect(isAllowed("POST", ["me", "bank-accounts", "7", "default"])).toBe(false);
+    expect(isAllowed("DELETE", ["me", "bank-accounts"])).toBe(false);
+    expect(isAllowed("PUT", ["me", "bank-accounts", "7"])).toBe(false);
+    expect(isAllowed("POST", ["me", "links", "summary"])).toBe(false);
+    expect(isAllowed("DELETE", ["me", "wallet"])).toBe(false);
+  });
+});

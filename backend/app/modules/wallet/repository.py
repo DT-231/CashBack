@@ -19,6 +19,12 @@ def get_wallet(conn: Connection, user_id: int):
                         {"u": user_id}).mappings().first()
 
 
+def paid_total(conn: Connection, user_id: int) -> int:
+    """Tổng tiền đã chi trả cho user: tổng các bút toán payout (sổ cái chỉ thêm nên không bao giờ giảm)."""
+    return conn.execute(text("SELECT COALESCE(SUM(amount_vnd), 0) FROM wallet_entries WHERE user_id = :u AND state = 'paid_out'"),
+                        {"u": user_id}).scalar_one()
+
+
 def insert_entry(conn: Connection, user_id: int, kind: str, state: str, amount: int, idem_key: str,
                  order_id: int | None, withdrawal_id: int | None, share_bp: int | None) -> int | None:
     """None nếu `idem_key` đã tồn tại (bút toán trùng): caller KHÔNG được đổi số dư."""

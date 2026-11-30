@@ -130,3 +130,24 @@ def test_empty_subid_secret_is_not_configured(make_settings, pg):
     response = api.post("/api/v1/links", headers=new_user(api),
                         json={"url": "https://shopee.vn/product/990006/100006"})
     assert response.status_code == 503 and response.json()["error"]["code"] == "not_configured"
+
+
+def test_summary_counts_all_links_and_clicks_not_just_first_page(api, pg):
+    a, b = new_user(api), new_user(api)
+    assert api.get("/api/v1/me/links/summary", headers=a).json() == {"total_links": 0, "total_clicks": 0}   # người mới
+    for i in range(1, 121):
+        assert api.post("/api/v1/links", headers=a, json={"url": f"https://shopee.vn/x-i.990002.{200000 + i}"}).status_code == 200
+    mine = api.post("/api/v1/links", headers=b, json={"url": "https://shopee.vn/x-i.990003.300001"}).json()["code"]
+    with pg.begin() as c:
+        mine_ids = {r[0] for r in c.execute(text("SELECT id FROM links WHERE code = :c"), {"c": mine})}
+        a_ids = [r[0] for r in c.execute(text("SELECT id FROM links WHERE user_id = (SELECT user_id FROM links WHERE product_id = "
+                                               "(SELECT id FROM products WHERE shop_id = 990002 LIMIT 1) LIMIT 1) ORDER BY id"))]
+        for link_id, n in ((a_ids[0], 3), (a_ids[-1], 2)):      # một link ở đầu, một ở cuối danh sách (ngoài trang đầu 100)
+            for _ in range(n):
+                c.execute(text("INSERT INTO clicks(link_id, sub_id) VALUES (:l, 'x')"), {"l": link_id})
+        c.execute(text("INSERT INTO clicks(link_id, sub_id) VALUES (:l, 'x')"), {"l": next(iter(mine_ids))})   # click của người khác
+    got = api.get("/api/v1/me/links/summary", headers=a).json()
+    assert got == {"total_links": 120, "total_clicks": 5}
+    assert len(api.get("/api/v1/me/links?limit=100", headers=a).json()) == 100            # trang đầu chỉ 100: tổng KHÔNG lấy từ đây
+    assert api.get("/api/v1/me/links/summary", headers=b).json() == {"total_links": 1, "total_clicks": 1}
+    assert api.get("/api/v1/me/links/summary").status_code == 401

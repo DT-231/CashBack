@@ -10,6 +10,7 @@ type Rule = { method: string; segments: ReadonlyArray<string | RegExp>; idempote
 const RULES: ReadonlyArray<Rule> = [
   { method: "POST", segments: ["links"] },
   { method: "GET", segments: ["me", "links"] },
+  { method: "GET", segments: ["me", "links", "summary"] },
   { method: "GET", segments: ["me", "wallet"] },
   { method: "GET", segments: ["me", "wallet", "entries"] },
   { method: "GET", segments: ["me", "orders"] },
@@ -17,6 +18,8 @@ const RULES: ReadonlyArray<Rule> = [
   // Rút tiền (người dùng)
   { method: "GET", segments: ["me", "bank-accounts"] },
   { method: "POST", segments: ["me", "bank-accounts"] },
+  { method: "PUT", segments: ["me", "bank-accounts", ID, "default"] },
+  { method: "DELETE", segments: ["me", "bank-accounts", ID] },
   { method: "GET", segments: ["me", "withdrawals"] },
   { method: "GET", segments: ["me", "withdrawals", "rules"] },
   { method: "POST", segments: ["me", "withdrawals"], idempotent: true },
