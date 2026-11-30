@@ -1,0 +1,59 @@
+/* Token thiết kế v4 (Figma file 8Dgxz00WOPIaFrkZGTKLEU; docs/design/tokens.md, Q-60…Q-75).
+   Đây là nơi DUY NHẤT được viết mã màu hex. Mọi nơi khác dùng var(--…). */
+:root {
+  --color-primary: #3858F5;
+  --color-primary-text: #2F4BE0;
+  --color-primary-subtle: #E8EDFF;
+  --color-secondary: #172C4D;
+  --color-accent: #B8F2D5;
+  --color-accent-subtle: #E9FAF1;
+  --color-background: #F5F7FF;
+  --color-surface: #FFFFFF;
+  --color-text-heading: #19233D;
+  --color-text-body: #586174;
+  --color-text-muted: #6B7385;
+  --color-text-disabled: #8992A5;
+  --color-text-on-primary: #FFFFFF;
+  --color-text-on-primary-muted: #EAEEFF;
+  --color-text-on-dark: #FFFFFF;
+  --color-text-on-dark-muted: #C3CCE0;
+  --color-text-on-accent: #172C4D;
+  --color-border: #E8ECF5;
+  --color-border-strong: #8992A5;
+  --color-success: #169B70;
+  --color-success-text: #0F7A57;
+  --color-success-bg: #E9FAF1;
+  --color-warning-icon: #B7791F;
+  --color-warning-text: #8A4B00;
+  --color-warning-bg: #FFF4D6;
+  --color-error-icon: #D92D20;
+  --color-error-text: #B42318;
+  --color-error-bg: #FEECEA;
+  --color-scrim: rgb(23 44 77 / 0.56);
+
+  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-20: 20px; --space-24: 24px;
+  --space-32: 32px; --space-40: 40px; --space-48: 48px; --space-64: 64px; --space-80: 80px; --space-96: 96px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgb(23 44 77 / 0.06), 0 4px 12px rgb(23 44 77 / 0.06);
+  --shadow-md: 0 8px 24px rgb(23 44 77 / 0.12);
+  --shadow-raised: 0 12px 28px rgb(23 44 77 / 0.30), 0 4px 10px rgb(23 44 77 / 0.18);
+  --touch-min: 44px;
+  --control-md: 48px;
+  --control-sm: 40px;
+
+  --font-sans: var(--font-be-vietnam-pro), "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-display-xl: 96px; --lh-display-xl: 100px;
+  --fs-display-xl-m: 44px; --lh-display-xl-m: 48px;
+  --fs-number-xl: 72px; --lh-number-xl: 76px;
+  --fs-h1: 40px; --lh-h1: 48px;
+  --fs-h2: 28px; --lh-h2: 36px;
+  --fs-h3: 20px; --lh-h3: 28px;
+  --fs-body-lg: 18px; --lh-body-lg: 28px;
+  --fs-body: 16px; --lh-body: 24px;
+  --fs-body-sm: 14px; --lh-body-sm: 20px;
+  --fs-caption: 12px; --lh-caption: 16px;
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
