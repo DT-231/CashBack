@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button } from "@/components/ui";
+import { Alert, Button, StatusBadge, type BadgeTone } from "@/components/ui";
 import { ApiError, api } from "@/lib/api-client";
 import type { AdminOrder } from "@/lib/types";
 import { formatDateTime, formatVnd } from "@/lib/format";
@@ -10,6 +10,7 @@ import { formatDateTime, formatVnd } from "@/lib/format";
 const LIMIT = 50;
 const orderStatuses = [["all", "Tất cả"], ["PENDING", "Đang chờ"], ["COMPLETED", "Hoàn thành"], ["CANCELLED", "Đã hủy"], ["RETURNED", "Đã hoàn trả"]];
 const sources = [["all", "Tất cả"], ["user", "Người dùng"], ["post", "Bài đăng"], ["legacy", "Cũ"], ["unknown", "Không rõ"]];
+const TONE: Record<string, BadgeTone> = { PENDING: "warning", COMPLETED: "success", CANCELLED: "error", RETURNED: "error" };
 const statusLabels: Record<string, string> = { PENDING: "Đang chờ", COMPLETED: "Hoàn thành", CANCELLED: "Đã hủy", RETURNED: "Đã hoàn trả" };
 const sourceLabels: Record<string, string> = { user: "Người dùng", post: "Bài đăng", legacy: "Cũ", unknown: "Không rõ" };
 
@@ -31,12 +32,16 @@ export default function OrdersPage() {
     catch (cause) { if (cause instanceof ApiError && cause.isAuth) router.replace("/login"); else if (cause instanceof ApiError && cause.isMfaRequired) router.replace("/admin/mfa"); else setError(cause instanceof ApiError && cause.status === 0 ? "Không kết nối được máy chủ" : cause instanceof ApiError ? cause.message : "Không thể tải đơn hàng."); }
     finally { pageLock.current = false; setLoadingMore(false); }
   }
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><h1>Đơn hàng</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><header><h1 className="m-0">Đơn hàng</h1><p className="m-0 text-body">Đơn Shopee đã ghi nhận theo trạng thái.</p></header>
     <div className="my-4 flex flex-wrap items-end gap-3 [&>label]:flex-[1_1_220px]"><label className="grid gap-2 font-semibold text-heading" htmlFor="order-status">Lọc trạng thái<select id="order-status" value={status} onChange={(event) => void changeStatus(event.target.value)}>{orderStatuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="grid gap-2 font-semibold text-heading" htmlFor="order-source">Lọc nguồn<select id="order-source" value={source} onChange={(event) => void changeSource(event.target.value)}>{sources.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
-    {error && <Alert>{error}</Alert>}{loading ? <p role="status">Đang tải đơn hàng…</p> : rows.length === 0 ? <p>Không có đơn hàng.</p> : <ul className="m-0 list-none p-0 [&>li]:break-words [&>li]:border-b [&>li]:border-border [&>li]:py-4 [&_p]:my-2">{rows.map((row) => <li key={row.id}>
-      <h2>#{row.id} · {row.order_sn}</h2><p>Trạng thái: {statusLabels[row.status] ?? row.status}</p><p>Nguồn: {sourceLabels[row.source_type] ?? row.source_type}</p><p>Người dùng: {row.user_id ?? "—"}</p><p>Hoa hồng: {formatVnd(row.commission_vnd)}</p>
-      {row.purchase_time && <p>Ngày mua: {formatDateTime(row.purchase_time)}</p>}{row.completed_at && <p>Ngày hoàn tất: {formatDateTime(row.completed_at)}</p>}
-    </li>)}</ul>}
+    {error && <Alert>{error}</Alert>}{loading ? <p role="status">Đang tải đơn hàng…</p> : rows.length === 0 ? <p>Không có đơn hàng.</p> : <div className="overflow-x-auto rounded-lg border border-border bg-surface"><ul className="m-0 min-w-[640px] list-none p-0">
+      <li aria-hidden="true" className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-3 px-4 py-3 text-body-sm font-semibold text-heading"><span>Đơn</span><span>Trạng thái</span><span>Nguồn</span><span>Người dùng</span><span className="text-right">Hoa hồng của người dùng</span></li>
+      {rows.map((row) => <li key={row.id} className="grid grid-cols-[1.6fr_1fr_1fr_1fr_1fr] items-center gap-3 break-words border-t border-border px-4 py-4">
+      <div className="min-w-0"><h2 className="m-0 text-body font-semibold">#{row.id} · {row.order_sn}</h2>
+        {row.purchase_time && <p className="m-0 text-body-sm text-muted">Ngày mua: {formatDateTime(row.purchase_time)}</p>}{row.completed_at && <p className="m-0 text-body-sm text-muted">Ngày hoàn tất: {formatDateTime(row.completed_at)}</p>}</div>
+      <span><StatusBadge tone={TONE[row.status] ?? "neutral"}>{statusLabels[row.status] ?? row.status}</StatusBadge></span>
+      <span>{sourceLabels[row.source_type] ?? row.source_type}</span><span>{row.user_id ?? "—"}</span><span className="text-right font-semibold tabular-nums text-heading">{formatVnd(row.commission_vnd)}</span>
+    </li>)}</ul></div>}
     {hasMore && <Button type="button" disabled={loadingMore} onClick={() => void loadMore()}>{loadingMore ? "Đang tải…" : "Xem thêm"}</Button>}
   </section></main>;
 }

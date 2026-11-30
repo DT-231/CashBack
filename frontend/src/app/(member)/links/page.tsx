@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import type { LinkOut, UserLinkOut } from "@/lib/types";
 import { formatDateTime } from "@/lib/format";
-import { Alert, Button, CopyButton, EmptyState, Skeleton, StatusBadge, TextField } from "@/components/ui";
+import { Alert, Button, CopyButton, EmptyState, ErrorRetry, Skeleton, StatusBadge, TextField } from "@/components/ui";
 
 const LIMIT = 50;
 function errorMessage(error: unknown): string {
@@ -73,7 +73,7 @@ export default function LinksPage() {
     </section>
     <section className="grid gap-4"><h2 className="text-h3 font-bold text-heading">Link của bạn</h2>
       {!loaded ? <div role="status">Đang tải danh sách… <Skeleton /></div> : links.length === 0 && !listError ? <EmptyState title="Bạn chưa tạo link nào" /> : null}
-      {listError && <Alert>{listError}</Alert>}
+      {listError && <ErrorRetry onRetry={() => void loadFirst()}>{listError}</ErrorRetry>}
       {links.length > 0 && <ul className="overflow-hidden rounded-lg border border-border bg-surface">{links.map((link) => <li key={link.code} className="relative flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 last:border-b-0 hover:bg-background sm:flex-nowrap">
         <div className="min-w-0 flex-1"><h3 className="font-bold text-heading">{link.go_url ? <a className="after:absolute after:inset-0" href={link.go_url}>{productName(link.product)}</a> : productName(link.product)}</h3><p className="text-body-sm text-muted"><span className="tabular-nums">{link.clicks} lượt bấm</span> · {formatDateTime(link.created_at)}</p></div>
         {link.go_url && <div className="relative z-10"><CopyButton value={link.go_url} /></div>}

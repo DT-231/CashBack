@@ -18,9 +18,12 @@ describe("OrdersPage", () => {
   it("renders known status/source labels, null fields safely, and VND values", async () => {
     adminOrders.mockResolvedValue([order(1), order(2, "COMPLETED", "post"), order(3, "CANCELLED", "legacy"), order(4, "RETURNED", "unknown"), order(5, "FUTURE", "mystery")]); render(<OrdersPage />);
     await screen.findByText(/^#1 · order-1$/); for (const label of ["Đang chờ", "Hoàn thành", "Đã hủy", "Đã hoàn trả", "Người dùng", "Bài đăng", "Cũ", "Không rõ"]) expect(screen.getAllByText(new RegExp(label)).length).toBeGreaterThan(0);
-    const rowText = [...document.querySelectorAll("li")].map((item) => item.textContent ?? "");
-    for (const expected of ["Trạng thái: Đang chờ", "Trạng thái: Hoàn thành", "Trạng thái: Đã hủy", "Trạng thái: Đã hoàn trả", "Nguồn: Người dùng", "Nguồn: Bài đăng", "Nguồn: Cũ", "Nguồn: Không rõ"]) expect(rowText.some((row) => row.includes(expected))).toBe(true);
-    const paragraphs = [...document.querySelectorAll("li p")].map((item) => item.textContent); expect(paragraphs).toContain("Trạng thái: FUTURE"); expect(paragraphs).toContain("Nguồn: mystery"); expect(paragraphs.filter((value) => value === "Người dùng: —")).toHaveLength(5); expect(paragraphs.filter((value) => value === "Hoa hồng: 1.234 ₫")).toHaveLength(5); expect(document.body.textContent).not.toContain("123456"); expect(screen.queryByText(/Ngày mua:/)).toBeNull(); expect(screen.queryByText(/Ngày hoàn tất:/)).toBeNull();
+    const rows = [...document.querySelectorAll("li")].slice(1).map((item) => item.textContent ?? "");
+    expect(rows).toHaveLength(5);
+    for (const expected of ["Đang chờ", "Hoàn thành", "Đã hủy", "Đã hoàn trả", "FUTURE"]) expect(rows.some((row) => row.includes(expected))).toBe(true);
+    for (const expected of ["Người dùng", "Bài đăng", "Cũ", "Không rõ", "mystery"]) expect(rows.some((row) => row.includes(expected))).toBe(true);
+    expect(rows.every((row) => row.includes("—") && row.includes("1.234 ₫"))).toBe(true);
+    expect(document.body.textContent).not.toContain("123456"); expect(screen.queryByText(/Ngày mua:/)).toBeNull(); expect(screen.queryByText(/Ngày hoàn tất:/)).toBeNull();
   });
   it("hides pagination when the first page has fewer than 50 orders", async () => {
     adminOrders.mockResolvedValue([order(1), order(2)]);

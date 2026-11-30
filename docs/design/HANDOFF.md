@@ -101,3 +101,7 @@ Các mục T-072…T-076 ghi nhãn "Ưu tiên cao, sẽ làm ngay sau MVP". Chi 
 - Route: `/`, `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, `/support`, `/terms`, `/privacy` (bản nháp), `/maintenance`, `/session-expired`, `/rate-limited`, `/offline`, 404/500; thành viên `/links`, `/orders`, `/wallet`, `/withdraw`, `/account`; admin `/admin` + `users|orders|withdrawals|orphans|fraud-flags|reconciliation|health|session|mfa`.
 - Nghiệm thu: `docs/design/compare/` (ảnh sản phẩm) và `compare/side-by-side/` (Figma | sản phẩm). Dữ liệu chụp: `backend/scripts/seed_ui_review.py`.
 - Lệch có chủ đích: Q-82. Chưa làm: thẻ "Việc cần xử lý" ở Admin Tổng quan, ô tìm email (cần API), số dư và avatar ở header thành viên, gắn `SyncBanner` (cần API trạng thái đồng bộ), nội dung pháp lý thật.
+
+## Cập nhật lượt 4
+- Header thành viên có số dư (`/me/wallet`) và menu tài khoản. Admin Tổng quan có "Việc cần xử lý". Rút tiền có đủ trạng thái (Q-84). Seed nghiệm thu dùng sổ cái thật; xem `backend/scripts/seed_ui_review.py`.
+- Quy tắc git (Q-83): chỉ add đúng đường dẫn. `.env.example` đang có thay đổi chưa commit (giá trị thật), PO cần tự xử lý.

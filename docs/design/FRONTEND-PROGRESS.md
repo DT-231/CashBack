@@ -62,3 +62,9 @@ Admin A-05 ở 1024 (menu `⋯`, Q-74/Q-75) và khớp Figma từng bảng admin
 - So cạnh nhau: `docs/design/compare/side-by-side/` (36 cặp, script `compare/make_side_by_side.py`).
 - Làm thêm: Admin Rút tiền dạng bảng + tab trạng thái + menu `⋯` (A-05, Q-74/75), sidebar admin có biểu tượng và khối phiên 2FA, Ví nút Rút tiền hoạt động (Q-70), Auth bố cục thẻ + header khách, Links/Orders chữ theo Figma, S-09 `SyncBanner`, `Toast`, Motion Spec (Q-81).
 - Lệch còn lại: Q-82.
+
+## Lượt 4 (2026-11-30): hoàn tất frontend v3
+- Gate 2 lần: vitest 357 pass, `tsc`, build xanh; `make test` 735 pass 0 skip; `ruff` xanh. Seed review dùng sổ cái (`ledger.post`), `clean` sạch, `test_seed` xanh.
+- Header thành viên: số dư Có thể rút + avatar + menu tài khoản (desktop/mobile). Admin Tổng quan: thẻ "Việc cần xử lý" (3 liên kết). Rút tiền: 7 trạng thái U-10. Tài khoản: thông tin, trạng thái, ngân hàng, liên kết thêm TK. Hero Home: thẻ nghiêng -4°, thẻ "Vừa về ví", hình tròn nền. Bảng admin Người dùng/Đơn hàng/Đơn mồ côi/Cờ gian lận theo cột Figma. Lỗi tải có nút "Thử lại". Motion Spec khớp Figma trang 12.
+- Ảnh: `docs/design/compare/` và `side-by-side/` (53 cặp, gồm 7 trạng thái Rút tiền và trống/lỗi/đang tải của Link, Đơn, Ví).
+- Quyết định: Q-83, Q-84. Chưa làm: ô tìm email/mã đơn (cần API), tab nguồn đơn, hướng dẫn hero nhãn "Gửi yêu cầu rút" cho nút (giữ "Rút tiền" vì test và Q-70), nội dung pháp lý, gắn `SyncBanner` (cần API).

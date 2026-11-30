@@ -32,7 +32,7 @@ describe("FraudFlagsPage", () => {
       flag(5, { status: "confirmed", resolved_at: "2026-11-28T03:00:00Z", resolution_note: "ghi chú nguyên văn" }), flag(6, { status: "dismissed" })]);
     render(<FraudFlagsPage />);
     await screen.findByText("#1 · u1@x.vn");
-    for (const t of ["Luật: Nhiều tài khoản cùng IP", "Luật: Tỷ lệ hủy/hoàn cao", "Luật: Click dồn dập", "Luật: future_rule", "Trạng thái: Đang mở", "Trạng thái: Đã xác nhận", "Trạng thái: Đã bỏ qua", "Trạng thái: future",
+    for (const t of ["Luật: Nhiều tài khoản cùng IP", "Luật: Tỷ lệ hủy/hoàn cao", "Luật: Click dồn dập", "Luật: future_rule", "Đang mở", "Đã xác nhận", "Đã bỏ qua", "future",
       "Số tài khoản: 4", "Số đơn: 10", "Hủy/hoàn: 7", "Click tối đa/giờ: 99", "weird: 1", "Ghi chú: ghi chú nguyên văn", "Người dùng: 101", "Điểm: 4"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Xử lý lúc:/)).toHaveLength(1);
     expect(screen.getAllByText(/Ghi chú:/)).toHaveLength(1);

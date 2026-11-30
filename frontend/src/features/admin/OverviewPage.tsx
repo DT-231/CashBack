@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { Alert } from "@/components/ui";
 import { ApiError, api } from "@/lib/api-client";
 import type { AdminOverview } from "@/lib/types";
@@ -17,6 +18,7 @@ export default function OverviewPage() {
   const [data, setData] = useState<AdminOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [flags, setFlags] = useState<number | null>(null);
   useEffect(() => {
     let active = true;
     setLoading(true); setError("");
@@ -28,10 +30,26 @@ export default function OverviewPage() {
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [days, router]);
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><h1>Tổng quan</h1>
+  useEffect(() => {
+    let active = true;
+    // Thẻ "Việc cần xử lý": lỗi lấy cờ gian lận không chặn trang (hiện "—").
+    Promise.resolve().then(() => api.adminFraudFlags({ status: "open", limit: 100 })).then((rows) => { if (active) setFlags(rows.length); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><header><h1 className="m-0">Tổng quan</h1><p className="m-0 text-body">Tình hình hệ thống và số liệu chính.</p></header>
     <label className="grid gap-2 font-semibold text-heading" htmlFor="overview-days">Khoảng ngày<select id="overview-days" value={days} onChange={(event) => setDays(Number(event.target.value))}>{[7, 30, 90, 365].map((value) => <option key={value} value={value}>{value} ngày</option>)}</select></label>
     {error && <Alert>{error}</Alert>}{loading && <p role="status">Đang tải tổng quan…</p>}
     {data && <>
+      <section aria-label="Việc cần xử lý" className="grid gap-4 rounded-lg border-2 border-primary bg-surface p-5">
+        <h2 className="m-0 text-body-lg">Việc cần xử lý</h2>
+        <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-3">{[
+          ["/admin/withdrawals", "bg-warning-icon", "Chờ duyệt rút", String(data.withdrawals.requested?.count ?? 0), data.withdrawals.requested ? `Tổng ${formatVnd(data.withdrawals.requested.amount_vnd)}` : "Không có yêu cầu"],
+          ["/admin/orphans", "bg-primary", "Đơn mồ côi", String(data.orphans_open), "Cần gán thủ công"],
+          ["/admin/fraud-flags", "bg-error-icon", "Cờ gian lận mở", flags === null ? "—" : flags >= 100 ? "100+" : String(flags), "Cần xem xét"],
+        ].map(([href, dot, label, count, note]) => <li key={href}><a href={href} aria-label={`${label}: ${count}`} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-heading no-underline hover:bg-primary-subtle">
+          <span className="grid gap-1"><span className="flex items-center gap-2 text-body-sm font-semibold"><span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />{label}</span><span className="text-h2 font-bold tabular-nums">{count}</span><span className="text-caption text-muted">{note}</span></span>
+          <ChevronRight size={20} aria-hidden="true" className="text-muted" /></a></li>)}</ul>
+      </section>
       <section className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3" aria-label="Chỉ số tổng quan">
         <article className="min-w-0 break-words rounded-md border border-border bg-surface p-4 [&_h2]:mt-0 [&_h2]:text-h3 [&_h3]:mt-0 [&_h3]:text-body-lg"><h2>Người dùng</h2><p>Tổng: {data.users.total}</p><p>Mới trong kỳ: {data.users.new}</p><p>Bị khóa: {data.users.locked}</p></article>
         <article className="min-w-0 break-words rounded-md border border-border bg-surface p-4 [&_h2]:mt-0 [&_h2]:text-h3 [&_h3]:mt-0 [&_h3]:text-body-lg"><h2>Hoạt động</h2><p>Lượt nhấp: {data.clicks}</p><p>Liên kết: {data.links}</p></article>

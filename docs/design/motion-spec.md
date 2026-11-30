@@ -1,14 +1,18 @@
-# Motion Spec (Q-81)
+# Motion Spec (Q-81, khớp Figma trang `12 - Motion Spec`, đọc 2026-11-30)
 
-Nguồn: `DESIGN.md` mục chuyển động (Figma trang 12 không đọc được trong phiên này; nếu khác thì Figma thắng và sửa file này).
+Token: `motion/fast` 120 ms (hover, nhấn nút, đổi viền, toast hiện) · `motion/base` 200 ms (dialog, tab, FAQ, chuyển màn Dissolve) · `motion/slow` 320 ms (bottom sheet, drawer, scrim).
+Easing: vào = ease-out `cubic-bezier(0.2,0,0,1)`; ra = ease-in, nhanh hơn lúc vào.
 
-| Thành phần | Thời lượng | Easing | Hiện thực |
-|---|---|---|---|
-| Nút (hover, active scale .98, đổi màu) | 120 ms | ease-out `cubic-bezier(0.2,0,0,1)` | `--default-transition-duration` trong `tokens.css` |
-| Toast | vào 200 ms trượt 12px + mờ dần; tự ẩn 4 s | ease-out | `Toast` (`animate-rise`) |
-| Dialog | 200 ms (scrim mờ dần, hộp trượt 12px) | ease-out | `animate-fade`, `animate-rise` |
-| Bottom Sheet | như Dialog | ease-out | như trên |
-| Sao chép link | nhãn đổi "Đã sao chép" mờ vào 200 ms | ease-out | `CopyButton` (`animate-fade`) |
-| Skeleton | lặp 1,4 s tuyến tính | linear | `animate-shimmer` |
+| Thành phần | Chuyển động (Figma) | Hiện thực |
+|---|---|---|
+| Button | đổi nền khi hover, co nhẹ khi nhấn, fast | `--default-transition-duration` 120 ms + `active:scale-[.98]` |
+| Toast | trượt xuống và mờ dần (fast); tự ẩn sau 4 s; **lỗi đóng bằng tay** | `Toast` (`animate-drop`); `tone="error"` không tự ẩn, có nút Đóng |
+| Dialog | mờ dần vào, scrim mờ dần, base | `animate-fade` 200 ms |
+| Bottom Sheet | trượt từ đáy lên, scrim mờ dần, slow | `animate-slide-up` 320 ms; scrim `animate-fade` |
+| Drawer (desktop) | trượt từ phải vào | chưa có drawer trong MVP |
+| Skeleton | nhấp nháy sáng lặp 1200 ms | `animate-shimmer` 1,2 s |
+| Spinner | quay 800 ms | chưa dùng spinner; nút loading chỉ đổi nhãn và `aria-busy` |
+| FAQ Item | mở rộng chiều cao, xoay mũi tên 180° | `<details>` có mũi tên xoay (`group-open:rotate-180`); mở rộng chiều cao chưa animate (chưa có) |
+| Sao chép link | (không có trong Figma) nhãn "Đã sao chép" mờ vào | `CopyButton` (`animate-fade`) |
 
-`prefers-reduced-motion: reduce`: mọi animation/transition rút còn 0,01 ms, không lặp (`globals.css`). Chuyển động không mang thông tin riêng (mọi trạng thái đều có chữ).
+**Giảm chuyển động** (`prefers-reduced-motion: reduce`): bỏ trượt và nhấp nháy, giữ mờ dần tối đa 100 ms (`globals.css`: drop và slide-up chuyển thành fade 100 ms, shimmer tắt). Spinner đổi thành chữ "Đang tải" (hiện chưa có spinner).

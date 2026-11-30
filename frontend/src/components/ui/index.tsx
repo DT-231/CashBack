@@ -92,7 +92,7 @@ function Overlay({ kind, open, title, description, onClose, children, actions }:
   const ref = useOverlay(open, onClose);
   if (!open) return null;
   return <div className={`fixed inset-0 z-50 grid animate-fade bg-scrim ${kind === "sheet" ? "place-items-end p-0" : "place-items-center p-4"}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-    <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`grid animate-rise gap-4 overflow-auto bg-surface shadow-raised ${kind === "dialog" ? "max-h-[90vh] w-full max-w-[560px] rounded-xl p-6" : "max-h-[80vh] w-full rounded-t-xl px-4 py-6"}`}>
+    <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`grid gap-4 overflow-auto bg-surface shadow-raised ${kind === "dialog" ? "max-h-[90vh] w-full max-w-[560px] animate-fade rounded-xl p-6" : "max-h-[80vh] w-full animate-slide-up rounded-t-xl px-4 py-6"}`}>
       <header className="flex items-start justify-between gap-3"><div><h2 className="m-0 text-h3">{title}</h2>{description && <p>{description}</p>}</div>
         <Button type="button" variant="ghost" size="sm" aria-label="Đóng" onClick={onClose}>✕</Button></header>
       <div className="grid gap-3">{children}</div>
@@ -106,12 +106,18 @@ export { StateCard } from "./StateCard";
 
 /** Toast (Motion Spec): hiện 200ms, tự ẩn sau `ms`; role=status để trình đọc màn hình đọc. */
 export function Toast({ children, ms = 4000, onClose, tone = "success" }: { children: ReactNode; ms?: number; onClose: () => void; tone?: "success" | "info" | "error" }) {
-  useEffect(() => { const id = setTimeout(onClose, ms); return () => clearTimeout(id); }, [ms, onClose]);
+  // Lỗi đóng bằng tay (Motion Spec); các loại khác tự ẩn sau `ms`.
+  useEffect(() => { if (tone === "error") return; const id = setTimeout(onClose, ms); return () => clearTimeout(id); }, [ms, onClose, tone]);
   const cls = { success: "bg-success-bg text-success-text", info: "bg-primary-subtle text-primary-text", error: "bg-error-bg text-error-text" }[tone];
-  return <div role={tone === "error" ? "alert" : "status"} className={`fixed bottom-20 left-1/2 z-50 w-[min(100%-2rem,420px)] -translate-x-1/2 animate-rise rounded-md px-4 py-3 shadow-md md:bottom-6 ${cls}`}>{children}</div>;
+  return <div role={tone === "error" ? "alert" : "status"} className={`fixed left-1/2 top-4 z-50 flex w-[min(100%-2rem,420px)] -translate-x-1/2 animate-drop items-start justify-between gap-3 rounded-md px-4 py-3 shadow-md ${cls}`}>{children}{tone === "error" && <button type="button" aria-label="Đóng thông báo" onClick={onClose} className="cursor-pointer border-0 bg-transparent font-bold text-current">✕</button>}</div>;
 }
 
 /** S-09: banner đồng bộ. `stale` khi dữ liệu chưa mới; mặc định đang đồng bộ. */
 export function SyncBanner({ state = "syncing", lastSynced }: { state?: "syncing" | "stale"; lastSynced?: string }) {
   return <Alert tone={state === "stale" ? "warning" : "info"}>{state === "stale" ? `Dữ liệu đơn hàng chưa được cập nhật${lastSynced ? ` từ ${lastSynced}` : ""}. Chúng tôi đang thử lại.` : "Đang đồng bộ đơn hàng từ Shopee. Số liệu có thể thay đổi trong vài phút."}</Alert>;
+}
+
+/** Lỗi tải/mất mạng kèm nút "Thử lại" (Figma: trạng thái Lỗi tải / Mất mạng). */
+export function ErrorRetry({ children, onRetry }: { children: ReactNode; onRetry: () => void }) {
+  return <div className="grid justify-items-start gap-3"><Alert>{children}</Alert><Button type="button" variant="secondary" size="sm" onClick={onRetry}>Thử lại</Button></div>;
 }

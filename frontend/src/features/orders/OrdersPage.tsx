@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import type { OrderOut } from "@/lib/types";
 import { formatDateTime, formatVnd } from "@/lib/format";
-import { Alert, BottomSheet, Button, Dialog, EmptyState, MoneyTrack, Skeleton, StatusBadge } from "@/components/ui";
+import { Alert, BottomSheet, Button, Dialog, EmptyState, ErrorRetry, MoneyTrack, Skeleton, StatusBadge } from "@/components/ui";
 
 const LIMIT = 50;
 const statusLabels: Record<OrderOut["status"], string> = {
@@ -74,7 +74,7 @@ export default function OrdersPage() {
   const Overlay = mobile ? BottomSheet : Dialog;
   return <main className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8 text-body sm:px-6 sm:py-12"><section className="grid gap-5"><div><h1 className="text-h2 font-bold text-heading">Đơn hàng</h1><p>Theo dõi trạng thái hoàn tiền của từng đơn.</p></div>
     <div className="flex flex-wrap gap-2" aria-label="Lọc đơn hàng">{["Tất cả", "Đang chờ", "Đã xác nhận", "Có thể rút", "Đã hủy / trả hàng"].map((label) => <button key={label} type="button" aria-pressed={filter === label} onClick={() => setFilter(label)} className={`rounded-full border px-4 py-2 text-body-sm font-semibold ${filter === label ? "border-primary bg-primary-subtle text-primary-text" : "border-border bg-surface text-body"}`}>{label}</button>)}</div>
-    {error && <Alert>{error}</Alert>}
+    {error && <ErrorRetry onRetry={() => window.location.reload()}>{error}</ErrorRetry>}
     {!loaded && <div role="status">Đang tải đơn hàng… <Skeleton /></div>}
     {loaded && orders.length === 0 && !error && <EmptyState title="Bạn chưa có đơn hàng nào." />}
     {loaded && orders.length > 0 && visible.length === 0 && <EmptyState title="Không có đơn hàng phù hợp." />}

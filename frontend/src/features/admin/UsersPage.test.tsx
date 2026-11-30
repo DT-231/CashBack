@@ -43,7 +43,7 @@ describe("UsersPage", () => {
   it("shows known role and status labels and omits actions for admins", async () => {
     adminUsers.mockResolvedValue([user(1, "member", "unverified"), user(2, "staff", "active"), user(3, "admin", "locked")]); render(<UsersPage />);
     await screen.findByText("Vai trò: Thành viên"); expect(screen.getByText("Vai trò: Nhân viên")).toBeTruthy(); expect(screen.getByText("Vai trò: Quản trị")).toBeTruthy();
-    expect(screen.getByText("Trạng thái: Chưa xác minh")).toBeTruthy(); expect(screen.getByText("Trạng thái: Hoạt động")).toBeTruthy(); expect(screen.getByText("Trạng thái: Đã khóa")).toBeTruthy();
+    expect(screen.getByText("Chưa xác minh", { selector: "span" })).toBeTruthy(); expect(screen.getByText("Hoạt động", { selector: "span" })).toBeTruthy(); expect(screen.getByText("Đã khóa", { selector: "span" })).toBeTruthy();
     const adminRow = screen.getByText(/#3 · person3/).closest("li")!; expect(adminRow.querySelector("button")).toBeNull();
   });
   it("validates reason and submits status once with the entered reason", async () => {
