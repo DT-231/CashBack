@@ -1,4 +1,5 @@
-"""Dọn rác test/review trong DB dev: chỉ những dòng gắn với người dùng email `itest-%` hoặc `review-%`.
+"""Dọn rác test trong DB dev: dòng gắn với người dùng email `itest-%`, cùng đơn `ITEST-%`, bài `itest-%` và sản phẩm shop 990001..990009 (chỉ do fixture test tạo).
+KHÔNG đụng `review-%` (dọn bằng seed_ui_review.py clean).
 
   ALLOW_TEST_CLEAN=1 DATABASE_URL=... python backend/scripts/clean_test_residue.py            # CHẠY KHÔ: chỉ đếm, giao dịch chỉ-đọc
   ALLOW_TEST_CLEAN=1 DATABASE_URL=... python backend/scripts/clean_test_residue.py --apply    # xóa thật, MỘT transaction
@@ -14,22 +15,27 @@ from urllib.parse import urlparse
 from sqlalchemy import create_engine, text
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
-U = "(SELECT id FROM users WHERE email LIKE 'itest-%' OR email LIKE 'review-%')"
-ORD = f"(SELECT id FROM shopee_orders WHERE user_id IN {U})"
+U = "(SELECT id FROM users WHERE email LIKE 'itest-%')"
+PROD = "(SELECT id FROM products WHERE shop_id BETWEEN 990001 AND 990009)"
+POSTS = f"(SELECT id FROM posts WHERE post_key LIKE 'itest-%' OR product_id IN {PROD})"
+ORD = f"(SELECT id FROM shopee_orders WHERE user_id IN {U} OR order_sn LIKE 'ITEST-%' OR post_id IN {POSTS})"
+LINKS = f"(SELECT id FROM links WHERE user_id IN {U} OR product_id IN {PROD})"
 # (nhãn, "delete"|"update", bảng, điều kiện, SET cho update, trigger cần tắt)
 STEPS = [
     ("UPDATE withdrawals.approved_by/paid_by → NULL (dòng của người khác)", "update", "withdrawals", f"user_id NOT IN {U} AND (approved_by IN {U} OR paid_by IN {U})", "approved_by = CASE WHEN approved_by IN %U% THEN NULL ELSE approved_by END, paid_by = CASE WHEN paid_by IN %U% THEN NULL ELSE paid_by END", None),
     ("UPDATE fraud_flags.resolved_by → NULL (dòng của người khác)", "update", "fraud_flags", f"user_id NOT IN {U} AND resolved_by IN {U}", "resolved_by = NULL", None),
     ("UPDATE orphan_orders.assigned_* → NULL", "update", "orphan_orders", f"(assigned_to_user IN {U} OR assigned_by IN {U}) AND order_id NOT IN {ORD}", "assigned_to_user = CASE WHEN assigned_to_user IN %U% THEN NULL ELSE assigned_to_user END, assigned_by = CASE WHEN assigned_by IN %U% THEN NULL ELSE assigned_by END", None),
     ("UPDATE shopee_sessions.updated_by → NULL", "update", "shopee_sessions", f"updated_by IN {U}", "updated_by = NULL", None),
-    ("clicks", "delete", "clicks", f"link_id IN (SELECT id FROM links WHERE user_id IN {U})", None, None),
+    ("clicks", "delete", "clicks", f"link_id IN {LINKS}", None, None),
     ("orphan_orders (của đơn test)", "delete", "orphan_orders", f"order_id IN {ORD}", None, None),
     ("shopee_order_items", "delete", "shopee_order_items", f"order_id IN {ORD}", None, None),
-    ("shopee_orders", "delete", "shopee_orders", f"user_id IN {U}", None, None),
-    ("links", "delete", "links", f"user_id IN {U}", None, None),
+    ("wallet_entries  [chỉ-thêm: cần tắt trigger]", "delete", "wallet_entries", f"user_id IN {U} OR order_id IN {ORD}", None, "wallet_entries_no_change"),
+    ("shopee_orders (ITEST-% + của user test)", "delete", "shopee_orders", f"id IN {ORD}", None, None),
+    ("links", "delete", "links", f"id IN {LINKS}", None, None),
+    ("posts (itest-% / sản phẩm test)", "delete", "posts", f"id IN {POSTS}", None, None),
+    ("products (shop 990001..990009)", "delete", "products", f"id IN {PROD}", None, None),
     ("claims", "delete", "claims", f"user_id IN {U}", None, None),
     ("fraud_flags", "delete", "fraud_flags", f"user_id IN {U}", None, None),
-    ("wallet_entries  [chỉ-thêm: cần tắt trigger]", "delete", "wallet_entries", f"user_id IN {U}", None, "wallet_entries_no_change"),
     ("withdrawals", "delete", "withdrawals", f"user_id IN {U}", None, None),
     ("bank_accounts", "delete", "bank_accounts", f"user_id IN {U}", None, None),
     ("wallets", "delete", "wallets", f"user_id IN {U}", None, None),
@@ -37,8 +43,8 @@ STEPS = [
     ("mfa_recovery_codes", "delete", "mfa_recovery_codes", f"user_id IN {U}", None, None),
     ("email_tokens", "delete", "email_tokens", f"user_id IN {U}", None, None),
     ("refresh_tokens", "delete", "refresh_tokens", f"user_id IN {U}", None, None),
-    ("audit_logs  [chỉ-thêm: cần tắt trigger]", "delete", "audit_logs", f"actor_id IN {U} OR (target_type = 'user' AND target_id IN (SELECT id::text FROM users WHERE email LIKE 'itest-%' OR email LIKE 'review-%'))", None, "audit_logs_no_change"),
-    ("users", "delete", "users", "email LIKE 'itest-%' OR email LIKE 'review-%'", None, None),
+    ("audit_logs  [chỉ-thêm: cần tắt trigger]", "delete", "audit_logs", f"actor_id IN {U} OR (target_type = 'user' AND target_id IN (SELECT id::text FROM users WHERE email LIKE 'itest-%'))", None, "audit_logs_no_change"),
+    ("users", "delete", "users", "email LIKE 'itest-%'", None, None),
 ]
 TRIGGERS = ["wallet_entries_no_change", "wallet_entries_no_truncate", "audit_logs_no_change", "audit_logs_no_truncate", "bank_accounts_no_edit"]
 
@@ -62,10 +68,10 @@ def main(argv: list[str]) -> int:
     apply = "--apply" in argv
     eng = create_engine(url)
     with eng.connect() as c:
-        who = c.execute(text("SELECT email LIKE 'itest-%' AS t, count(*) FROM users WHERE email LIKE 'itest-%' OR email LIKE 'review-%' GROUP BY 1")).all()
-        review = [r[0] for r in c.execute(text("SELECT email FROM users WHERE email LIKE 'review-%' ORDER BY id"))]
+        itest = c.execute(text("SELECT count(*) FROM users WHERE email LIKE 'itest-%'")).scalar_one()
+        review = c.execute(text("SELECT count(*) FROM users WHERE email LIKE 'review-%'")).scalar_one()
     print(f"DB: {urlparse(url.replace('+psycopg', '')).path.lstrip('/')}  chế độ: {'XÓA THẬT' if apply else 'CHẠY KHÔ (chỉ đếm)'}")
-    print("Người dùng khớp:", {("itest-%" if t else "review-%"): n for t, n in who}, "| tài khoản review-% sẽ bị xóa:", review)
+    print(f"Người dùng itest-% (sẽ xóa): {itest} | review-% (KHÔNG đụng): {review}")
     print(f"{'bước':<62}{'số dòng':>9}")
     total, need = 0, set()
     with eng.connect() as c:
@@ -76,12 +82,14 @@ def main(argv: list[str]) -> int:
             if n and trig: need.add(trig)
             print(f"{label:<62}{n:>9}")
         c.rollback()
-        other = {k: c.execute(text(q)).scalar_one() for k, q in {
-            "shopee_orders ITEST-% (không gắn user, KHÔNG bị xóa)": "SELECT count(*) FROM shopee_orders WHERE order_sn LIKE 'ITEST-%'",
-            "posts itest-% (không gắn user, KHÔNG bị xóa)": "SELECT count(*) FROM posts WHERE post_key LIKE 'itest-%'",
-            "products shop 990001..990009 (KHÔNG bị xóa)": "SELECT count(*) FROM products WHERE shop_id BETWEEN 990001 AND 990009"}.items()}
+        blockers = {k: c.execute(text(q)).scalar_one() for k, q in {
+            "links của người KHÔNG phải itest trỏ vào sản phẩm test": f"SELECT count(*) FROM links WHERE product_id IN {PROD} AND user_id NOT IN {U}",
+            "đơn bị xóa nhưng thuộc người không phải itest và không phải ITEST-%": f"SELECT count(*) FROM shopee_orders WHERE id IN {ORD} AND user_id IS NOT NULL AND user_id NOT IN {U} AND order_sn NOT LIKE 'ITEST-%'",
+            "wallet_entries của người không phải itest trên đơn bị xóa": f"SELECT count(*) FROM wallet_entries WHERE order_id IN {ORD} AND user_id NOT IN {U}"}.items()}
     print(f"Tổng dòng bị đụng: {total}; trigger phải tắt tạm (trong transaction): {sorted(need) or 'không'}")
-    print("Không đụng (chỉ báo):", other)
+    print("Chặn (phải = 0 mới --apply):", blockers)
+    if any(blockers.values()):
+        print("DỪNG: có dòng của người khác dính vào dữ liệu test."); return 1
     if not apply:
         print("Chạy khô xong: chưa thay đổi gì. Thêm --apply để xóa thật."); return 0
     with eng.begin() as c:                                   # MỘT transaction: lỗi ở đâu cũng hoàn tác hết, kể cả trạng thái trigger
@@ -99,8 +107,9 @@ def main(argv: list[str]) -> int:
         print("tgenabled sau COMMIT (O = bật):")
         for name, state in c.execute(text("SELECT tgname, tgenabled FROM pg_trigger WHERE NOT tgisinternal AND tgname = ANY(:n) ORDER BY 1"), {"n": TRIGGERS}):
             print(f"  {name:<30}{state}"); bad |= state != "O"
-        left = c.execute(text("SELECT count(*) FROM users WHERE email LIKE 'itest-%' OR email LIKE 'review-%'")).scalar_one()
-        print("Người dùng itest-%/review-% còn lại:", left)
+        left = c.execute(text("SELECT count(*) FROM users WHERE email LIKE 'itest-%'")).scalar_one()
+        kept = c.execute(text("SELECT count(*) FROM users WHERE email LIKE 'review-%'")).scalar_one()
+        print(f"Còn lại: users itest-% = {left} (phải 0), review-% = {kept} (giữ nguyên)")
     return 1 if bad or left else 0
 
 

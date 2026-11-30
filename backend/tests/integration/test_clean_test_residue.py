@@ -1,4 +1,4 @@
-"""scripts/clean_test_residue.py: chạy khô không đổi gì; --apply xóa đúng dòng của itest-%/review-% (kể cả bảng chỉ-thêm), giữ nguyên người khác,
+"""scripts/clean_test_residue.py: chạy khô không đổi gì; --apply xóa đúng dòng của itest-% (kể cả bảng chỉ-thêm), GIỮ review-% và người khác,
 và trigger chỉ-thêm BẬT lại sau COMMIT. Chạy trên DB riêng cashback_test."""
 import os
 import subprocess
@@ -24,8 +24,8 @@ def seeded():
     tag = uuid.uuid4().hex[:8]
     eng = create_engine(DB_URL)
     with eng.begin() as c:
-        bad = c.execute(text("INSERT INTO users(email,password_hash,role,status) VALUES(:e,'x','member','active') RETURNING id"), {"e": f"review-clean-{tag}@example.test"}).scalar_one()
-        keep = c.execute(text("INSERT INTO users(email,password_hash,role,status) VALUES(:e,'x','member','active') RETURNING id"), {"e": f"real-{tag}@example.test"}).scalar_one()
+        bad = c.execute(text("INSERT INTO users(email,password_hash,role,status) VALUES(:e,'x','member','active') RETURNING id"), {"e": f"itest-clean-{tag}@example.test"}).scalar_one()
+        keep = c.execute(text("INSERT INTO users(email,password_hash,role,status) VALUES(:e,'x','member','active') RETURNING id"), {"e": f"review-keep-{tag}@example.test"}).scalar_one()
         for u in (bad, keep):
             c.execute(text("INSERT INTO wallets(user_id) VALUES(:u)"), {"u": u})
             c.execute(text("INSERT INTO wallet_entries(user_id,kind,state,amount_vnd,idem_key) VALUES(:u,'accrual','pending',5,:k)"), {"u": u, "k": f"clean-{u}"})
