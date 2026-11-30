@@ -91,6 +91,30 @@ describe("OrdersPage", () => {
     expect(screen.queryByText(/^Sản phẩm:/)).toBeNull();
   });
 
+  it("lọc và mở chi tiết theo trạng thái hoàn tiền", async () => {
+    vi.mocked(api.myOrders).mockResolvedValueOnce([
+      { ...order(1), status: "COMPLETED", refund_state: "pending" },
+      { ...order(2), order_ref: "5678", refund_state: "available" },
+      { ...order(3), order_ref: "9999", status: "CANCELLED", refund_state: "cancelled" },
+    ]);
+    render(<OrdersPage />);
+    await screen.findByText("Đơn hàng …1234");
+    fireEvent.click(screen.getByRole("button", { name: "Đã xác nhận" }));
+    expect(screen.queryByText("Đơn hàng …5678")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Đơn hàng …1234" }));
+    expect(screen.getByRole("dialog").textContent).toContain("Ngày giữ dự kiến");
+    expect(screen.getByLabelText("Tiến trình hoàn tiền").querySelector('[aria-current="step"]')?.textContent).toBe("Đã xác nhận");
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Có thể rút" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đơn hàng …5678" }));
+    expect(screen.getByLabelText("Tiến trình hoàn tiền").querySelector('[aria-current="step"]')?.textContent).toBe("Có thể rút");
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đã hủy / trả hàng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đơn hàng …9999" }));
+    expect(screen.getByText("Đơn bị hủy hoặc trả hàng nên không được tính.")).toBeTruthy();
+    expect(screen.queryByLabelText("Tiến trình hoàn tiền")).toBeNull();
+  });
+
   it("ẩn phân trang khi trang đầu chưa đủ 50 đơn", async () => {
     render(<OrdersPage />);
     await screen.findByText("Đơn hàng …1234");
