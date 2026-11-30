@@ -1,4 +1,4 @@
-"""Dọn rác test trong DB dev: dòng gắn với người dùng email `itest-%`, cùng đơn `ITEST-%`, bài `itest-%` và sản phẩm shop 990001..990009 (chỉ do fixture test tạo).
+"""Dọn rác test trong DB dev (không xóa gì của người dùng ngoài itest-%): dòng gắn với người dùng email `itest-%`, cùng đơn `ITEST-%`, bài `itest-%` và sản phẩm shop 990001..990009 (chỉ do fixture test tạo).
 KHÔNG đụng `review-%` (dọn bằng seed_ui_review.py clean).
 
   ALLOW_TEST_CLEAN=1 DATABASE_URL=... python backend/scripts/clean_test_residue.py            # CHẠY KHÔ: chỉ đếm, giao dịch chỉ-đọc
@@ -16,7 +16,10 @@ from sqlalchemy import create_engine, text
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 U = "(SELECT id FROM users WHERE email LIKE 'itest-%')"
-PROD = "(SELECT id FROM products WHERE shop_id BETWEEN 990001 AND 990009)"
+TEST_SHOPS = "shop_id BETWEEN 990001 AND 990009"
+# Chỉ xóa product test KHÔNG còn được tham chiếu bởi dữ liệu không phải itest-% (link của user khác, bài viết không phải itest-%): những product đó bị BỎ QUA và được báo số.
+PROD = (f"(SELECT p.id FROM products p WHERE p.{TEST_SHOPS} AND NOT EXISTS (SELECT 1 FROM links l WHERE l.product_id = p.id AND l.user_id NOT IN {U})"
+        " AND NOT EXISTS (SELECT 1 FROM posts s WHERE s.product_id = p.id AND s.post_key NOT LIKE 'itest-%'))")
 POSTS = f"(SELECT id FROM posts WHERE post_key LIKE 'itest-%' OR product_id IN {PROD})"
 ORD = f"(SELECT id FROM shopee_orders WHERE user_id IN {U} OR order_sn LIKE 'ITEST-%' OR post_id IN {POSTS})"
 LINKS = f"(SELECT id FROM links WHERE user_id IN {U} OR product_id IN {PROD})"
@@ -26,11 +29,11 @@ STEPS = [
     ("UPDATE fraud_flags.resolved_by → NULL (dòng của người khác)", "update", "fraud_flags", f"user_id NOT IN {U} AND resolved_by IN {U}", "resolved_by = NULL", None),
     ("UPDATE orphan_orders.assigned_* → NULL", "update", "orphan_orders", f"(assigned_to_user IN {U} OR assigned_by IN {U}) AND order_id NOT IN {ORD}", "assigned_to_user = CASE WHEN assigned_to_user IN %U% THEN NULL ELSE assigned_to_user END, assigned_by = CASE WHEN assigned_by IN %U% THEN NULL ELSE assigned_by END", None),
     ("UPDATE shopee_sessions.updated_by → NULL", "update", "shopee_sessions", f"updated_by IN {U}", "updated_by = NULL", None),
-    ("clicks", "delete", "clicks", f"link_id IN {LINKS}", None, None),
     ("orphan_orders (của đơn test)", "delete", "orphan_orders", f"order_id IN {ORD}", None, None),
     ("shopee_order_items", "delete", "shopee_order_items", f"order_id IN {ORD}", None, None),
     ("wallet_entries  [chỉ-thêm: cần tắt trigger]", "delete", "wallet_entries", f"user_id IN {U} OR order_id IN {ORD}", None, "wallet_entries_no_change"),
     ("shopee_orders (ITEST-% + của user test)", "delete", "shopee_orders", f"id IN {ORD}", None, None),
+    ("clicks (sau đơn: shopee_orders.click_id trỏ vào clicks)", "delete", "clicks", f"link_id IN {LINKS}", None, None),
     ("links", "delete", "links", f"id IN {LINKS}", None, None),
     ("posts (itest-% / sản phẩm test)", "delete", "posts", f"id IN {POSTS}", None, None),
     ("products (shop 990001..990009)", "delete", "products", f"id IN {PROD}", None, None),
@@ -85,7 +88,11 @@ def main(argv: list[str]) -> int:
         blockers = {k: c.execute(text(q)).scalar_one() for k, q in {
             "links của người KHÔNG phải itest trỏ vào sản phẩm test": f"SELECT count(*) FROM links WHERE product_id IN {PROD} AND user_id NOT IN {U}",
             "đơn bị xóa nhưng thuộc người không phải itest và không phải ITEST-%": f"SELECT count(*) FROM shopee_orders WHERE id IN {ORD} AND user_id IS NOT NULL AND user_id NOT IN {U} AND order_sn NOT LIKE 'ITEST-%'",
+            "đơn KHÔNG bị xóa nhưng trỏ vào click sắp xóa": f"SELECT count(*) FROM shopee_orders WHERE id NOT IN {ORD} AND click_id IN (SELECT id FROM clicks WHERE link_id IN {LINKS})",
             "wallet_entries của người không phải itest trên đơn bị xóa": f"SELECT count(*) FROM wallet_entries WHERE order_id IN {ORD} AND user_id NOT IN {U}"}.items()}
+    with eng.connect() as c:
+        skipped = c.execute(text(f"SELECT count(*) FROM products WHERE {TEST_SHOPS} AND id NOT IN {PROD}")).scalar_one()
+    print(f"Product test BỎ QUA (còn được dữ liệu không phải itest-% tham chiếu): {skipped}")
     print(f"Tổng dòng bị đụng: {total}; trigger phải tắt tạm (trong transaction): {sorted(need) or 'không'}")
     print("Chặn (phải = 0 mới --apply):", blockers)
     if any(blockers.values()):
