@@ -22,12 +22,30 @@ Mức: P0 sai tiền/bảo mật/chặn luồng · P1 sai chức năng hoặc th
 | QA-016 | Cụm dán link khi focus | 1440 | E | P2 | Sau QA-002 còn khe tối giữa vòng focus và cụm | Vòng focus ôm sát | `shots/QA-002-after-1440.png` | ĐÃ SỬA (`outline-offset-0`) |
 | QA-017 | Đăng nhập bằng `127.0.0.1:3000` | — | G | P3 | `next start -H 127.0.0.1`, mở bằng 127.0.0.1 → login 403 `csrf` (Origin ≠ request.url) | Dùng `localhost`/tên miền thật | — | PARKED (Q-94, hành vi an toàn; ghi vào runbook) |
 
+| QA-018 | Dialog, BottomSheet (Trang chủ "Vì sao tiền đang chờ?", đăng ký giữ link) | mọi | F | P1 | `aria-modal` nhưng Tab thoát ra trang bên dưới (không có bẫy focus) | Tab/Shift+Tab xoay vòng trong hộp; Esc đóng và trả focus | e2e `keyboard.spec.ts` + `ui.test.tsx`; đột biến bỏ bẫy → đỏ | ĐÃ SỬA |
+| QA-019 | `scripts/e2e.sh` (hạ tầng test) | — | G | P1 | Bản đầu chạy seed/clean và `DELETE FROM rate_limits` trên **DB dev**; cleanup `trap` dùng đường dẫn tương đối nên lỗi âm thầm (role `cashback_e2e` sót quyền trong DB dev) | DB riêng `cashback_e2e` tạo bằng migration, guard `ALLOW_E2E=1` + host cục bộ, cleanup có cảnh báo | `docs/runbooks/e2e.md` | ĐÃ SỬA |
+
 ## Tổng kết
 | Mức | Tổng | Đã sửa | PARKED |
 |---|---|---|---|
 | P0 | 1 (QA-009) | 1 | 0 |
-| P1 | 9 (QA-001,002,003,004,005,011,012,013,014) | 9 | 0 |
+| P1 | 11 (QA-001,002,003,004,005,011,012,013,014,018,019) | 11 | 0 |
 | P2 | 5 (QA-006,007,008,015,016) | 5 | 0 |
 | P3 | 2 (QA-010, QA-017) | 0 | 2 |
 
-Còn lại / chưa kiểm sâu (xem QA-STATE.md "Chưa làm"): so khớp Figma từng màn bằng mắt, kiểm tra bàn phím tuần tự toàn bộ, `prefers-reduced-motion`, thử đột biến cho bộ e2e.
+Tổng 19 lỗi: 17 đã sửa, 2 PARKED (P3). Báo cáo dọn DB dev: `docs/qa/db-cleanup-report.md`.
+
+## Đột biến (rà PR #4)
+Mỗi đột biến: commit trước, phá, chạy đúng test e2e liên quan, phải ĐỎ, hoàn lại bằng `git checkout -- <file>`, xác nhận file sạch.
+| Đột biến | Test đỏ |
+|---|---|
+| Bỏ `noValidate` ở `AuthForms.tsx` | `00-login-errors` (đăng nhập sai), `guest` QA-001 |
+| Bỏ kiểm số nguyên ở `parseVnd` (chấp nhận `100000.5`, `1e5`) | `member` "rút tiền: số tiền sai" |
+| Bỏ map lỗi 422 (`friendlyMessage` trả nguyên văn) | `guest` QA-004 |
+| Bỏ bẫy focus của Dialog | `keyboard` "dialog" |
+| (vô nghĩa, bỏ) Bỏ `noValidate` ở `PasteLinkForm` | vẫn xanh vì ô đó không có `required`: không phải đột biến thật |
+Lần đầu hai đột biến (số nguyên, map 422) bị `\&` thừa do quoting làm hỏng cú pháp nên "đỏ" vì lỗi build: đã làm lại bằng file Python và kiểm `tsc` hợp lệ + có test đỏ thật.
+
+## Còn lại / chưa kiểm
+- Chưa so ảnh Figma từng màn; admin mới phủ luồng rút tiền (duyệt/từ chối/lỗi/chi trả) và quét chung các trang khác; hệ thống **không có** chuyển trạng thái `processing` (không có route) nên không thể kiểm.
+- **PO xác nhận đã xoay khoá bí mật: CHƯA XONG (việc của PO).** QA không đọc và không suy luận được từ thời gian sửa `.env`.

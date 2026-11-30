@@ -1,8 +1,7 @@
 # QA-STATE
-- Nhánh: `qa/full` tạo từ `build/next` (PR #2, #3 chưa merge lúc bắt đầu, 2026-11-30).
-- Khóa bí mật: `.env` sửa 15:59 ngày 30/11 sau khi BUILD kết thúc, khóa dài đúng chuẩn ngẫu nhiên → coi đã xoay (không đọc giá trị); seed review đã `clean` + `seed` lại.
-- Bước 1 (test-plan) xong. Bước 2: quét bằng Playwright MCP (khách, thành viên × 4 cỡ) + bộ e2e tự động (43+5 test) gồm axe, console, tràn ngang, `<title>`, trạng thái lỗi, IDOR. Bước 3 BUGS.md: 17 lỗi, 15 đã sửa, 2 PARKED (P3). Bước 4 xong cho P0/P1/P2. Bước 5: `make e2e`, luật tĩnh `qa-rules.test.ts`.
-- **Chưa làm / hạn chế (trung thực):** (1) không so ảnh Figma từng màn (chỉ ảnh sau-sửa QA-001..005; ảnh "trước" không lưu); (2) điều hướng toàn bộ bằng bàn phím và `prefers-reduced-motion` chưa kiểm có hệ thống; (3) màn admin chỉ quét chung (axe, console, tràn ngang), chưa chạy từng thao tác duyệt/từ chối rút tiền; (4) chưa thử đột biến riêng cho e2e (luật tĩnh có tự kiểm); (5) Figma chưa cập nhật (Q-93, Q-95).
-- **Gate (2 lần liên tiếp, xanh):** vitest 414/414 · tsc · eslint · `next build` · `make e2e` 48/48 · ruff · pytest backend 773 test, 0 lỗi, 0 skip (chạy trên DB tạm `cashback_gate` migrate từ đầu + `seed.py`, vì dev DB còn dữ liệu cũ `itest-*` làm hỏng fixture; đã xóa DB tạm).
-- Dọn dẹp: dòng rác `itest-*` trong dev DB (459 user, từ trước phiên này) đã xóa có mục tiêu; dữ liệu review đã `clean` (e2e tự dọn); role `cashback_e2e` đã xóa.
-- PR mở xong → dừng.
+- Nhánh: `qa/full` tạo từ `build/next` (PR #2, #3 chưa merge lúc bắt đầu, 2026-11-30). PR #4.
+- **Khóa bí mật: PO xác nhận đã xoay khoá = CHƯA XONG (việc của PO).** QA-RULES đặt điều kiện này; QA không đọc `.env` và không suy luận từ giờ sửa file. Không có xác nhận nào trong phiên.
+- Bước 1–5 xong, rà PR #4 xong: BUGS.md 19 lỗi (17 đã sửa, 2 PARKED P3); e2e DB riêng `cashback_e2e` (guard `ALLOW_E2E=1`, cleanup xác nhận); e2e rút tiền đầy đủ, bàn phím, reduced-motion; 4 đột biến hợp lệ đều đỏ; báo cáo dọn DB dev `docs/qa/db-cleanup-report.md`.
+- Tiến trình: đã dừng web 3000 (do QA chạy), 3100, 18080, trình duyệt Playwright MCP; DB/role e2e đã xóa. **Còn API cổng 8080 (pid 8762) do phiên trước chạy từ 15:59, không phải của QA: để nguyên, PO tự dừng nếu không dùng.**
+- **Chưa làm / hạn chế:** so ảnh Figma từng màn (không có ảnh trước-sửa); admin ngoài luồng rút tiền mới quét chung; `processing` không tồn tại trong hệ thống; Figma chưa cập nhật (Q-93, Q-95).
+- Gate: xem cuối file (cập nhật sau khi chạy).
