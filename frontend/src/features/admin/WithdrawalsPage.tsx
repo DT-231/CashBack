@@ -159,14 +159,14 @@ export default function WithdrawalsPage() {
             </div></details>}
         </div>
       </div>
-      <div className="mt-2 grid gap-1 text-body-sm text-muted">
-        <p role="cell" className="m-0">Nội dung chuyển khoản: <span className="break-words">{row.transfer_note}</span></p>
+      <div role="row"><div role="cell" aria-colspan={5} className="mt-2 grid gap-1 text-body-sm text-muted">
+        <p className="m-0">Nội dung chuyển khoản: <span className="break-words">{row.transfer_note}</span></p>
         {row.provider_ref && <p className="m-0">Mã giao dịch: {row.provider_ref}</p>}{row.decided_reason && <p className="m-0">Lý do: {row.decided_reason}</p>}
-      </div>
-      {account?.withdrawal_id === row.id && <section className="mt-5 rounded-sm border border-border bg-background p-4"><h3>Thông tin tài khoản nhận</h3><p className="rounded-md bg-warning-bg p-3 text-warning-text">Thông tin nhạy cảm, mỗi lần xem đều được ghi nhật ký</p>
-        <p role="cell">Ngân hàng: {account.bank_code}</p><p>Số tài khoản: <span className="break-words">{account.account_no}</span></p><p>Tên chủ tài khoản: {account.account_name}</p><p>Số tiền: {formatVnd(account.amount_vnd)}</p><p>Nội dung chuyển khoản: <span className="break-words">{accountNote}</span></p>
+      </div></div>
+      {account?.withdrawal_id === row.id && <div role="row"><div role="cell" aria-colspan={5}><section className="mt-5 rounded-sm border border-border bg-background p-4"><h3>Thông tin tài khoản nhận</h3><p className="rounded-md bg-warning-bg p-3 text-warning-text">Thông tin nhạy cảm, mỗi lần xem đều được ghi nhật ký</p>
+        <p>Ngân hàng: {account.bank_code}</p><p>Số tài khoản: <span className="break-words">{account.account_no}</span></p><p>Tên chủ tài khoản: {account.account_name}</p><p>Số tiền: {formatVnd(account.amount_vnd)}</p><p>Nội dung chuyển khoản: <span className="break-words">{accountNote}</span></p>
         <Button type="button" onClick={clearAccount}>Ẩn</Button>
-      </section>}
+      </section></div></div>}
     </li>)}</ul></div>}
     <div className="flex items-center justify-between gap-3">{hasMore ? <Button type="button" variant="secondary" disabled={loadingMore} onClick={loadMore}>{loadingMore ? "Đang tải…" : "Xem thêm"}</Button> : <span />}{!loading && <p className="m-0 text-body-sm">Hiển thị {rows.length} yêu cầu</p>}</div>
   </section></main>;

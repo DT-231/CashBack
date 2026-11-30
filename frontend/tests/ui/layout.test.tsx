@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), usePathname: () => "/links" }));
+const path = vi.hoisted(() => ({ value: "/links" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), usePathname: () => path.value }));
 vi.mock("@/lib/api-client", () => ({
   ApiError: class ApiError extends Error {
     constructor(public status: number, public code: string, message: string) { super(message); }
@@ -62,7 +63,18 @@ describe("MemberLayout", () => {
     window.dispatchEvent(new Event("cashback:wallet-changed"));
     await waitFor(() => expect(screen.getByRole("link", { name: /Có thể rút/ }).textContent).toContain("90.000"));
     expect(api.wallet).toHaveBeenCalledTimes(2);
+    path.value = "/orders";
     rerender(<MemberLayout><p>x</p></MemberLayout>);
+    await waitFor(() => expect(api.wallet).toHaveBeenCalledTimes(3));
+    path.value = "/links";
+  });
+
+  it("Ví sáng ở /withdraw", async () => {
+    path.value = "/withdraw";
+    render(<MemberLayout><p>x</p></MemberLayout>);
+    await screen.findByText("x");
+    expect(screen.getAllByRole("link", { name: "Ví" }).every((a) => a.getAttribute("aria-current") === "page")).toBe(true);
+    path.value = "/links";
   });
 
   it("menu thành viên không có Rút tiền (vào từ Ví)", async () => {

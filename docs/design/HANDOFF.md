@@ -105,3 +105,7 @@ Các mục T-072…T-076 ghi nhãn "Ưu tiên cao, sẽ làm ngay sau MVP". Chi 
 ## Cập nhật lượt 4
 - Header thành viên có số dư (`/me/wallet`) và menu tài khoản. Admin Tổng quan có "Việc cần xử lý". Rút tiền có đủ trạng thái (Q-84). Seed nghiệm thu dùng sổ cái thật; xem `backend/scripts/seed_ui_review.py`.
 - Quy tắc git (Q-83): chỉ add đúng đường dẫn. `.env.example` đang có thay đổi chưa commit (giá trị thật), PO cần tự xử lý.
+
+## Cập nhật lượt 5
+- Admin (đặc biệt Rút tiền) **chỉ dùng trên máy tính**: bảng lưới 5 cột cố định, chưa có bố cục 390px (Q-86). Menu ⋯ là `<details>` trong luồng nên không bị cắt, nhưng chưa nghiệm thu trực quan ở 390px.
+- Khóa bí mật và biến môi trường: `docs/runbooks/env-and-secrets.md`; tạo `.env` bằng `scripts/init-env.sh`; backend chưa bắt buộc khóa lúc khởi động (T-079).

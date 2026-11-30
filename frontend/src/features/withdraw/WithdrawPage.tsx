@@ -87,7 +87,6 @@ export default function WithdrawPage() {
         if (!alive.current) return;
         if (!authError(cause)) setLoadError(errorMessage(cause));
       }).finally(() => { if (alive.current) setLoading(false); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
   useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, [load]);
 
@@ -113,8 +112,8 @@ export default function WithdrawPage() {
     try {
       const created = await api.requestWithdrawal({ amount_vnd: Number(amount), bank_account_id: Number(selectedAccount) }, idempotencyKey.current);
       idempotencyKey.current = ""; setAmount(""); setSuccess("Đã gửi yêu cầu rút"); setSentId(created?.id ?? null);
+      window.dispatchEvent(new Event(WALLET_CHANGED)); // header tải lại số dư, trước bước tải lịch sử
       await refreshWalletAndHistory();
-      window.dispatchEvent(new Event(WALLET_CHANGED)); // header tải lại số dư
     } catch (cause) {
       if (!authError(cause)) setFormError(errorMessage(cause));
     } finally { submissionLock.current = false; setSubmitting(false); }

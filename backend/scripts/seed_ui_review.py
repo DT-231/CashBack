@@ -107,11 +107,11 @@ def seed():
 
 
 def clean():
+    require_local_and_opt_in(s.database_url or "")
     with engine.begin() as c:
         u = "(SELECT id FROM users WHERE email LIKE :l)"
         o = "(SELECT id FROM shopee_orders WHERE order_sn LIKE 'REVIEW-%')"
         p = {"l": LIKE, "s": SHOP}
-        require_local_and_opt_in(s.database_url or "")
         # Sổ cái chỉ-thêm (trigger chặn xóa). Chỉ ở DB dev cục bộ, tắt trigger trong CHÍNH transaction này để xóa bút toán của user review rồi bật lại.
         c.execute(text("ALTER TABLE wallet_entries DISABLE TRIGGER wallet_entries_no_change"))
         c.execute(text(f"DELETE FROM wallet_entries WHERE user_id IN {u}"), p)

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import { WALLET_CHANGED } from "@/lib/events";
@@ -21,11 +21,12 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
     else { setError(cause instanceof ApiError && cause.status === 0 ? "Không kết nối được máy chủ" : "Không thể tải tài khoản. Vui lòng thử lại."); setReady(true); }
   }); return () => { active = false; }; }, [router]);
   // Số dư header: tải lại khi đổi trang và khi có sự kiện ví đổi (lỗi ví không chặn layout).
-  const refreshBalance = useCallback(() => { api.wallet().then((w) => setBalance(w.available_vnd)).catch(() => {}); }, []);
+  const latest = useRef(0); // chỉ nhận phản hồi của lần gọi mới nhất
+  const refreshBalance = useCallback(() => { const id = ++latest.current; api.wallet().then((w) => { if (id === latest.current) setBalance(w.available_vnd); }).catch(() => {}); }, []);
   useEffect(() => { if (ready && !error) refreshBalance(); }, [ready, error, pathname, refreshBalance]);
   useEffect(() => { window.addEventListener(WALLET_CHANGED, refreshBalance); return () => window.removeEventListener(WALLET_CHANGED, refreshBalance); }, [refreshBalance]);
   async function logout() { try { await api.logout(); } catch { /* Về đăng nhập kể cả khi phiên đã hết hạn. */ } finally { router.replace("/login"); } }
-  const here = (href: string) => (pathname === href ? "page" : undefined);
+  const here = (href: string) => (pathname === href || (href === "/wallet" && pathname === "/withdraw") ? "page" : undefined);
   const nav = [["/", "Trang chủ"], ["/links", "Link của tôi"], ["/orders", "Đơn hàng"], ["/wallet", "Ví"]] as const;
   const tabs = [["/", "Trang chủ", Home], ["/links", "Link", LinkIcon], ["/orders", "Đơn", ReceiptText], ["/wallet", "Ví", Wallet], ["/account", "Tài khoản", User]] as const;
   if (!ready) return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5"><p role="status">Đang tải tài khoản…</p></main>;

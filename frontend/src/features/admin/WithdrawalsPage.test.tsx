@@ -41,7 +41,9 @@ describe("WithdrawalsPage", () => {
     await screen.findByText("Yêu cầu #1");
     expect(mocks.account).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Xem số tài khoản" }));
-    expect(await screen.findByText("123456789012")).toBeTruthy();
+    const accountNo = await screen.findByText("123456789012");
+    expect(accountNo.closest('[role="cell"]')?.getAttribute("aria-colspan")).toBe("5");
+    expect(accountNo.closest('[role="row"]')).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Ẩn" }));
     expect(document.body.textContent).not.toContain("123456789012");
     fireEvent.click(screen.getByRole("button", { name: "Xem số tài khoản" }));
