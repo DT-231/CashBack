@@ -100,3 +100,12 @@ describe("WalletPage", () => {
     expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();
   });
 });
+
+it("mở và đóng giải thích năm trạng thái tiền chờ", async () => {
+  render(<WalletPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "Vì sao tiền đang chờ?" }));
+  expect(screen.getByRole("dialog", { name: "Vì sao tiền đang chờ?" })).toBeTruthy();
+  for (const text of ["Đang chờ:", "Đã xác nhận:", "Có thể rút:", "Đã chi trả:", "Đã hủy:"]) expect(screen.getByText(text)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

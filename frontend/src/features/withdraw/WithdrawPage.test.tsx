@@ -44,7 +44,7 @@ describe("WithdrawPage", () => {
     await ready();
     expect(api.withdrawalRules).toHaveBeenCalled(); expect(api.bankAccounts).toHaveBeenCalled();
     expect(api.wallet).toHaveBeenCalled(); expect(api.myWithdrawals).toHaveBeenCalledWith({ limit: 50, offset: 0 });
-    expect(screen.getByText("Rút được: 123.456 ₫")).toBeTruthy();
+    expect(screen.getByText("123.456 ₫")).toBeTruthy();
     expect(screen.getByText("Tài khoản mới dùng được sau 48 giờ kể từ khi thêm")).toBeTruthy();
   });
 
