@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-vi.mock("@/lib/api-client", () => ({ ApiError: class ApiError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } get isAuth() { return this.status === 401; } }, api: { me: vi.fn(), wallet: vi.fn(), myLinks: vi.fn(), createLink: vi.fn() } }));
+vi.mock("@/lib/api-client", () => ({ ApiError: class ApiError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } get isAuth() { return this.status === 401; } }, api: { me: vi.fn(), wallet: vi.fn(), myLinks: vi.fn(), linkSummary: vi.fn(), createLink: vi.fn() } }));
 import { api, ApiError } from "@/lib/api-client";
 import HomePage from "./HomePage";
-beforeEach(() => { vi.clearAllMocks(); sessionStorage.clear(); });
+beforeEach(() => { vi.clearAllMocks(); sessionStorage.clear(); vi.mocked(api.linkSummary).mockResolvedValue({ total_links: 0, total_clicks: 0 }); });
 afterEach(cleanup);
 it("giữ link khách và mở lời mời đăng ký", async () => {
   vi.mocked(api.me).mockRejectedValue(new ApiError(401, "unauthorized", "", null));
@@ -30,4 +30,31 @@ it("thành viên tạo link được giữ lại và xem trạng thái tiền", 
   await waitFor(() => expect(api.createLink).toHaveBeenCalledWith("https://example.com/item"));
   expect(await screen.findByText("Link chuyển hướng chưa sẵn sàng")).toBeTruthy();
   expect(sessionStorage.getItem("cashback-home-link")).toBeNull();
+});
+
+it("dùng tổng API thay vì hai link gần đây và hiện tổng đã nhận bằng 0", async () => {
+  vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@example.com", role: "member", status: "active" });
+  vi.mocked(api.wallet).mockResolvedValue({ available_vnd: 100, pending_vnd: 20, held_vnd: 1, share_pct: 60, paid_total_vnd: 0 });
+  vi.mocked(api.myLinks).mockResolvedValue([1, 2].map((id) => ({ code: String(id), go_url: null, product: { shop_id: 1, item_id: id, name: `Sản phẩm ${id}` }, created_at: "2026-12-01T03:04:00Z", clicks: 1 })));
+  vi.mocked(api.linkSummary).mockResolvedValue({ total_links: 120, total_clicks: 456 });
+  render(<HomePage />);
+  expect(await screen.findByText("120")).toBeTruthy();
+  expect(screen.getByText("456")).toBeTruthy();
+  expect(screen.getByText("0 ₫")).toBeTruthy();
+  expect(screen.getByText("Tổng đã nhận")).toBeTruthy();
+  expect(screen.getByText("Sản phẩm 1")).toBeTruthy();
+  expect(screen.getByText("Sản phẩm 2")).toBeTruthy();
+  expect(screen.queryByText(/Trong .* link gần nhất/)).toBeNull();
+});
+it("lỗi tổng link không ảnh hưởng số dư và danh sách, ẩn tổng đã nhận khi thiếu", async () => {
+  vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@example.com", role: "member", status: "active" });
+  vi.mocked(api.wallet).mockResolvedValue({ available_vnd: 100, pending_vnd: 20, held_vnd: 0, share_pct: 60 });
+  vi.mocked(api.myLinks).mockResolvedValue([]);
+  vi.mocked(api.linkSummary).mockRejectedValue(new Error("offline"));
+  render(<HomePage />);
+  expect(await screen.findByText("100 ₫")).toBeTruthy();
+  expect(screen.getByText("Link gần đây")).toBeTruthy();
+  expect(screen.queryByText("Link đã tạo")).toBeNull();
+  expect(screen.queryByText("Lượt click")).toBeNull();
+  expect(screen.queryByText("Tổng đã nhận")).toBeNull();
 });

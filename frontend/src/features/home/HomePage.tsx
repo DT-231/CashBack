@@ -9,7 +9,7 @@ import { Alert, BottomSheet, Button, CopyButton, Dialog, EmptyState, MoneyTrack,
 import { ApiError, api } from "@/lib/api-client";
 import { SAVED_LINK } from "@/lib/saved-link";
 import { formatDateTime, formatVnd } from "@/lib/format";
-import type { LinkOut, UserLinkOut, UserOut, WalletOut } from "@/lib/types";
+import type { LinkOut, LinkSummary, UserLinkOut, UserOut, WalletOut } from "@/lib/types";
 
 const steps = ["Dán link Shopee", "Mua qua link của bạn", "Shopee xác nhận đơn", "Rút về ngân hàng"];
 const statuses = [["Đang chờ", "warning"], ["Đã xác nhận", "info"], ["Có thể rút", "success"], ["Đã chi trả", "neutral"], ["Đã hủy / trả hàng", "error"]] as const;
@@ -19,6 +19,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [wallet, setWallet] = useState<WalletOut | null>(null);
   const [links, setLinks] = useState<UserLinkOut[]>([]);
+  const [summary, setSummary] = useState<LinkSummary | null>(null);
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
   const [url, setUrl] = useState("");
@@ -44,8 +45,8 @@ export default function HomePage() {
       setUser(me);
       const retained = sessionStorage.getItem(SAVED_LINK);
       if (retained) { setUrl(retained); setSaved(true); }
-      const [balance, recent] = await Promise.all([api.wallet(), api.myLinks({ limit: 50, offset: 0 })]);
-      if (active) { setWallet(balance); setLinks(recent); }
+      const [balance, recent, totals] = await Promise.all([api.wallet(), api.myLinks({ limit: 50, offset: 0 }), api.linkSummary().catch(() => null)]);
+      if (active) { setWallet(balance); setLinks(recent); setSummary(totals); }
     }).catch((cause: unknown) => {
       if (!active) return;
       if (cause instanceof ApiError && cause.status === 401) { setUser(null); return; }
@@ -64,6 +65,7 @@ export default function HomePage() {
       const result = await api.createLink(url.trim());
       setCreated(result); setUrl(""); setSaved(false); sessionStorage.removeItem(SAVED_LINK);
       try { setLinks(await api.myLinks({ limit: 50, offset: 0 })); } catch { /* Link đã tạo, danh sách sẽ tải lại sau. */ }
+      setSummary(await api.linkSummary().catch(() => null));
     } catch (cause) {
       if (cause instanceof ApiError && cause.isAuth) { sessionStorage.setItem(SAVED_LINK, url.trim()); window.location.assign("/login"); }
       else setFormError(cause instanceof ApiError ? cause.message : "Có lỗi xảy ra. Vui lòng thử lại.");
@@ -76,7 +78,7 @@ export default function HomePage() {
   <main>{loading ? <div role="status" className="mx-auto grid max-w-6xl gap-4 px-5 py-16">Đang tải…<Skeleton height={60} /><Skeleton height={100} /></div> : error && !user ? <section className="mx-auto max-w-6xl px-5 py-16"><Alert>{error}</Alert><Button className="mt-4" onClick={() => setAttempt(attempt + 1)}>Thử lại</Button></section> : user ? <>
     <section className="bg-secondary px-5 py-12 text-on-dark"><div className="mx-auto max-w-6xl"><h1 className="text-h1 font-bold">Chào mừng quay lại</h1><p className="mt-2 text-on-dark-muted">Dán link sản phẩm để bắt đầu nhận hoàn tiền.</p>{field}</div></section>
     <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10">{error && <div><Alert>{error}</Alert><Button className="mt-3" onClick={() => setAttempt(attempt + 1)}>Thử lại</Button></div>}{wallet && <section className="grid gap-5 md:grid-cols-3"><div className="rounded-lg bg-primary p-6 text-on-primary shadow-raised"><p>Có thể rút</p><p className="mt-2 text-h1 font-bold tabular-nums">{formatVnd(wallet.available_vnd)}</p><Link href="/withdraw" className="mt-5 inline-flex rounded-full bg-surface px-6 py-3 font-bold text-primary-text">Rút tiền</Link></div><div className="rounded-lg border border-border bg-surface p-6"><p>Chờ xác nhận</p><p className="mt-2 text-h2 font-bold tabular-nums">{formatVnd(wallet.pending_vnd)}</p><button className="mt-4 cursor-pointer font-semibold text-primary-text" onClick={() => setOverlay("pending")}>Vì sao tiền đang chờ? →</button></div><div className="rounded-lg border border-border bg-surface p-6"><p>Đang chờ chi trả</p><p className="mt-2 text-h2 font-bold tabular-nums">{formatVnd(wallet.held_vnd)}</p><p className="mt-1 text-body-sm text-muted">Đã trừ khỏi số dư có thể rút</p></div></section>}
-    {!error && <><section><h2 className="text-h2 font-bold">Tổng quan của bạn</h2><p className="mt-2 text-muted">Trong {links.length} link gần nhất</p><div className="mt-4 grid gap-4 sm:grid-cols-2"><div className="rounded-lg border border-border bg-surface p-6">Link đã tạo <strong className="block text-h2">{links.length}</strong></div><div className="rounded-lg border border-border bg-surface p-6">Lượt click <strong className="block text-h2">{links.reduce((sum, link) => sum + link.clicks, 0)}</strong></div></div></section><section><div className="flex justify-between gap-4"><h2 className="text-h2 font-bold">Link gần đây</h2><Link href="/links" className="font-semibold text-primary-text">Xem tất cả →</Link></div>{links.length ? <ul className="mt-4 grid gap-3">{links.slice(0, 5).map((link) => <li key={link.code} className="rounded-lg border border-border bg-surface p-4"><strong>{link.product.name || `Sản phẩm ${link.product.item_id}`}</strong><p className="text-body-sm text-muted">{formatDateTime(link.created_at)} · {link.clicks} lượt click</p>{link.go_url && <CopyButton value={link.go_url} />}</li>)}</ul> : <EmptyState title="Bạn chưa tạo link nào">Dán link sản phẩm để bắt đầu.</EmptyState>}</section></>}
+    {!error && <>{(summary || typeof wallet?.paid_total_vnd === "number") && <section><h2 className="text-h2 font-bold">Tổng quan của bạn</h2><div className="mt-4 grid gap-4 sm:grid-cols-2">{summary && <><div className="rounded-lg border border-border bg-surface p-6">Link đã tạo <strong className="block text-h2">{summary.total_links}</strong></div><div className="rounded-lg border border-border bg-surface p-6">Lượt click <strong className="block text-h2">{summary.total_clicks}</strong></div></>}{typeof wallet?.paid_total_vnd === "number" && <div className="rounded-lg border border-border bg-surface p-6">Tổng đã nhận <strong className="block text-h2 tabular-nums">{formatVnd(wallet.paid_total_vnd)}</strong></div>}</div></section>}<section><div className="flex justify-between gap-4"><h2 className="text-h2 font-bold">Link gần đây</h2><Link href="/links" className="font-semibold text-primary-text">Xem tất cả →</Link></div>{links.length ? <ul className="mt-4 grid gap-3">{links.slice(0, 5).map((link) => <li key={link.code} className="rounded-lg border border-border bg-surface p-4"><strong>{link.product.name || `Sản phẩm ${link.product.item_id}`}</strong><p className="text-body-sm text-muted">{formatDateTime(link.created_at)} · {link.clicks} lượt click</p>{link.go_url && <CopyButton value={link.go_url} />}</li>)}</ul> : <EmptyState title="Bạn chưa tạo link nào">Dán link sản phẩm để bắt đầu.</EmptyState>}</section></>}
     <section className="rounded-lg bg-primary-subtle p-6"><h2 className="text-h3 font-bold">Cách hoạt động</h2><p className="mt-2">Tạo link, mua sắm qua link và theo dõi hoàn tiền trong ví.</p><Link href="/#how-it-works" className="mt-3 inline-block font-semibold text-primary-text">Tìm hiểu thêm →</Link></section></div></> : <>
     <section className="bg-secondary px-5 py-16 text-on-dark"><div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2"><div><p className="mb-5 inline-block rounded-full bg-primary px-4 py-2 text-body-sm">Hiện hỗ trợ Shopee</p><h1 className="text-display-xl-m font-extrabold tracking-tight text-on-dark lg:text-display-xl">Nhận lại <span className="text-accent">60%</span> hoa hồng</h1><p className="mt-5 max-w-xl text-body-lg text-on-dark-muted">Dán link sản phẩm Shopee, mua qua link của bạn và theo dõi tiền hoàn trong ví.</p>{field}<a href="#how-it-works" className="mt-6 inline-flex items-center gap-2 font-bold text-on-dark">Cách hoạt động <ArrowRight size={20} /></a><p className="mt-5 flex items-center gap-2 text-on-dark-muted"><Check size={18} /> Theo dõi từng bước hoàn tiền</p></div><div className="relative grid min-h-[360px] place-items-center overflow-hidden" role="img" aria-label="Minh họa: ví nhận hoàn tiền">
         <span aria-hidden="true" className="absolute -right-24 -top-24 size-[420px] rounded-full bg-primary opacity-40" />
