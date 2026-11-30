@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { SyncBanner, Toast } from "./index";
+import { CopyButton, SyncBanner, Toast } from "./index";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe("Toast", () => {
@@ -23,7 +23,7 @@ describe("Toast", () => {
 describe("SyncBanner (S-09)", () => {
   it("hiện trạng thái đang đồng bộ và cũ", () => {
     render(<SyncBanner />); expect(screen.getByRole("status").textContent).toContain("Đang đồng bộ");
-    cleanup(); render(<SyncBanner state="stale" lastSynced="10:00 hôm nay" />); expect(screen.getByRole("status").textContent).toContain("10:00 hôm nay");
+    cleanup(); render(<SyncBanner state="stale" ageHours={5} />); expect(screen.getByRole("status").textContent).toContain("cách đây 5 giờ");
   });
 });
 
@@ -34,5 +34,18 @@ describe("ErrorRetry", () => {
     render(<ErrorRetry onRetry={onRetry}>Không kết nối được máy chủ</ErrorRetry>);
     expect(screen.getByRole("alert").textContent).toBe("Không kết nối được máy chủ");
     fireEvent.click(screen.getByRole("button", { name: "Thử lại" })); expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("CopyButton + Toast", () => {
+  it("sao chép thành công hiện toast Đã sao chép link; lỗi hiện toast lỗi đóng bằng tay", async () => {
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("no"));
+    Object.assign(navigator, { clipboard: { writeText } });
+    render(<CopyButton value="https://x.test/a" />);
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép" }));
+    expect((await screen.findByRole("status")).textContent).toBe("Đã sao chép link"); expect(writeText).toHaveBeenCalledWith("https://x.test/a");
+    cleanup(); render(<CopyButton value="https://x.test/a" />);
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Không sao chép được");
   });
 });

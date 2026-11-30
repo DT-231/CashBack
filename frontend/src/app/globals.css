@@ -24,12 +24,10 @@
   th { font-size: var(--text-body-sm); color: var(--color-muted); font-weight: 600; }
 }
 
-/* Chuyển động giảm (Motion Spec trang 12): bỏ trượt và nhấp nháy, giữ mờ dần tối đa 100 ms. */
+/* Chuyển động giảm (Motion Spec trang 12): bỏ trượt và nhấp nháy, giữ mờ dần tối đa 100 ms. MỘT quy tắc duy nhất, không dùng `*` với !important cho animation (sẽ đè các dòng này). */
 @media (prefers-reduced-motion: reduce) {
   .animate-drop, .animate-slide-up { animation: fade 100ms linear; }
   .animate-fade { animation-duration: 100ms; }
   .animate-shimmer { animation: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

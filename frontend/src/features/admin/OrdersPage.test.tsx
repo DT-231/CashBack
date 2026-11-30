@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { within, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import OrdersPage from "./OrdersPage";
 
 const { adminOrders, replace, router } = vi.hoisted(() => { const replace = vi.fn(); return { adminOrders: vi.fn(), replace, router: { replace } }; });
@@ -36,5 +36,13 @@ describe("OrdersPage", () => {
     const ApiError = (await import("@/lib/api-client")).ApiError; cleanup(); adminOrders.mockRejectedValueOnce(new ApiError(401, "session_expired", "expired", null)); render(<OrdersPage />); await waitFor(() => expect(replace).toHaveBeenCalledWith("/login"));
     cleanup(); replace.mockClear(); adminOrders.mockRejectedValueOnce(new ApiError(403, "mfa_required", "mfa", null)); render(<OrdersPage />); await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin/mfa"));
     cleanup(); adminOrders.mockRejectedValueOnce(new ApiError(0, "network", "network", null)); render(<OrdersPage />); expect((await screen.findByRole("alert")).textContent).toContain("Không kết nối được máy chủ");
+  });
+
+  it("bảng có vai trò table, tiêu đề cột đọc được và mỗi dòng có đủ ô", async () => {
+    adminOrders.mockResolvedValue([order(1)]); render(<OrdersPage />);
+    const table = await screen.findByRole("table", { name: "Danh sách đơn hàng" });
+    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Đơn", "Trạng thái", "Nguồn", "Người dùng", "Hoa hồng của người dùng"]);
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(within(within(table).getAllByRole("row")[1]).getAllByRole("cell")).toHaveLength(5);
   });
 });

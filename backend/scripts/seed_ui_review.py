@@ -1,7 +1,8 @@
 """Dữ liệu CHỈ để nghiệm thu giao diện (ảnh chụp). Mọi dòng mang dấu: email `review-*@example.test`,
 order_sn `REVIEW-*`, shop_id 9999001. `clean` chỉ xóa đúng các dòng đó.
 
-  SEED_PASSWORD=... DATABASE_URL=... BANK_ENC_KEY=... python backend/scripts/seed_ui_review.py seed|clean
+  SEED_PASSWORD=... DATABASE_URL=... BANK_ENC_KEY=... python backend/scripts/seed_ui_review.py seed
+  ALLOW_REVIEW_CLEAN=1 DATABASE_URL=... python backend/scripts/seed_ui_review.py clean   # chỉ DB cục bộ
 
 Số dư ví sinh từ bút toán qua `ledger.post` nên trang Sức khỏe không báo lệch. `clean` xóa cả bút toán review: tắt trigger sổ cái
 trong một transaction, CHỈ với DB cục bộ. `audit_logs` (chỉ-thêm, không FK) giữ lại các dòng đăng nhập của user review.
@@ -10,6 +11,7 @@ import _bootstrap  # noqa: F401
 import json
 import os
 import sys
+from urllib.parse import urlparse
 
 from argon2 import PasswordHasher
 from sqlalchemy import create_engine, text
@@ -22,11 +24,20 @@ REVIEW_TOTP_SECRET = "JBSWY3DPEHPK3PXP"  # chuỗi demo nổi tiếng, không ph
 EMAILS = {"member2": "review-member2@example.test", "admin": "review-admin@example.test", "member": "review-member@example.test", "locked": "review-locked@example.test"}
 SHOP = 9999001
 LIKE = "review-%@example.test"
+LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 
 s = load_settings()
 if not s.database_url:
     raise SystemExit("Thiếu DATABASE_URL")
 engine = create_engine(s.database_url)
+
+
+def require_local_and_opt_in(url: str) -> None:
+    """`clean` tắt trigger sổ cái, nên cần CẢ HAI: host đúng 127.0.0.1/localhost (parse URL, không so chuỗi con) và ALLOW_REVIEW_CLEAN=1."""
+    if urlparse(url).hostname not in LOCAL_HOSTS:
+        raise SystemExit("clean chỉ chạy với DB cục bộ (host 127.0.0.1 hoặc localhost)")
+    if os.environ.get("ALLOW_REVIEW_CLEAN") != "1":
+        raise SystemExit("clean tắt trigger sổ cái: đặt ALLOW_REVIEW_CLEAN=1 để xác nhận")
 
 
 def uid(c, email):
@@ -100,9 +111,7 @@ def clean():
         u = "(SELECT id FROM users WHERE email LIKE :l)"
         o = "(SELECT id FROM shopee_orders WHERE order_sn LIKE 'REVIEW-%')"
         p = {"l": LIKE, "s": SHOP}
-        url = s.database_url or ""
-        if not any(h in url for h in ("@127.0.0.1", "@localhost")):
-            raise SystemExit("clean chỉ chạy với DB cục bộ (127.0.0.1/localhost)")
+        require_local_and_opt_in(s.database_url or "")
         # Sổ cái chỉ-thêm (trigger chặn xóa). Chỉ ở DB dev cục bộ, tắt trigger trong CHÍNH transaction này để xóa bút toán của user review rồi bật lại.
         c.execute(text("ALTER TABLE wallet_entries DISABLE TRIGGER wallet_entries_no_change"))
         c.execute(text(f"DELETE FROM wallet_entries WHERE user_id IN {u}"), p)

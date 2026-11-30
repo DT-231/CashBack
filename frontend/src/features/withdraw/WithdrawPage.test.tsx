@@ -29,7 +29,7 @@ const ready = async () => { render(<WithdrawPage />); await screen.findByText("T
 const submitWithdrawal = () => {
   fireEvent.change(screen.getByLabelText("Tài khoản nhận"), { target: { value: "1" } });
   fireEvent.change(screen.getByLabelText(/^Số tiền/), { target: { value: "70000" } });
-  fireEvent.click(screen.getByRole("button", { name: "Rút tiền" }));
+  fireEvent.click(screen.getByRole("button", { name: "Gửi yêu cầu rút" }));
 };
 
 beforeEach(() => {
@@ -53,7 +53,7 @@ describe("WithdrawPage", () => {
     vi.mocked(api.myWithdrawals).mockResolvedValue([withdrawal(1, "paid")]);
     render(<WithdrawPage />);
     expect(await screen.findByText("Tính năng rút tiền tạm thời tắt")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Rút tiền" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Gửi yêu cầu rút" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByLabelText(/^Số tiền/) as HTMLInputElement).disabled).toBe(true);
     expect(screen.getByText("Lịch sử rút tiền")).toBeTruthy();
   });
@@ -64,11 +64,11 @@ describe("WithdrawPage", () => {
     fireEvent.change(input, { target: { value: "1000" } });
     expect(screen.getByText("Số tiền tối thiểu là 50.000 ₫.")).toBeTruthy();
     expect(input.getAttribute("aria-invalid")).toBe("true");
-    expect((screen.getByRole("button", { name: "Rút tiền" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Gửi yêu cầu rút" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(input, { target: { value: "999999" } });
     expect(screen.getByText("Số tiền vượt quá số dư có thể rút.")).toBeTruthy();
     fireEvent.change(input, { target: { value: "70000" } });
-    expect((screen.getByRole("button", { name: "Rút tiền" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "Gửi yêu cầu rút" }) as HTMLButtonElement).disabled).toBe(false);
   });
   it("đã có yêu cầu mở: banner cảnh báo và khóa nút gửi", async () => {
     vi.mocked(api.myWithdrawals).mockResolvedValue([withdrawal(18, "requested")]);
@@ -77,7 +77,7 @@ describe("WithdrawPage", () => {
     expect(screen.getByText(/Yêu cầu #18 đang chờ duyệt/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Tài khoản nhận"), { target: { value: "1" } });
     fireEvent.change(screen.getByLabelText(/^Số tiền/), { target: { value: "70000" } });
-    expect((screen.getByRole("button", { name: "Rút tiền" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Gửi yêu cầu rút" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("tài khoản chờ 48 giờ: banner thông tin và nhãn Chờ 48 giờ", async () => {
     await ready();
@@ -140,11 +140,11 @@ describe("WithdrawPage", () => {
       .mockRejectedValueOnce(new ApiError(429, "rate_limited", "slow", null));
     await ready(); submitWithdrawal(); await screen.findByText("Không kết nối được máy chủ");
     const firstKey = vi.mocked(api.requestWithdrawal).mock.calls[0][1];
-    fireEvent.click(screen.getByRole("button", { name: "Rút tiền" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gửi yêu cầu rút" }));
     await screen.findByText("Bạn thao tác quá nhanh, vui lòng thử lại sau");
     expect(vi.mocked(api.requestWithdrawal).mock.calls[1][1]).toBe(firstKey);
     fireEvent.change(screen.getByLabelText(/^Số tiền/), { target: { value: "71000" } });
-    fireEvent.click(screen.getByRole("button", { name: "Rút tiền" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gửi yêu cầu rút" }));
     await screen.findByText("Đã gửi yêu cầu rút");
     submitWithdrawal(); await waitFor(() => expect(api.requestWithdrawal).toHaveBeenCalledTimes(4));
     expect(vi.mocked(api.requestWithdrawal).mock.calls[2][1]).not.toBe(firstKey);
@@ -157,7 +157,7 @@ describe("WithdrawPage", () => {
     await ready(); submitWithdrawal(); await screen.findByText("oops");
     const oldKey = vi.mocked(api.requestWithdrawal).mock.calls[0][1];
     fireEvent.change(screen.getByLabelText("Tài khoản nhận"), { target: { value: "2" } });
-    fireEvent.click(screen.getByRole("button", { name: "Rút tiền" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gửi yêu cầu rút" }));
     await screen.findByText("Đã gửi yêu cầu rút");
     expect(vi.mocked(api.requestWithdrawal).mock.calls[1][1]).not.toBe(oldKey);
     expect(vi.mocked(api.requestWithdrawal).mock.calls[1][0].bank_account_id).toBe(2);
@@ -169,7 +169,7 @@ describe("WithdrawPage", () => {
     await ready();
     fireEvent.change(screen.getByLabelText("Tài khoản nhận"), { target: { value: "1" } });
     fireEvent.change(screen.getByLabelText(/^Số tiền/), { target: { value: "70000" } });
-    const button = screen.getByRole("button", { name: "Rút tiền" });
+    const button = screen.getByRole("button", { name: "Gửi yêu cầu rút" });
     fireEvent.click(button); fireEvent.click(button);
     expect(api.requestWithdrawal).toHaveBeenCalledTimes(1);
     finish(withdrawal(2));
@@ -267,5 +267,20 @@ describe("WithdrawPage", () => {
     await screen.findByText("Đã gửi yêu cầu rút");
     await waitFor(() => expect(api.myWithdrawals).toHaveBeenCalledTimes(2));
     expect(screen.getByRole("button", { name: "Xem thêm" })).toBeTruthy();
+  });
+
+  it("gửi thành công phát sự kiện ví đổi để header tải lại số dư", async () => {
+    const seen = vi.fn(); window.addEventListener("cashback:wallet-changed", seen);
+    await ready(); submitWithdrawal();
+    await screen.findByText("Đã gửi yêu cầu rút");
+    expect(seen).toHaveBeenCalledTimes(1); window.removeEventListener("cashback:wallet-changed", seen);
+  });
+  it("Thử lại gọi lại hàm tải của trang (không reload) và hiện form khi tải được", async () => {
+    const reload = vi.fn(); vi.stubGlobal("location", { ...window.location, reload });
+    vi.mocked(api.wallet).mockRejectedValueOnce(new ApiError(0, "network", "network", null));
+    render(<WithdrawPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }));
+    await screen.findByText("Tối thiểu mỗi lần: 50.000 ₫");
+    expect(api.withdrawalRules).toHaveBeenCalledTimes(2); expect(reload).not.toHaveBeenCalled();
   });
 });

@@ -15,6 +15,14 @@ beforeEach(() => { vi.clearAllMocks(); vi.mocked(api.myOrders).mockResolvedValue
 afterEach(cleanup);
 
 describe("OrdersPage", () => {
+  it("Thử lại gọi lại API tải đơn và hiện danh sách, không reload", async () => {
+    vi.mocked(api.myOrders).mockRejectedValueOnce(new ApiError(0, "network", "network", null));
+    render(<OrdersPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }));
+    expect(await screen.findByText("Đơn hàng …1234")).toBeTruthy();
+    expect(api.myOrders).toHaveBeenCalledTimes(2);
+  });
+
   it("hiển thị đơn theo API, gồm mốc mở khóa do backend trả về", async () => {
     render(<OrdersPage />);
     expect(await screen.findByText("Đơn hàng …1234")).toBeTruthy();

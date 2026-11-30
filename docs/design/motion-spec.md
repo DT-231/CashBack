@@ -6,7 +6,7 @@ Easing: vào = ease-out `cubic-bezier(0.2,0,0,1)`; ra = ease-in, nhanh hơn lúc
 | Thành phần | Chuyển động (Figma) | Hiện thực |
 |---|---|---|
 | Button | đổi nền khi hover, co nhẹ khi nhấn, fast | `--default-transition-duration` 120 ms + `active:scale-[.98]` |
-| Toast | trượt xuống và mờ dần (fast); tự ẩn sau 4 s; **lỗi đóng bằng tay** | `Toast` (`animate-drop`); `tone="error"` không tự ẩn, có nút Đóng |
+| Toast | trượt xuống và mờ dần (fast); tự ẩn sau 4 s; **lỗi đóng bằng tay** | `Toast` (`animate-drop`) dùng trong `CopyButton`; `tone="error"` không tự ẩn, có nút Đóng |
 | Dialog | mờ dần vào, scrim mờ dần, base | `animate-fade` 200 ms |
 | Bottom Sheet | trượt từ đáy lên, scrim mờ dần, slow | `animate-slide-up` 320 ms; scrim `animate-fade` |
 | Drawer (desktop) | trượt từ phải vào | chưa có drawer trong MVP |

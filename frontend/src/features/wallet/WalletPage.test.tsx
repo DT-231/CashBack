@@ -20,6 +20,14 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("WalletPage", () => {
+  it("Thử lại gọi lại API tải ví và hiện số dư, không reload", async () => {
+    vi.mocked(api.wallet).mockRejectedValueOnce(new ApiError(0, "network", "network", null));
+    render(<WalletPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }));
+    expect(await screen.findByText("70.000 ₫")).toBeTruthy();
+    expect(api.wallet).toHaveBeenCalledTimes(2);
+  });
+
   it("hiển thị ba số dư, tỷ lệ và nhãn lịch sử từ API", async () => {
     render(<WalletPage />);
     expect(await screen.findByText("24.225 ₫")).toBeTruthy();

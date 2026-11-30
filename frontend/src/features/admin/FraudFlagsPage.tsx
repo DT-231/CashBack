@@ -74,19 +74,19 @@ export default function FraudFlagsPage() {
   return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><header><h1 className="m-0">Cờ gian lận</h1><p className="m-0 text-body">Dấu hiệu bất thường cần xem xét.</p></header>
     <nav aria-label="Lọc trạng thái">{filters.map(([value, label]) => <Button key={value} type="button" className={status === value ? undefined : "secondary"} aria-pressed={status === value} onClick={() => setStatus(value)}>{label}</Button>)}</nav>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
-    {loading ? <p role="status">Đang tải cờ gian lận…</p> : rows.length === 0 ? <p>Không có cờ gian lận.</p> : <div className="overflow-x-auto rounded-lg border border-border bg-surface"><ul className="m-0 min-w-[800px] list-none p-0">
-      <li aria-hidden="true" className="grid grid-cols-[1.4fr_1fr_1.4fr_0.6fr_1.6fr] gap-3 px-4 py-3 text-body-sm font-semibold text-heading"><span>Dấu hiệu</span><span>Trạng thái</span><span>Người dùng</span><span>Điểm</span><span>Thao tác</span></li>
-      {rows.map((row) => <li key={row.id} className="grid grid-cols-[1.4fr_1fr_1.4fr_0.6fr_1.6fr] items-start gap-3 break-words border-t border-border px-4 py-4">
-      <div className="min-w-0 text-body-sm"><p className="m-0 font-semibold text-heading">Luật: {ruleLabels[row.rule] ?? row.rule}</p>
+    {loading ? <p role="status">Đang tải cờ gian lận…</p> : rows.length === 0 ? <p>Không có cờ gian lận.</p> : <div className="overflow-x-auto rounded-lg border border-border bg-surface"><ul role="table" aria-label="Danh sách cờ gian lận" className="m-0 min-w-[800px] list-none p-0">
+      <li role="row" className="grid grid-cols-[1.4fr_1fr_1.4fr_0.6fr_1.6fr] gap-3 px-4 py-3 text-body-sm font-semibold text-heading"><span role="columnheader">Dấu hiệu</span><span role="columnheader">Trạng thái</span><span role="columnheader">Người dùng</span><span role="columnheader">Điểm</span><span role="columnheader">Thao tác</span></li>
+      {rows.map((row) => <li role="row" key={row.id} className="grid grid-cols-[1.4fr_1fr_1.4fr_0.6fr_1.6fr] items-start gap-3 break-words border-t border-border px-4 py-4">
+      <div role="cell" className="min-w-0 text-body-sm"><p className="m-0 font-semibold text-heading">Luật: {ruleLabels[row.rule] ?? row.rule}</p>
         {Object.entries(row.detail ?? {}).map(([key, value]) => <p key={key} className="m-0 text-muted">{detailLabels[key] ?? key}: {String(value)}</p>)}
       <p className="m-0 text-muted">Tạo lúc: {formatDateTime(row.created_at)}</p>
       {row.resolved_at !== null && <p className="m-0 text-muted">Xử lý lúc: {formatDateTime(row.resolved_at)}</p>}
       {row.resolution_note !== null && <p className="m-0 text-muted">Ghi chú: {row.resolution_note}</p>}
       </div>
-      <span><StatusBadge tone={TONE[row.status] ?? "neutral"}>{statusLabels[row.status] ?? row.status}</StatusBadge></span>
-      <div className="min-w-0"><h2 className="m-0 break-words text-body font-semibold">#{row.id} · {row.email}</h2><p className="m-0 text-body-sm text-muted">Người dùng: {row.user_id}</p></div>
-      <span className="tabular-nums">Điểm: {row.score}</span>
-      <div>{row.status === "open" && <form className="grid min-w-52 gap-2 [&_input]:min-h-10" onSubmit={(event: FormEvent) => event.preventDefault()} aria-label={`Xử lý cờ #${row.id}`}>
+      <span role="cell"><StatusBadge tone={TONE[row.status] ?? "neutral"}>{statusLabels[row.status] ?? row.status}</StatusBadge></span>
+      <div role="cell" className="min-w-0"><h2 className="m-0 break-words text-body font-semibold">#{row.id} · {row.email}</h2><p className="m-0 text-body-sm text-muted">Người dùng: {row.user_id}</p></div>
+      <span role="cell" className="tabular-nums">Điểm: {row.score}</span>
+      <div role="cell">{row.status === "open" && <form className="grid min-w-52 gap-2 [&_input]:min-h-10" onSubmit={(event: FormEvent) => event.preventDefault()} aria-label={`Xử lý cờ #${row.id}`}>
         <label className="grid gap-2 font-semibold text-heading" htmlFor={`flag-note-${row.id}`}>Ghi chú (bắt buộc)<input id={`flag-note-${row.id}`} value={notes[row.id] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
         <Button type="button" disabled={busy || (notes[row.id] ?? "").trim().length < 3} onClick={() => void resolve(row, "dismissed")}>Bỏ qua</Button>
         <Button type="button" disabled={busy || (notes[row.id] ?? "").trim().length < 3} onClick={() => void resolve(row, "confirmed")}>Xác nhận gian lận</Button>

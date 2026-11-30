@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { Alert } from "@/components/ui";
+import { Alert, SyncBanner } from "@/components/ui";
 import { ApiError, api } from "@/lib/api-client";
-import type { AdminOverview } from "@/lib/types";
+import type { AdminHealth, AdminOverview } from "@/lib/types";
 import { formatDateTime, formatVnd } from "@/lib/format";
 
 const orderStatuses = [["PENDING", "Đang chờ"], ["COMPLETED", "Hoàn thành"], ["CANCELLED", "Đã hủy"], ["RETURNED", "Đã hoàn trả"]] as const;
@@ -19,6 +19,7 @@ export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [flags, setFlags] = useState<number | null>(null);
+  const [sync, setSync] = useState<AdminHealth["sync"] | null>(null);
   useEffect(() => {
     let active = true;
     setLoading(true); setError("");
@@ -34,10 +35,13 @@ export default function OverviewPage() {
     let active = true;
     // Thẻ "Việc cần xử lý": lỗi lấy cờ gian lận không chặn trang (hiện "—").
     Promise.resolve().then(() => api.adminFraudFlags({ status: "open", limit: 100 })).then((rows) => { if (active) setFlags(rows.length); }).catch(() => {});
+    // Cảnh báo đồng bộ (Figma A-02): lấy từ health admin; lỗi lấy health thì không hiện banner.
+    Promise.resolve().then(() => api.adminHealth()).then((h) => { if (active) setSync(h.sync); }).catch(() => {});
     return () => { active = false; };
   }, []);
   return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><header><h1 className="m-0">Tổng quan</h1><p className="m-0 text-body">Tình hình hệ thống và số liệu chính.</p></header>
     <label className="grid gap-2 font-semibold text-heading" htmlFor="overview-days">Khoảng ngày<select id="overview-days" value={days} onChange={(event) => setDays(Number(event.target.value))}>{[7, 30, 90, 365].map((value) => <option key={value} value={value}>{value} ngày</option>)}</select></label>
+    {sync && (sync.status === "warn" || sync.status === "down") && <SyncBanner state="stale" ageHours={sync.age_hours} />}
     {error && <Alert>{error}</Alert>}{loading && <p role="status">Đang tải tổng quan…</p>}
     {data && <>
       <section aria-label="Việc cần xử lý" className="grid gap-4 rounded-lg border-2 border-primary bg-surface p-5">

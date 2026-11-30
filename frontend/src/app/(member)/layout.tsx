@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
+import { WALLET_CHANGED } from "@/lib/events";
 import { Logo } from "@/components/Logo";
 import { AccountMenu } from "@/components/AccountMenu";
 import { Home, Link as LinkIcon, ReceiptText, User, Wallet } from "lucide-react";
@@ -14,14 +15,18 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [balance, setBalance] = useState<number | null>(null);
-  useEffect(() => { let active = true; api.me().then((me) => { if (!active) return; setEmail(me.email); setReady(true); api.wallet().then((w) => { if (active) setBalance(w.available_vnd); }).catch(() => {}); }).catch((cause) => {
+  useEffect(() => { let active = true; api.me().then((me) => { if (!active) return; setEmail(me.email); setReady(true); }).catch((cause) => {
     if (!active) return;
     if (cause instanceof ApiError && cause.isAuth) router.replace("/login");
     else { setError(cause instanceof ApiError && cause.status === 0 ? "Không kết nối được máy chủ" : "Không thể tải tài khoản. Vui lòng thử lại."); setReady(true); }
   }); return () => { active = false; }; }, [router]);
+  // Số dư header: tải lại khi đổi trang và khi có sự kiện ví đổi (lỗi ví không chặn layout).
+  const refreshBalance = useCallback(() => { api.wallet().then((w) => setBalance(w.available_vnd)).catch(() => {}); }, []);
+  useEffect(() => { if (ready && !error) refreshBalance(); }, [ready, error, pathname, refreshBalance]);
+  useEffect(() => { window.addEventListener(WALLET_CHANGED, refreshBalance); return () => window.removeEventListener(WALLET_CHANGED, refreshBalance); }, [refreshBalance]);
   async function logout() { try { await api.logout(); } catch { /* Về đăng nhập kể cả khi phiên đã hết hạn. */ } finally { router.replace("/login"); } }
   const here = (href: string) => (pathname === href ? "page" : undefined);
-  const nav = [["/", "Trang chủ"], ["/links", "Link của tôi"], ["/orders", "Đơn hàng"], ["/wallet", "Ví"], ["/withdraw", "Rút tiền"]] as const;
+  const nav = [["/", "Trang chủ"], ["/links", "Link của tôi"], ["/orders", "Đơn hàng"], ["/wallet", "Ví"]] as const;
   const tabs = [["/", "Trang chủ", Home], ["/links", "Link", LinkIcon], ["/orders", "Đơn", ReceiptText], ["/wallet", "Ví", Wallet], ["/account", "Tài khoản", User]] as const;
   if (!ready) return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5"><p role="status">Đang tải tài khoản…</p></main>;
   return <><header className="flex min-h-16 items-center justify-between gap-4 border-b border-border bg-surface px-4 md:px-6">

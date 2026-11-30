@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import type { BankAccountOut, WalletOut, WithdrawalOut, WithdrawalRules } from "@/lib/types";
 import { formatDateTime, formatVnd } from "@/lib/format";
+import { WALLET_CHANGED } from "@/lib/events";
 import { Alert, Button, ErrorRetry, Skeleton, StatusBadge, TextField, type BadgeTone } from "@/components/ui";
 import { Info, TriangleAlert, CircleCheck } from "lucide-react";
 
@@ -74,18 +75,21 @@ export default function WithdrawPage() {
     setHasMore(first.length === LIMIT);
   }
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([api.withdrawalRules(), api.bankAccounts(), api.wallet(), api.myWithdrawals({ limit: LIMIT, offset: 0 })])
+  // Tải dữ liệu trang. Gọi lại được (nút Thử lại) và KHÔNG đụng tới ô đã nhập (amount, tài khoản chọn).
+  const alive = useRef(true);
+  const load = useCallback(() => {
+    setLoadError("");
+    return Promise.all([api.withdrawalRules(), api.bankAccounts(), api.wallet(), api.myWithdrawals({ limit: LIMIT, offset: 0 })])
       .then(([nextRules, nextAccounts, nextWallet, first]) => {
-        if (!active) return;
+        if (!alive.current) return;
         setRules(nextRules); setAccounts(nextAccounts); setWallet(nextWallet); setWithdrawals(first); setHasMore(first.length === LIMIT);
       }).catch((cause: unknown) => {
-        if (!active) return;
+        if (!alive.current) return;
         if (!authError(cause)) setLoadError(errorMessage(cause));
-      }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      }).finally(() => { if (alive.current) setLoading(false); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
+  useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, [load]);
 
   async function addAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -110,6 +114,7 @@ export default function WithdrawPage() {
       const created = await api.requestWithdrawal({ amount_vnd: Number(amount), bank_account_id: Number(selectedAccount) }, idempotencyKey.current);
       idempotencyKey.current = ""; setAmount(""); setSuccess("Đã gửi yêu cầu rút"); setSentId(created?.id ?? null);
       await refreshWalletAndHistory();
+      window.dispatchEvent(new Event(WALLET_CHANGED)); // header tải lại số dư
     } catch (cause) {
       if (!authError(cause)) setFormError(errorMessage(cause));
     } finally { submissionLock.current = false; setSubmitting(false); }
@@ -136,7 +141,7 @@ export default function WithdrawPage() {
   const cannotSubmit = submitting || disabled || !!openRequest || !typed || !!amountError || !selectedAccount;
   return <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-10 md:px-8 md:py-16">
     <header><h1 className="text-h2 font-bold text-heading">Rút tiền</h1><p className="text-body">Gửi yêu cầu rút về tài khoản ngân hàng của bạn.</p></header>
-    {loadError && <ErrorRetry onRetry={() => window.location.reload()}>{loadError}</ErrorRetry>}
+    {loadError && <ErrorRetry onRetry={() => void load()}>{loadError}</ErrorRetry>}
     {disabled && <Banner tone="warning" title="Tính năng rút tiền tạm thời tắt">Bạn vẫn xem được số dư và lịch sử. Vui lòng quay lại sau.</Banner>}
     {!disabled && openRequest && <Banner tone="warning" title="Bạn đang có một yêu cầu rút chưa hoàn tất">Yêu cầu #{openRequest.id} {(statusLabels[openRequest.status] ?? openRequest.status).toLowerCase()}. Bạn có thể gửi yêu cầu mới sau khi yêu cầu này hoàn tất.</Banner>}
     {!disabled && waiting.length > 0 && <Banner tone="info" title={`Tài khoản mới dùng được sau ${rules?.bank_change_cooldown_hours ?? 48} giờ`}>Bạn có thể chọn tài khoản khác hoặc chờ tài khoản này sẵn sàng.</Banner>}
@@ -151,7 +156,7 @@ export default function WithdrawPage() {
               <option value="">Chọn tài khoản</option>{accounts.filter((account) => account.usable_now).map((account) => <option key={account.id} value={account.id}>{account.bank_code} · •••• {account.last4}</option>)}
             </select></label>
             {formError && <Alert>{formError}</Alert>}
-            <Button type="submit" block disabled={cannotSubmit} aria-busy={submitting || undefined}>{submitting ? "Đang gửi…" : "Rút tiền"}</Button>
+            <Button type="submit" block disabled={cannotSubmit} aria-busy={submitting || undefined}>{submitting ? "Đang gửi…" : "Gửi yêu cầu rút"}</Button>
           </form>
           <div className="grid gap-2 border-t border-border pt-4"><h2 className="m-0 text-h3 font-bold text-heading">Tài khoản ngân hàng</h2>
             <p className="m-0 text-body-sm text-muted">Tài khoản mới dùng được sau {rules.bank_change_cooldown_hours} giờ kể từ khi thêm</p>

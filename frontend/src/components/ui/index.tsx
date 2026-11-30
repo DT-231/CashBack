@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger" | "danger-ghost" | "on-dark";
@@ -42,8 +42,10 @@ export function Alert({ children, tone = "error" }: { children: ReactNode; tone?
 }
 
 export function CopyButton({ value, variant = "secondary", size = "sm" }: { value: string; variant?: ButtonProps["variant"]; size?: ButtonProps["size"] }) {
-  const [copied, setCopied] = useState(false);
-  return <Button type="button" variant={variant} size={size} onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied(true); } catch { setCopied(false); } }}><span key={String(copied)} className="animate-fade">{copied ? "Đã sao chép" : "Sao chép"}</span></Button>;
+  const [copied, setCopied] = useState<"ok" | "fail" | null>(null);
+  const close = useCallback(() => setCopied(null), []);
+  return <><Button type="button" variant={variant} size={size} onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied("ok"); } catch { setCopied("fail"); } }}><span key={String(copied)} className="animate-fade">{copied === "ok" ? "Đã sao chép" : "Sao chép"}</span></Button>
+    {copied && <Toast tone={copied === "ok" ? "success" : "error"} onClose={close}>{copied === "ok" ? "Đã sao chép link" : "Không sao chép được, hãy chép thủ công"}</Toast>}</>;
 }
 
 /** Màu theo Q-42/Q-47: nền nhạt + chấm 6px. */
@@ -113,8 +115,8 @@ export function Toast({ children, ms = 4000, onClose, tone = "success" }: { chil
 }
 
 /** S-09: banner đồng bộ. `stale` khi dữ liệu chưa mới; mặc định đang đồng bộ. */
-export function SyncBanner({ state = "syncing", lastSynced }: { state?: "syncing" | "stale"; lastSynced?: string }) {
-  return <Alert tone={state === "stale" ? "warning" : "info"}>{state === "stale" ? `Dữ liệu đơn hàng chưa được cập nhật${lastSynced ? ` từ ${lastSynced}` : ""}. Chúng tôi đang thử lại.` : "Đang đồng bộ đơn hàng từ Shopee. Số liệu có thể thay đổi trong vài phút."}</Alert>;
+export function SyncBanner({ state = "syncing", ageHours }: { state?: "syncing" | "stale"; ageHours?: number }) {
+  return <Alert tone={state === "stale" ? "warning" : "info"}>{state === "stale" ? `Đồng bộ đơn hàng đang chậm${ageHours !== undefined ? ` (lần cuối cách đây ${ageHours} giờ)` : ""}. Số liệu có thể chưa mới.` : "Đang đồng bộ đơn hàng từ Shopee. Số liệu có thể thay đổi trong vài phút."}</Alert>;
 }
 
 /** Lỗi tải/mất mạng kèm nút "Thử lại" (Figma: trạng thái Lỗi tải / Mất mạng). */

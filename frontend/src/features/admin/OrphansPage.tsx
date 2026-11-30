@@ -83,22 +83,22 @@ export default function OrphansPage() {
 
   return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><header><h1 className="m-0">Đơn mồ côi</h1><p className="m-0 text-body">Đơn chưa gắn người dùng, cần gán thủ công.</p></header>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
-    {loading ? <p role="status">Đang tải đơn mồ côi…</p> : rows.length === 0 ? <p>Không có đơn mồ côi.</p> : <div className="overflow-x-auto rounded-lg border border-border bg-surface"><ul className="m-0 min-w-[760px] list-none p-0">
-      <li aria-hidden="true" className="grid grid-cols-[1.4fr_1fr_1fr_1fr_1.6fr] gap-3 px-4 py-3 text-body-sm font-semibold text-heading"><span>Đơn</span><span>Trạng thái</span><span>Ngày mua</span><span className="text-right">Hoa hồng</span><span>Thao tác</span></li>
-      {rows.map((row) => <li key={row.id} className="grid grid-cols-[1.4fr_1fr_1fr_1fr_1.6fr] items-start gap-3 break-words border-t border-border px-4 py-4">
-      <div className="min-w-0"><h2 className="m-0 text-body font-semibold">#{row.id} · {row.order_sn}</h2><p className="m-0 text-body-sm text-muted">Lý do mồ côi: {row.reason}</p></div>
-      <span><StatusBadge tone={TONE[row.status] ?? "neutral"}>{statusLabels[row.status] ?? row.status}</StatusBadge></span>
-      <span className="text-body-sm">{row.purchase_time !== null ? formatDateTime(row.purchase_time) : "—"}</span>
-      <span className="text-right font-semibold tabular-nums text-heading">{formatVnd(row.commission_vnd)}</span>
-      <form className="grid min-w-52 gap-2 [&_input]:min-h-10" onSubmit={(event) => submit(event, row)} aria-label={`Gán đơn #${row.id}`}>
+    {loading ? <p role="status">Đang tải đơn mồ côi…</p> : rows.length === 0 ? <p>Không có đơn mồ côi.</p> : <div className="overflow-x-auto rounded-lg border border-border bg-surface"><ul role="table" aria-label="Danh sách đơn mồ côi" className="m-0 min-w-[760px] list-none p-0">
+      <li role="row" className="grid grid-cols-[1.4fr_1fr_1fr_1fr_1.6fr] gap-3 px-4 py-3 text-body-sm font-semibold text-heading"><span role="columnheader">Đơn</span><span role="columnheader">Trạng thái</span><span role="columnheader">Ngày mua</span><span role="columnheader" className="text-right">Hoa hồng</span><span role="columnheader">Thao tác</span></li>
+      {rows.map((row) => <li role="row" key={row.id} className="grid grid-cols-[1.4fr_1fr_1fr_1fr_1.6fr] items-start gap-3 break-words border-t border-border px-4 py-4">
+      <div role="cell" className="min-w-0"><h2 className="m-0 text-body font-semibold">#{row.id} · {row.order_sn}</h2><p className="m-0 text-body-sm text-muted">Lý do mồ côi: {row.reason}</p></div>
+      <span role="cell"><StatusBadge tone={TONE[row.status] ?? "neutral"}>{statusLabels[row.status] ?? row.status}</StatusBadge></span>
+      <span role="cell" className="text-body-sm">{row.purchase_time !== null ? formatDateTime(row.purchase_time) : "—"}</span>
+      <span role="cell" className="text-right font-semibold tabular-nums text-heading">{formatVnd(row.commission_vnd)}</span>
+      <div role="cell"><form className="grid min-w-52 gap-2 [&_input]:min-h-10" onSubmit={(event) => submit(event, row)} aria-label={`Gán đơn #${row.id}`}>
         <label className="grid gap-2 font-semibold text-heading" htmlFor={`orphan-user-${row.id}`}>ID người dùng<input id={`orphan-user-${row.id}`} inputMode="numeric" value={userIds[row.id] ?? ""} onChange={(event) => setUserIds((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
         <label className="grid gap-2 font-semibold text-heading" htmlFor={`orphan-reason-${row.id}`}>Lý do<input id={`orphan-reason-${row.id}`} value={reasons[row.id] ?? ""} onChange={(event) => setReasons((current) => ({ ...current, [row.id]: event.target.value }))} /></label>
         <Button type="submit" disabled={busy || !validUserId(userIds[row.id] ?? "") || (reasons[row.id] ?? "").trim().length < 3}>{busy ? "Đang gán…" : "Gán"}</Button>
-      </form>
-      {confirmId === row.id && <div className="col-span-full grid justify-items-start gap-2.5 rounded-sm border border-border bg-background p-4" role="group" aria-label="Xác nhận gán">
+      </form></div>
+      {confirmId === row.id && <div role="cell" className="col-span-full"><div className="grid justify-items-start gap-2.5 rounded-sm border border-border bg-background p-4" role="group" aria-label="Xác nhận gán">
         <p>Gán đơn #{row.id} cho người dùng {Number(userIds[row.id])}? Người này sẽ nhận hoàn tiền của đơn.</p>
         <Button type="button" disabled={busy} onClick={() => void assign(row)}>Xác nhận gán</Button><Button type="button" className="secondary" disabled={busy} onClick={() => setConfirmId(null)}>Hủy</Button>
-      </div>}
+      </div></div>}
     </li>)}</ul></div>}
     {hasMore && <Button type="button" disabled={loadingMore} onClick={() => void loadMore()}>{loadingMore ? "Đang tải…" : "Xem thêm"}</Button>}
   </section></main>;

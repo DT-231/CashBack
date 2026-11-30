@@ -41,8 +41,10 @@ export default function OrdersPage() {
     return () => media.removeEventListener("change", update);
   }, []);
 
+  const [attempt, setAttempt] = useState(0); // Thử lại = chạy lại effect tải, không reload trang
   useEffect(() => {
     let active = true;
+    setError(""); setLoaded(false);
     api.myOrders({ limit: LIMIT, offset: 0 }).then((first) => {
       if (!active) return;
       setOrders(first);
@@ -53,7 +55,7 @@ export default function OrdersPage() {
       setError(cause instanceof ApiError && cause.status === 0 ? "Không kết nối được máy chủ" : "Không thể tải đơn hàng. Vui lòng thử lại.");
     }).finally(() => { if (active) setLoaded(true); });
     return () => { active = false; };
-  }, [router]);
+  }, [router, attempt]);
 
   async function loadMore() {
     if (loadingMore) return;
@@ -74,7 +76,7 @@ export default function OrdersPage() {
   const Overlay = mobile ? BottomSheet : Dialog;
   return <main className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8 text-body sm:px-6 sm:py-12"><section className="grid gap-5"><div><h1 className="text-h2 font-bold text-heading">Đơn hàng</h1><p>Theo dõi trạng thái hoàn tiền của từng đơn.</p></div>
     <div className="flex flex-wrap gap-2" aria-label="Lọc đơn hàng">{["Tất cả", "Đang chờ", "Đã xác nhận", "Có thể rút", "Đã hủy / trả hàng"].map((label) => <button key={label} type="button" aria-pressed={filter === label} onClick={() => setFilter(label)} className={`rounded-full border px-4 py-2 text-body-sm font-semibold ${filter === label ? "border-primary bg-primary-subtle text-primary-text" : "border-border bg-surface text-body"}`}>{label}</button>)}</div>
-    {error && <ErrorRetry onRetry={() => window.location.reload()}>{error}</ErrorRetry>}
+    {error && <ErrorRetry onRetry={() => setAttempt((n) => n + 1)}>{error}</ErrorRetry>}
     {!loaded && <div role="status">Đang tải đơn hàng… <Skeleton /></div>}
     {loaded && orders.length === 0 && !error && <EmptyState title="Bạn chưa có đơn hàng nào." />}
     {loaded && orders.length > 0 && visible.length === 0 && <EmptyState title="Không có đơn hàng phù hợp." />}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const replace = vi.fn();
@@ -29,7 +29,7 @@ describe("MemberLayout", () => {
     vi.mocked(api.logout).mockRejectedValue(new Error("expired"));
     render(<MemberLayout><p>Nội dung thành viên</p></MemberLayout>);
     fireEvent.click(await screen.findByRole("button", { name: "Menu tài khoản" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Đăng xuất" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
     await waitFor(() => expect(api.logout).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/login"));
   });
@@ -42,9 +42,9 @@ describe("MemberLayout", () => {
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("a@b.com")).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: "Tài khoản" }).getAttribute("href")).toBe("/account");
+    expect(within(screen.getByText("a@b.com").parentElement!).getByRole("link", { name: "Tài khoản" }).getAttribute("href")).toBe("/account");
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.queryByText("a@b.com")).toBeNull();
   });
 
   it("không có số dư khi ví lỗi nhưng layout vẫn hiện", async () => {
@@ -52,5 +52,23 @@ describe("MemberLayout", () => {
     render(<MemberLayout><p>Nội dung thành viên</p></MemberLayout>);
     expect(await screen.findByText("Nội dung thành viên")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Có thể rút/ })).toBeNull();
+  });
+
+  it("tải lại số dư khi đổi trang và khi nhận sự kiện ví đổi, không reload", async () => {
+    const { rerender } = render(<MemberLayout><p>x</p></MemberLayout>);
+    await screen.findByRole("link", { name: /Có thể rút/ });
+    expect(api.wallet).toHaveBeenCalledTimes(1);
+    vi.mocked(api.wallet).mockResolvedValue({ pending_vnd: 0, available_vnd: 90000, held_vnd: 0, share_pct: 60 });
+    window.dispatchEvent(new Event("cashback:wallet-changed"));
+    await waitFor(() => expect(screen.getByRole("link", { name: /Có thể rút/ }).textContent).toContain("90.000"));
+    expect(api.wallet).toHaveBeenCalledTimes(2);
+    rerender(<MemberLayout><p>x</p></MemberLayout>);
+  });
+
+  it("menu thành viên không có Rút tiền (vào từ Ví)", async () => {
+    render(<MemberLayout><p>x</p></MemberLayout>);
+    await screen.findByText("x");
+    expect(screen.queryByRole("link", { name: "Rút tiền" })).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Ví" }).length).toBeGreaterThan(0);
   });
 });

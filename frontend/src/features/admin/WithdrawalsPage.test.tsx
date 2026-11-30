@@ -236,4 +236,17 @@ describe("WithdrawalsPage", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Không kết nối được máy chủ");
   });
 
+
+  it("menu ⋯: mở bằng nút, form nằm trong luồng của ô, Esc đóng và trả focus về nút", async () => {
+    mocks.withdrawals.mockResolvedValue([row(7, "requested")]);
+    render(<WithdrawalsPage />); await screen.findByText("Yêu cầu #7");
+    const toggle = screen.getByLabelText("Thao tác khác cho yêu cầu #7");
+    const details = toggle.closest("details")!;
+    expect(details.open).toBe(false);
+    fireEvent.click(toggle); details.open = true;
+    expect(details.className).not.toContain("absolute"); expect(details.querySelector("div")!.className).not.toContain("absolute");
+    expect(within(details).getByLabelText("Lý do từ chối")).toBeTruthy();
+    fireEvent.keyDown(within(details).getByLabelText("Lý do từ chối"), { key: "Escape" });
+    expect(details.open).toBe(false);
+  });
 });

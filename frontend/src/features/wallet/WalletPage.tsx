@@ -36,9 +36,11 @@ export default function WalletPage() {
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
   const [entriesError, setEntriesError] = useState("");
+  const [attempt, setAttempt] = useState(0); // Thử lại = chạy lại effect tải, không reload trang
 
   useEffect(() => {
     let active = true;
+    setError(""); setLoading(true);
     Promise.all([api.wallet(), api.walletEntries({ limit: LIMIT, offset: 0 })]).then(([summary, first]) => {
       if (!active) return;
       setWallet(summary);
@@ -50,7 +52,7 @@ export default function WalletPage() {
       setError(cause instanceof ApiError && cause.status === 0 ? "Không kết nối được máy chủ" : "Không thể tải thông tin ví. Vui lòng thử lại.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [router]);
+  }, [router, attempt]);
 
   async function loadMore() {
     if (loadingMore) return;
@@ -69,7 +71,7 @@ export default function WalletPage() {
   const explanation = <ul className="grid gap-3 text-body-sm text-body"><li><strong>Đang chờ:</strong> Đơn hàng đang được xác nhận.</li><li><strong>Đã xác nhận:</strong> Đơn đã hoàn tất và đang trong thời gian giữ.</li><li><strong>Có thể rút:</strong> Tiền đã sẵn sàng để rút.</li><li><strong>Đã chi trả:</strong> Tiền đã được chuyển.</li><li><strong>Đã hủy:</strong> Đơn không đủ điều kiện hoàn tiền.</li></ul>;
   return <main className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 md:px-8 md:py-16">
     <header><h1 className="text-h2 font-bold text-heading">Ví</h1><p className="text-body">Số dư và lịch sử giao dịch của bạn.</p></header>
-    {error && <ErrorRetry onRetry={() => window.location.reload()}>{error}</ErrorRetry>}
+    {error && <ErrorRetry onRetry={() => setAttempt((n) => n + 1)}>{error}</ErrorRetry>}
     {(wallet || loading) && <div className="grid gap-4 md:grid-cols-2">
       <section className="flex min-h-64 flex-col justify-center gap-4 rounded-lg bg-primary p-6 text-on-primary shadow-raised">
         <p>Có thể rút</p><p className="text-h1 font-bold tabular-nums">{loading ? <Skeleton width={180} height={40} /> : formatVnd(wallet!.available_vnd)}</p>
@@ -83,7 +85,7 @@ export default function WalletPage() {
     </div>}
     {mobile ? <BottomSheet open={helpOpen} title="Vì sao tiền đang chờ?" onClose={() => setHelpOpen(false)}>{explanation}</BottomSheet> : <Dialog open={helpOpen} title="Vì sao tiền đang chờ?" onClose={() => setHelpOpen(false)}>{explanation}</Dialog>}
     <section className="grid gap-4"><h2 className="text-h3 font-bold text-heading">Lịch sử ví</h2>
-      {entriesError && <ErrorRetry onRetry={() => window.location.reload()}>{entriesError}</ErrorRetry>}
+      {entriesError && <ErrorRetry onRetry={() => void loadMore()}>{entriesError}</ErrorRetry>}
       {loading && <p role="status">Đang tải ví… <Skeleton width={200} /></p>}
       {entries.length === 0 && !loading && !entriesError ? <p>Chưa có giao dịch nào.</p> : null}
       {entries.length > 0 && <ul className="grid gap-2">{entries.map((entry) => <li key={entry.id} className="grid gap-2 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2">
