@@ -30,7 +30,7 @@ describe("SessionPage", () => {
   it("renders cookie presence, all known labels, unknown values, dates, and null dates safely", async () => {
     for (const [key, label] of [["unknown", "Chưa rõ"], ["healthy", "Hoạt động tốt"], ["degraded", "Có vấn đề"], ["expired", "Hết hạn"], ["blocked", "Bị chặn"], ["future", "future"]]) {
       cleanup(); adminShopeeSessionStatus.mockResolvedValueOnce(session(key)); render(<SessionPage />);
-      expect(await screen.findByText(`Trạng thái: ${label}`)).toBeTruthy();
+      expect(await screen.findByText(label)).toBeTruthy();
     }
     cleanup(); adminShopeeSessionStatus.mockResolvedValueOnce(session("unknown", false, false)); render(<SessionPage />);
     expect(await screen.findByText("Chưa có cookie")).toBeTruthy();
@@ -87,10 +87,10 @@ describe("SessionPage", () => {
   it("reloads the status after saving so the page shows the new state", async () => {
     adminShopeeSessionStatus.mockResolvedValueOnce(session("blocked", true)).mockResolvedValueOnce(session("healthy", true));
     render(<SessionPage />);
-    await screen.findByText("Trạng thái: Bị chặn");
+    await screen.findByText("Bị chặn");
     fireEvent.change(screen.getByLabelText("Dán cookie mới"), { target: { value: "a=b; c=d" } });
     fireEvent.click(screen.getByRole("button", { name: "Lưu cookie" }));
-    await screen.findByText("Trạng thái: Hoạt động tốt");
+    await screen.findByText("Hoạt động tốt");
     expect(adminShopeeSessionStatus).toHaveBeenCalledTimes(2);
   });
 
