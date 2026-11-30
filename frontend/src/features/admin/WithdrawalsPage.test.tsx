@@ -23,12 +23,12 @@ describe("WithdrawalsPage", () => {
   it("truyền bộ lọc và hiển thị đủ nhãn/trạng thái, ẩn trường null và transfer_note nguyên văn", async () => {
     mocks.withdrawals.mockResolvedValueOnce([row(1, "requested", { transfer_note: "CASHBACK W1 / nguyên văn" }), row(2, "approved"), row(3, "rejected", { decided_reason: null }), row(4, "processing"), row(5, "paid", { provider_ref: null }), row(6, "failed")]);
     render(<WithdrawalsPage />);
-    expect(await screen.findByText((_content, element) => element?.tagName === "P" && element.textContent?.endsWith("Đang chờ duyệt") === true)).toBeTruthy();
-    for (const text of ["Đã duyệt", "Bị từ chối", "Đang xử lý", "Đã chi trả", "Chuyển khoản lỗi"]) expect(screen.getByText((_content, element) => element?.tagName === "P" && element.textContent?.endsWith(text) === true)).toBeTruthy();
+    expect(await screen.findByText("Đang chờ duyệt", { selector: "span" })).toBeTruthy();
+    for (const text of ["Đã duyệt", "Bị từ chối", "Đang xử lý", "Đã chi trả", "Chuyển khoản lỗi"]) expect(screen.getByText(text, { selector: "span" })).toBeTruthy();
     expect(screen.getByText("CASHBACK W1 / nguyên văn")).toBeTruthy();
     expect(document.body.textContent).not.toContain("Mã giao dịch:"); expect(document.body.textContent).not.toContain("Lý do:");
     expect(screen.queryByRole("button", { name: "Xem thêm" })).toBeNull();            // lần tải đầu < 50 dòng: không có "Xem thêm"
-    const requested = screen.getByText("Yêu cầu #1").parentElement!;
+    const requested = screen.getByText("Yêu cầu #1").closest("li")!;
     expect(within(requested).getByRole("button", { name: "Duyệt" })).toBeTruthy();
     for (const id of [3, 4, 5, 6]) expect(within(screen.getByText(`Yêu cầu #${id}`).parentElement!).queryByRole("button")).toBeNull();
     fireEvent.change(screen.getByLabelText("Lọc trạng thái"), { target: { value: "approved" } });
@@ -87,11 +87,11 @@ describe("WithdrawalsPage", () => {
   it("gửi đúng id và lý do khi từ chối hoặc báo chuyển khoản lỗi", async () => {
     mocks.withdrawals.mockResolvedValue([row(9, "requested"), row(10, "approved")]);
     render(<WithdrawalsPage />); await screen.findByText("Yêu cầu #10");
-    const requested = within(screen.getByText("Yêu cầu #9").parentElement!);
+    const requested = within(screen.getByText("Yêu cầu #9").closest("li")!);
     fireEvent.change(requested.getByLabelText("Lý do từ chối"), { target: { value: "Sai thông tin" } });
     fireEvent.click(requested.getByRole("button", { name: "Từ chối" }));
     await waitFor(() => expect(mocks.reject).toHaveBeenCalledWith(9, "Sai thông tin"));
-    const approved = within(screen.getByText("Yêu cầu #10").parentElement!);
+    const approved = within(screen.getByText("Yêu cầu #10").closest("li")!);
     fireEvent.change(approved.getByLabelText("Lý do chuyển khoản lỗi"), { target: { value: "Ngân hàng từ chối" } });
     fireEvent.click(approved.getByRole("button", { name: "Chuyển khoản lỗi" }));
     await waitFor(() => expect(mocks.fail).toHaveBeenCalledWith(10, "Ngân hàng từ chối"));
@@ -150,15 +150,15 @@ describe("WithdrawalsPage", () => {
     mocks.account.mockResolvedValue({ ...fullAccount, withdrawal_id: 1 });
     render(<WithdrawalsPage />);
     await screen.findByText("Yêu cầu #2");
-    const first = within(screen.getByText("Yêu cầu #1").parentElement!);
+    const first = within(screen.getByText("Yêu cầu #1").closest("li")!);
     const reveal = first.getByRole("button", { name: "Xem số tài khoản" });
     fireEvent.click(reveal); fireEvent.click(reveal);
     expect(mocks.account).toHaveBeenCalledTimes(1);
     await first.findByText("123456789012");
-    expect(within(screen.getByText("Yêu cầu #2").parentElement!).queryByText("123456789012")).toBeNull();
+    expect(within(screen.getByText("Yêu cầu #2").closest("li")!).queryByText("123456789012")).toBeNull();
     expect(first.getByText("Thông tin nhạy cảm, mỗi lần xem đều được ghi nhật ký")).toBeTruthy();
     expect(first.getAllByText("ADMIN NOTE W1")).toHaveLength(2);
-    fireEvent.click(within(screen.getByText("Yêu cầu #2").parentElement!).getByRole("button", { name: "Duyệt" }));
+    fireEvent.click(within(screen.getByText("Yêu cầu #2").closest("li")!).getByRole("button", { name: "Duyệt" }));
     await waitFor(() => expect(document.body.textContent).not.toContain("123456789012"));
   });
 
@@ -203,8 +203,8 @@ describe("WithdrawalsPage", () => {
     mocks.withdrawals.mockResolvedValue([row(1, "new_backend_status")]);
     render(<WithdrawalsPage />);
     await screen.findByText("Yêu cầu #1");
-    expect(screen.getByText("Số tiền: 125.000 ₫")).toBeTruthy();
-    expect(screen.getByText("Trạng thái: new_backend_status")).toBeTruthy();
+    expect(screen.getAllByText("125.000 ₫").length).toBeGreaterThan(0);
+    expect(screen.getByText("new_backend_status", { selector: "span" })).toBeTruthy();
   });
 
   it.each(["first load", "more", "approve", "reject", "paid", "account", "csv"])("điều hướng phiên hết hạn khi %s", async (operation) => {

@@ -68,17 +68,17 @@ export default function WalletPage() {
 
   const explanation = <ul className="grid gap-3 text-body-sm text-body"><li><strong>Đang chờ:</strong> Đơn hàng đang được xác nhận.</li><li><strong>Đã xác nhận:</strong> Đơn đã hoàn tất và đang trong thời gian giữ.</li><li><strong>Có thể rút:</strong> Tiền đã sẵn sàng để rút.</li><li><strong>Đã chi trả:</strong> Tiền đã được chuyển.</li><li><strong>Đã hủy:</strong> Đơn không đủ điều kiện hoàn tiền.</li></ul>;
   return <main className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 md:px-8 md:py-16">
-    <header><h1 className="text-h2 font-bold text-heading">Ví của tôi</h1><p className="text-body">Số dư và lịch sử giao dịch của bạn.</p></header>
+    <header><h1 className="text-h2 font-bold text-heading">Ví</h1><p className="text-body">Số dư và lịch sử giao dịch của bạn.</p></header>
     {error && <Alert>{error}</Alert>}
     {(wallet || loading) && <div className="grid gap-4 md:grid-cols-2">
       <section className="flex min-h-64 flex-col justify-center gap-4 rounded-lg bg-primary p-6 text-on-primary shadow-raised">
         <p>Có thể rút</p><p className="text-h1 font-bold tabular-nums">{loading ? <Skeleton width={180} height={40} /> : formatVnd(wallet!.available_vnd)}</p>
-        <div><Button type="button" variant="on-dark" disabled title="Sắp có">Rút tiền · Sắp có</Button></div>
+        <div><a href="/withdraw" className="flex w-full min-h-12 sm:inline-flex sm:w-auto items-center justify-center rounded-full bg-surface px-6 py-2.5 font-bold text-primary-text no-underline hover:bg-accent-subtle">Rút tiền</a></div>
         {wallet && <><p className="text-body-sm">Tỷ lệ hoàn hiện tại: {formatPercent(wallet.share_pct)}</p><p className="text-body-sm">Đơn cũ giữ tỷ lệ tại thời điểm phát sinh.</p></>}
       </section>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 md:grid-rows-2">
-        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 text-h3 font-bold text-heading">Chờ xác nhận</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.pending_vnd)}</p><button type="button" className="w-fit text-left text-primary-text underline" onClick={() => setHelpOpen(true)}>Vì sao tiền đang chờ?</button></section>
-        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 text-h3 font-bold text-heading">Đang chờ chi trả</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.held_vnd)}</p><p className="text-body-sm text-muted">Đã trừ khỏi số dư có thể rút</p></section>
+        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 flex items-center gap-2 text-h3 font-bold text-heading"><span aria-hidden="true" className="size-1.5 rounded-full bg-warning-icon" />Chờ xác nhận</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.pending_vnd)}</p><button type="button" className="w-fit text-left text-primary-text underline" onClick={() => setHelpOpen(true)}>Vì sao tiền đang chờ?</button></section>
+        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 flex items-center gap-2 text-h3 font-bold text-heading"><span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />Đang chờ chi trả</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.held_vnd)}</p><p className="text-body-sm text-muted">Đã trừ khỏi số dư có thể rút</p></section>
       </div>
     </div>}
     {mobile ? <BottomSheet open={helpOpen} title="Vì sao tiền đang chờ?" onClose={() => setHelpOpen(false)}>{explanation}</BottomSheet> : <Dialog open={helpOpen} title="Vì sao tiền đang chờ?" onClose={() => setHelpOpen(false)}>{explanation}</Dialog>}

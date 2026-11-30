@@ -8,7 +8,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
   block?: boolean;
 };
-const BUTTON_BASE = "inline-flex items-center justify-center gap-2 rounded-full border border-transparent font-bold no-underline cursor-pointer transition duration-150 active:scale-[.98] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-border disabled:text-disabled disabled:active:scale-100 aria-busy:cursor-progress";
+const BUTTON_BASE = "inline-flex items-center justify-center gap-2 rounded-full border border-transparent font-bold no-underline cursor-pointer transition active:scale-[.98] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-border disabled:text-disabled disabled:active:scale-100 aria-busy:cursor-progress";
 const VARIANT_CLASS = {
   primary: "bg-primary text-on-primary hover:bg-primary-text",
   secondary: "bg-surface border-border-strong text-heading hover:bg-primary-subtle",
@@ -43,7 +43,7 @@ export function Alert({ children, tone = "error" }: { children: ReactNode; tone?
 
 export function CopyButton({ value, variant = "secondary", size = "sm" }: { value: string; variant?: ButtonProps["variant"]; size?: ButtonProps["size"] }) {
   const [copied, setCopied] = useState(false);
-  return <Button type="button" variant={variant} size={size} onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied(true); } catch { setCopied(false); } }}>{copied ? "Đã sao chép" : "Sao chép"}</Button>;
+  return <Button type="button" variant={variant} size={size} onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied(true); } catch { setCopied(false); } }}><span key={String(copied)} className="animate-fade">{copied ? "Đã sao chép" : "Sao chép"}</span></Button>;
 }
 
 /** Màu theo Q-42/Q-47: nền nhạt + chấm 6px. */
@@ -103,3 +103,15 @@ export function Dialog(props: OverlayProps) { return <Overlay kind="dialog" {...
 export function BottomSheet(props: OverlayProps) { return <Overlay kind="sheet" {...props} />; }
 
 export { StateCard } from "./StateCard";
+
+/** Toast (Motion Spec): hiện 200ms, tự ẩn sau `ms`; role=status để trình đọc màn hình đọc. */
+export function Toast({ children, ms = 4000, onClose, tone = "success" }: { children: ReactNode; ms?: number; onClose: () => void; tone?: "success" | "info" | "error" }) {
+  useEffect(() => { const id = setTimeout(onClose, ms); return () => clearTimeout(id); }, [ms, onClose]);
+  const cls = { success: "bg-success-bg text-success-text", info: "bg-primary-subtle text-primary-text", error: "bg-error-bg text-error-text" }[tone];
+  return <div role={tone === "error" ? "alert" : "status"} className={`fixed bottom-20 left-1/2 z-50 w-[min(100%-2rem,420px)] -translate-x-1/2 animate-rise rounded-md px-4 py-3 shadow-md md:bottom-6 ${cls}`}>{children}</div>;
+}
+
+/** S-09: banner đồng bộ. `stale` khi dữ liệu chưa mới; mặc định đang đồng bộ. */
+export function SyncBanner({ state = "syncing", lastSynced }: { state?: "syncing" | "stale"; lastSynced?: string }) {
+  return <Alert tone={state === "stale" ? "warning" : "info"}>{state === "stale" ? `Dữ liệu đơn hàng chưa được cập nhật${lastSynced ? ` từ ${lastSynced}` : ""}. Chúng tôi đang thử lại.` : "Đang đồng bộ đơn hàng từ Shopee. Số liệu có thể thay đổi trong vài phút."}</Alert>;
+}

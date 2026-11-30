@@ -55,3 +55,10 @@ Từ nay có skip là gate đỏ, không commit.
 | 5 Chuyển động | chỉ có `prefers-reduced-motion` và animation Dialog/Skeleton; chưa có Motion Spec riêng |
 ## Còn thiếu
 Admin A-05 ở 1024 (menu `⋯`, Q-74/Q-75) và khớp Figma từng bảng admin; S-09; ghép ảnh Figma; Motion Spec; trang `/support`, `/verify-email`, `/forgot-password`... chưa soi lại sau Tailwind.
+
+## Hoàn tất Bước 5 (2026-11-30, lượt 3)
+- Gate 2 lần liên tiếp: vitest 346 pass, `tsc`, build xanh; `make test` 735 pass 0 skip; `ruff` xanh. Dữ liệu review đã `clean`, `test_seed` xanh.
+- Seed nghiệm thu: `backend/scripts/seed_ui_review.py seed|clean` (Q-80). Ảnh có dữ liệu cũ đã xóa, chụp lại bằng dữ liệu giả.
+- So cạnh nhau: `docs/design/compare/side-by-side/` (36 cặp, script `compare/make_side_by_side.py`).
+- Làm thêm: Admin Rút tiền dạng bảng + tab trạng thái + menu `⋯` (A-05, Q-74/75), sidebar admin có biểu tượng và khối phiên 2FA, Ví nút Rút tiền hoạt động (Q-70), Auth bố cục thẻ + header khách, Links/Orders chữ theo Figma, S-09 `SyncBanner`, `Toast`, Motion Spec (Q-81).
+- Lệch còn lại: Q-82.

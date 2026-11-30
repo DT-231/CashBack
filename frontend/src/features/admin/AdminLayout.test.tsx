@@ -29,7 +29,7 @@ describe("AdminLayout", () => {
     expect(screen.getByRole("link", { name: "Rút tiền" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Sức khỏe" }).getAttribute("href")).toBe("/admin/health");
     expect(screen.getByRole("link", { name: "Đối soát" }).getAttribute("href")).toBe("/admin/reconciliation");
-    expect(await screen.findByText("Phiên 2FA đã xác minh")).toBeTruthy();
+    expect(await screen.findByText("Phiên 2FA còn hiệu lực")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Tổng quan" }).getAttribute("aria-current")).toBe("page");
     fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
     await waitFor(() => expect(mocks.router.replace).toHaveBeenCalledWith("/login"));

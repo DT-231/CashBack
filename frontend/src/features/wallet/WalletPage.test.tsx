@@ -29,7 +29,7 @@ describe("WalletPage", () => {
     expect(screen.getByText("Đơn cũ giữ tỷ lệ tại thời điểm phát sinh.")).toBeTruthy();
     expect(screen.getByText("Hoàn tiền")).toBeTruthy();
     expect(screen.getByText("Trạng thái: Chờ xác nhận")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Rút tiền · Sắp có" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("link", { name: "Rút tiền" }).getAttribute("href")).toBe("/withdraw");
   });
 
   it("tải lịch sử tiếp theo bằng offset và ẩn nút khi trang sau ngắn hơn 50", async () => {
@@ -90,7 +90,7 @@ describe("WalletPage", () => {
     vi.mocked(api.wallet).mockRejectedValueOnce(new ApiError(0, "network_error", "offline", "request-id"));
     render(<WalletPage />);
     expect(await screen.findByText("Không kết nối được máy chủ")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Ví của tôi" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ví" })).toBeTruthy();
   });
 
   it("ẩn phân trang khi trang đầu chưa đủ 50 giao dịch", async () => {

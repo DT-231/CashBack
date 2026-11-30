@@ -44,7 +44,7 @@ export default function UsersPage() {
       else setError(cause instanceof ApiError && cause.status === 0 ? "Không kết nối được máy chủ" : cause instanceof ApiError ? cause.message : "Không thể cập nhật người dùng.");
     } finally { actionLock.current = false; setBusyId(null); }
   }
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Người dùng</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><h1>Người dùng</h1>
     <form className="my-4 flex flex-wrap items-end gap-3 [&>label]:flex-[1_1_220px]" onSubmit={search}><label className="grid gap-2 font-semibold text-heading" htmlFor="user-query">Tìm theo email<input id="user-query" type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label><Button type="submit" disabled={loading}>Tìm</Button></form>
     {error && <Alert>{error}</Alert>}{loading ? <p role="status">Đang tải người dùng…</p> : rows.length === 0 ? <p>Không tìm thấy người dùng.</p> : <ul className="m-0 list-none p-0 [&>li]:break-words [&>li]:border-b [&>li]:border-border [&>li]:py-4 [&_p]:my-2">{rows.map((user) => <li key={user.id}>
       <h2 className="break-words text-h3">#{user.id} · {user.email}</h2><p>Vai trò: {roles[user.role] ?? user.role}</p><p>Trạng thái: {statuses[user.status] ?? user.status}</p><p>Ngày tạo: {formatDateTime(user.created_at)}</p>

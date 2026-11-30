@@ -28,7 +28,7 @@ export default function OverviewPage() {
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [days, router]);
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="rounded-lg border border-border bg-surface p-6 max-sm:p-5"><h1>Tổng quan</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><h1>Tổng quan</h1>
     <label className="grid gap-2 font-semibold text-heading" htmlFor="overview-days">Khoảng ngày<select id="overview-days" value={days} onChange={(event) => setDays(Number(event.target.value))}>{[7, 30, 90, 365].map((value) => <option key={value} value={value}>{value} ngày</option>)}</select></label>
     {error && <Alert>{error}</Alert>}{loading && <p role="status">Đang tải tổng quan…</p>}
     {data && <>

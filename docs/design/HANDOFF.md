@@ -95,3 +95,9 @@ Các mục T-072…T-076 ghi nhãn "Ưu tiên cao, sẽ làm ngay sau MVP". Chi 
 | Consistency board (trang 13) | Đã dựng lại (18 ô) |
 | Ảnh tham chiếu `reference/` | **Một phần cũ**: ảnh Figwright cho frame đã sửa là ảnh cũ nên chưa xuất lại toàn bộ; xem `reference/INDEX.md` mục "v4" |
 **PO cần làm:** (1) đặt tên phiên bản Figma `v3.1 – chốt thiết kế MVP` (MCP không đặt được); (2) chọn kênh hỗ trợ (đang là placeholder `[Kênh hỗ trợ – PO điền]`); (3) duyệt Q-60…Q-75; (4) quyết định commit SVG logo; (5) quyết định xóa/giữ các frame prototype cũ (đã thay thế, không còn lối vào cũ).
+
+## Frontend v3 (Tailwind) — bàn giao
+- Style: Tailwind v4, `@theme` trong `frontend/src/app/tokens.css` (Q-78). Cấm hex và CSS rời. Test theo hành vi/a11y (`lessons-v2.md`).
+- Route: `/`, `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, `/support`, `/terms`, `/privacy` (bản nháp), `/maintenance`, `/session-expired`, `/rate-limited`, `/offline`, 404/500; thành viên `/links`, `/orders`, `/wallet`, `/withdraw`, `/account`; admin `/admin` + `users|orders|withdrawals|orphans|fraud-flags|reconciliation|health|session|mfa`.
+- Nghiệm thu: `docs/design/compare/` (ảnh sản phẩm) và `compare/side-by-side/` (Figma | sản phẩm). Dữ liệu chụp: `backend/scripts/seed_ui_review.py`.
+- Lệch có chủ đích: Q-82. Chưa làm: thẻ "Việc cần xử lý" ở Admin Tổng quan, ô tìm email (cần API), số dư và avatar ở header thành viên, gắn `SyncBanner` (cần API trạng thái đồng bộ), nội dung pháp lý thật.

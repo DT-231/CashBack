@@ -50,6 +50,8 @@
   --text-body-sm: 14px; --text-body-sm--line-height: 20px;
   --text-caption: 12px; --text-caption--line-height: 16px;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 120ms; /* phản hồi hành động (Motion Spec) */
+  --default-transition-timing-function: var(--ease-out);
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-fade: fade 200ms var(--ease-out);
   --animate-rise: rise 200ms var(--ease-out);
