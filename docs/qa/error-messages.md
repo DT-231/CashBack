@@ -51,6 +51,9 @@ Quy tắc: nếu backend trả câu tiếng Việt cụ thể cho `invalid_input
 | `withdrawal_not_found` | Không tìm thấy yêu cầu rút này. |
 | `invalid_transition` | Yêu cầu rút này không còn ở trạng thái cho phép thao tác. Hãy tải lại danh sách. |
 | `duplicate_provider_ref` | Mã giao dịch này đã được dùng cho một yêu cầu khác. |
+| `flag_closed` | Cờ này đã được xử lý. Hãy tải lại danh sách. |
+| `flag_not_found` | Không tìm thấy cờ gian lận này. |
+| `invalid_cookie` | Cookie không hợp lệ. Hãy dán lại đúng dạng a=b; c=d (tối đa 8KB). |
 | `invalid_setting` | Giá trị cấu hình chưa hợp lệ. |
 | `ledger_error` | Hệ thống đang gặp sự cố khi ghi sổ. Hãy thử lại sau ít phút. |
 | `auth_unavailable` | Hệ thống đang bảo trì. Hãy thử lại sau ít phút. |
@@ -58,4 +61,4 @@ Quy tắc: nếu backend trả câu tiếng Việt cụ thể cho `invalid_input
 ## Kiểm chứng
 - `frontend/src/lib/error-messages.test.ts`: 422 pydantic không lộ; không câu nào chứa `undefined`, `null`, `NaN`, `[object`, `422`, `detail`.
 - Backend: các mã trong `backend/app/**` đều có trong bảng, trừ mã chỉ dùng cho API Muse AI (`post_key_conflict`, `invalid_audit`, `thing_*`) không bao giờ tới trình duyệt.
-- Mã backend chưa có trong bảng khi sinh tài liệu: `flag_closed`, `flag_not_found`, `invalid_audit`, `invalid_cookie`, `post_key_conflict`, `thing_exists`, `thing_not_found`.
+- Mã backend chưa có trong bảng khi sinh tài liệu: `invalid_audit`, `post_key_conflict`, `thing_exists`, `thing_not_found` (chỉ API Muse AI/mẫu, không tới trình duyệt).
