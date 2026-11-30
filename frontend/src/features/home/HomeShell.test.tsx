@@ -24,7 +24,7 @@ it("QA-005: Trang chủ thành viên dùng header thành viên (menu + số dư 
   const menu = await screen.findByRole("navigation", { name: "Khu vực thành viên" });
   expect(within(menu).getByRole("link", { name: "Ví" })).toBeTruthy();
   expect(within(menu).getByRole("link", { name: "Đơn hàng" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Có thể rút 100 ₫" })).toBeTruthy();
+  expect(await screen.findByRole("link", { name: "Có thể rút 100 ₫" })).toBeTruthy(); // số dư tải sau header: phải chờ, không getBy (test chập chờn)
   expect(screen.getByRole("navigation", { name: "Điều hướng chính" })).toBeTruthy();
   expect(within(screen.getAllByRole("banner")[0]).queryByRole("link", { name: "Câu hỏi thường gặp" })).toBeNull();
 });
