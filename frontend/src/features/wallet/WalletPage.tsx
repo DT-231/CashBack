@@ -78,7 +78,7 @@ export default function WalletPage() {
       </section>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 md:grid-rows-2">
         <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="font-bold text-heading">Chờ xác nhận</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.pending_vnd)}</p><button type="button" className="w-fit text-left text-primary-text underline" onClick={() => setHelpOpen(true)}>Vì sao tiền đang chờ?</button></section>
-        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="font-bold text-heading">Đang chờ chi trả</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.held_vnd)}</p><p className="text-body-sm text-muted">Số dư đang khóa, bao gồm tiền chờ chi trả.</p></section>
+        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="font-bold text-heading">Đang chờ chi trả</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.held_vnd)}</p><p className="text-body-sm text-muted">Đã trừ khỏi số dư có thể rút</p></section>
       </div>
     </div>}
     {mobile ? <BottomSheet open={helpOpen} title="Vì sao tiền đang chờ?" onClose={() => setHelpOpen(false)}>{explanation}</BottomSheet> : <Dialog open={helpOpen} title="Vì sao tiền đang chờ?" onClose={() => setHelpOpen(false)}>{explanation}</Dialog>}

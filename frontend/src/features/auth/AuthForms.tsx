@@ -1,5 +1,6 @@
 "use client";
 
+import { SAVED_LINK } from "@/lib/saved-link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
@@ -39,7 +40,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     try {
       if (registering) { await api.register(email, password); registered = true; }
       await api.login(email, password);
-      router.push("/links");
+      router.push(sessionStorage.getItem(SAVED_LINK) ? "/" : "/links");
     } catch (cause) {
       if (registered) { setError("Tài khoản đã được tạo, vui lòng đăng nhập"); router.replace("/login"); return; }
       if (!registering && cause instanceof ApiError && cause.isAuth) { router.replace("/login"); return; }
