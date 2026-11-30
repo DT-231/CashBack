@@ -20,3 +20,4 @@ it("mã lạ và lỗi máy chủ có câu tiếng Việt, không có mã thô",
 it("mã lỗi của backend đều có câu", () => {
   for (const c of ["email_taken", "wrong_password", "insufficient_funds", "bank_account_cooling_down", "mfa_invalid", "too_many_bank_accounts"]) expect(ERROR_MESSAGES[c]).toBeTruthy();
 });
+it("QA-011: 500 internal_error của backend không hiện nguyên văn", () => { expect(friendlyMessage(500, "internal_error", "lỗi không xác định")).toMatch(/Hệ thống đang gặp sự cố/); });

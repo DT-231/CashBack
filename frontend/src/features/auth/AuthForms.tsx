@@ -74,6 +74,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       {resent && <p role="status">Nếu tài khoản cần xác minh, chúng tôi đã gửi email mới.</p>}
       <Button type="submit" block loading={busy}>{busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}</Button>
     </form>
-    <p className="mt-6 text-center text-body-sm">{registering ? "Đã có tài khoản? " : "Chưa có tài khoản? "}<a href={registering ? "/login" : "/register"} className="inline-flex min-h-11 items-center px-1">{registering ? "Đăng nhập" : "Đăng ký"}</a></p>
+    <p className="mt-6 text-center text-body-sm">{registering ? "Đã có tài khoản? " : "Chưa có tài khoản? "}<a href={registering ? "/login" : "/register"} className="inline-flex min-h-11 items-center px-1 underline">{registering ? "Đăng nhập" : "Đăng ký"}</a></p>
   </AuthLayout>;
 }

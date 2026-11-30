@@ -5,7 +5,7 @@ PY     := $(VENV)/bin/python
 export MOCK ?= 1
 DB_URL ?= postgresql+psycopg://cashback:cashback_dev@127.0.0.1:5433/cashback
 
-.PHONY: venv test db-up test-db lint fmt cov sync-once settle-once run-once
+.PHONY: venv test db-up test-db lint fmt cov e2e sync-once settle-once run-once
 
 venv:
 	python3 -m venv $(VENV)
@@ -41,3 +41,7 @@ settle-once:
 
 run-once:
 	cd backend && DATABASE_URL=$(DB_URL) ../$(PY) -m app.main_worker run-once
+
+# E2E trình duyệt (Playwright Test): khởi động API+web riêng (18080/3100), seed review, chạy, dọn. Xem docs/runbooks/e2e.md
+e2e:
+	./scripts/e2e.sh

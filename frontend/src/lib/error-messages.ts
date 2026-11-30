@@ -59,6 +59,7 @@ const EN_RAW = /\b(value|field|string|input|should|must|required|valid|error|inv
 
 /** Câu hiển thị cho một lỗi API. `raw` là message backend: chỉ dùng khi là tiếng Việt thật. */
 export function friendlyMessage(status: number, code: string, raw?: string): string {
+  if (status >= 500 && code !== "withdrawals_disabled" && code !== "auth_unavailable" && code !== "link_code_unavailable") return SERVER; // 500 của backend ("lỗi không xác định") không phải câu cho người dùng
   if (ERROR_MESSAGES[code] && code !== "invalid_input" && code !== "below_minimum") return ERROR_MESSAGES[code];
   if (raw && VI.test(raw) && !EN_RAW.test(raw)) return raw; // invalid_input/below_minimum và các lỗi nghiệp vụ có sẵn câu tiếng Việt cụ thể
   if (ERROR_MESSAGES[code]) return ERROR_MESSAGES[code];

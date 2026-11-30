@@ -134,7 +134,7 @@ export default function AccountPage() {
         <h2 className="m-0 text-h3 font-bold text-heading">Thông tin đăng nhập</h2>
         {loading ? <p role="status">Đang tải… <Skeleton width={180} /></p> : <dl className="m-0 grid gap-3">
           <div className="flex items-baseline gap-2"><dt className="text-body-sm text-muted">Email</dt><dd className="m-0 break-all font-semibold text-heading">{email}</dd></div>
-          {verified !== undefined && <div><StatusBadge tone={verified ? "success" : "warning"}>{verified ? "Email đã xác minh" : "Email chưa xác minh"}</StatusBadge>{!verified && <p>Xác minh email để có thể khôi phục tài khoản khi quên mật khẩu.</p>}</div>}
+          {verified !== undefined && <div><dt className="sr-only">Xác minh email</dt><dd className="m-0"><StatusBadge tone={verified ? "success" : "warning"}>{verified ? "Email đã xác minh" : "Email chưa xác minh"}</StatusBadge>{!verified && <p>Xác minh email để có thể khôi phục tài khoản khi quên mật khẩu.</p>}</dd></div>}
           {status && <div className="flex items-center justify-between gap-2"><dt className="text-body text-muted">Trạng thái</dt><dd className="m-0"><StatusBadge tone={statusTone}>{statusLabel}</StatusBadge></dd></div>}
         </dl>}
         <div><Button type="button" variant="ghost" className="px-0" loading={loggingOut} onClick={logout}><LogOut size={18} aria-hidden="true" />{loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}</Button></div>

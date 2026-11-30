@@ -14,3 +14,20 @@ Mức: P0 sai tiền/bảo mật/chặn luồng · P1 sai chức năng hoặc th
 | QA-008 | Header, link dưới form, FAQ, footer | mọi | E | P2 | Vùng chạm cao 18–32px (<44px): menu, "Quên mật khẩu?", "Đăng ký", "Hỗ trợ", FAQ summary, số dư và avatar mobile, link footer | ≥ 44px | — | ĐÃ SỬA (cần quét lại, xem BUGS cập nhật) |
 | QA-009 | `/withdraw` | mọi | B | P0 | Gõ `100.5` hoặc `abc` vào số tiền → `Number()` cho số thập phân/NaN đi tiếp tới API | Chỉ nhận số nguyên VND (cho phép `1.250.000`), lỗi tiếng Việt, không gửi | — | ĐÃ SỬA: `parseVnd` + test |
 | QA-010 | Mọi trang cho khách | mọi | G | P3 | Console ghi "401 Unauthorized" từ `/bff/api/auth/me` khi chưa đăng nhập | Không có lỗi đỏ | — | PARKED (kỳ vọng: kiểm tra phiên cần gọi `/me`; e2e cho phép riêng 401 này) |
+| QA-011 | Mọi trang khi API 500 | mọi | A | P1 | API trả 500 → hiện nguyên "lỗi không xác định" | Câu tiếng Việt chuẩn + Thử lại | e2e `states.spec.ts` | ĐÃ SỬA |
+| QA-012 | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | 390, 1440 | F | P1 | axe: `color-contrast` ("Cần giúp đỡ?", muted trên nền) và `link-in-text-block` (link chỉ khác màu) | Đạt WCAG AA | e2e `guest.spec.ts` | ĐÃ SỬA (Q-93, gạch chân link) |
+| QA-013 | `/admin` | 1440, 1024 | F | P1 | axe `link-in-text-block` ở thẻ "Đơn mồ côi chưa gán" | Link có gạch chân | e2e `admin.spec.ts` | ĐÃ SỬA |
+| QA-014 | `/account` | 390 | F | P1 | axe `definition-list`: `<dl>` có `<div>` không dt/dd | Cấu trúc dl hợp lệ | e2e `member.spec.ts` | ĐÃ SỬA |
+| QA-015 | Header khách | 768 | E | P2 | Sau QA-003, chữ menu và nút xuống 2 dòng, logo bị co | Một dòng, logo giữ cỡ | `shots/QA-003-after-768.png` | ĐÃ SỬA (khoảng cách theo `lg:`, `whitespace-nowrap`, `shrink-0`) |
+| QA-016 | Cụm dán link khi focus | 1440 | E | P2 | Sau QA-002 còn khe tối giữa vòng focus và cụm | Vòng focus ôm sát | `shots/QA-002-after-1440.png` | ĐÃ SỬA (`outline-offset-0`) |
+| QA-017 | Đăng nhập bằng `127.0.0.1:3000` | — | G | P3 | `next start -H 127.0.0.1`, mở bằng 127.0.0.1 → login 403 `csrf` (Origin ≠ request.url) | Dùng `localhost`/tên miền thật | — | PARKED (Q-94, hành vi an toàn; ghi vào runbook) |
+
+## Tổng kết
+| Mức | Tổng | Đã sửa | PARKED |
+|---|---|---|---|
+| P0 | 1 (QA-009) | 1 | 0 |
+| P1 | 10 (001-005 trừ 002/003…: QA-001,002,003,004,005,011,012,013,014) | 9 | 0 |
+| P2 | 5 (QA-006,007,008,015,016) | 5 | 0 |
+| P3 | 2 (QA-010, QA-017) | 0 | 2 |
+
+Còn lại / chưa kiểm sâu (xem QA-STATE.md "Chưa làm"): so khớp Figma từng màn bằng mắt, kiểm tra bàn phím tuần tự toàn bộ, `prefers-reduced-motion`, thử đột biến cho bộ e2e.

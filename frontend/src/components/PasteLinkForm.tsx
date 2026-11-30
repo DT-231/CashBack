@@ -27,7 +27,7 @@ export function PasteLinkForm({ value, onChange, onSubmit, busy, serverError, hi
   const shown = error || serverError || "";
   return <form noValidate onSubmit={submit} className={`grid gap-2 ${className}`}>
     <label htmlFor="paste-link" className="sr-only">{label}</label>
-    <div className={`flex flex-col gap-2 rounded-xl bg-surface p-2 sm:flex-row sm:items-center sm:rounded-full has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 ${error ? "has-[input:focus-visible]:outline-error-icon" : "has-[input:focus-visible]:outline-primary"} ${error ? "border-2 border-error-icon" : bordered ? "border-2 border-border" : "border-2 border-transparent"}`}>
+    <div className={`flex flex-col gap-2 rounded-xl bg-surface p-2 sm:flex-row sm:items-center sm:rounded-full has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-0 ${error ? "has-[input:focus-visible]:outline-error-icon" : "has-[input:focus-visible]:outline-primary"} ${error ? "border-2 border-error-icon" : bordered ? "border-2 border-border" : "border-2 border-transparent"}`}>
       <input ref={ref} id="paste-link" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} value={value} onChange={(e) => { onChange(e.target.value); if (error) setError(""); }}
         aria-invalid={error ? true : undefined} aria-describedby={shown ? "paste-link-note" : hint ? "paste-link-hint" : undefined} placeholder="Dán link sản phẩm Shopee vào đây"
         className="min-h-12 min-w-0 flex-1 rounded-full border-0 bg-surface px-4 text-heading focus-visible:outline-none" />
