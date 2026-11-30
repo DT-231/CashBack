@@ -20,11 +20,13 @@ async function open(vp: { name: string; width: number; height: number }, tag: st
   const recordVideo = PHASE ? { dir: `${OUT}/.tmp-${tag}-${vp.name}`, size: { width: vp.width, height: vp.height } } : undefined;
   const ctx = await browser.newContext({ baseURL: BASE, locale: "vi-VN", viewport: { width: vp.width, height: vp.height }, recordVideo, ...extra });
   await ctx.addInitScript(probe);
-  return { ctx, page: await ctx.newPage() };
+  const page = await ctx.newPage(); (page as any).__t0 = Date.now();
+  return { ctx, page };
 }
 async function finish(ctx: BrowserContext, page: Page, tag: string, vp: string, steps: Step[]) {
   if (!PHASE) { await ctx.close(); return; }
   mkdirSync(OUT, { recursive: true });
+  for (const st of steps) (st as any).videoSec = +((st.startedAt - (page as any).__t0) / 1000).toFixed(2); // giây trong video, để cắt khung hình
   const video = page.video();
   await page.close(); await video?.saveAs(`${OUT}/${tag}-${vp}.webm`); await ctx.close();
   writeFileSync(`${OUT}/${tag}-${vp}.json`, JSON.stringify(steps, null, 2));
@@ -52,9 +54,11 @@ for (const vp of VIEWPORTS) {
     steps.push(await measure(page, "Rút tiền → Đơn hàng", /\/orders/, () => nav("/orders").click()));
     if (!(await page.locator('a[href="/account"]:visible').count())) await page.getByRole("button", { name: "Menu tài khoản" }).click();
     steps.push(await measure(page, "Đơn hàng → Tài khoản", /\/account/, () => nav("/account").click()));
+    steps.push(await measure(page, "Tài khoản → Trang chủ", (u) => u.pathname === "/", () => nav("/").click()));
+    steps.push(await measure(page, "Trang chủ → Đơn hàng", /\/orders/, () => nav("/orders").click()));
     await finish(ctx, page, "member", vp.name, steps);
-    // Trong layout thành viên: chuyển trang mềm, header giữ nguyên. (Trang chủ `/` tự vẽ header riêng nên Trang chủ → Ví không nằm trong danh sách; xem README.)
-    check(steps, { keepHeader: ["Ví → Rút tiền", "Rút tiền → Đơn hàng", "Đơn hàng → Tài khoản"] });
+    // Trong layout thành viên: chuyển trang mềm, header giữ nguyên.
+    check(steps, { keepHeader: ["Trang chủ → Ví", "Ví → Rút tiền", "Rút tiền → Đơn hàng", "Đơn hàng → Tài khoản", "Tài khoản → Trang chủ", "Trang chủ → Đơn hàng"] });
   });
 
   test(`admin ${vp.name}: Tổng quan → Rút tiền → mở chi tiết → Đơn hàng`, async () => {
