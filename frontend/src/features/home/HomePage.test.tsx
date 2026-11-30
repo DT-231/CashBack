@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 vi.mock("@/lib/api-client", () => ({ ApiError: class ApiError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } get isAuth() { return this.status === 401; } }, api: { me: vi.fn(), wallet: vi.fn(), myLinks: vi.fn(), linkSummary: vi.fn(), createLink: vi.fn() } }));
 import { api, ApiError } from "@/lib/api-client";
@@ -52,7 +52,7 @@ it("lỗi tổng link không ảnh hưởng số dư và danh sách, ẩn tổng
   vi.mocked(api.myLinks).mockResolvedValue([]);
   vi.mocked(api.linkSummary).mockRejectedValue(new Error("offline"));
   render(<HomePage />);
-  expect(await screen.findByText("100 ₫")).toBeTruthy();
+  expect(within(await screen.findByRole("main")).getByText("100 ₫")).toBeTruthy();
   expect(screen.getByText("Link gần đây")).toBeTruthy();
   expect(screen.queryByText("Link đã tạo")).toBeNull();
   expect(screen.queryByText("Lượt click")).toBeNull();

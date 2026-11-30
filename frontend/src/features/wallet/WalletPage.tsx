@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
@@ -75,7 +76,7 @@ export default function WalletPage() {
     {(wallet || loading) && <div className="grid gap-4 md:grid-cols-2">
       <section className="flex min-h-64 flex-col justify-center gap-4 rounded-lg bg-primary p-6 text-on-primary shadow-raised">
         <p>Có thể rút</p><p className="text-h1 font-bold tabular-nums">{loading ? <Skeleton width={180} height={40} /> : formatVnd(wallet!.available_vnd)}</p>
-        <div><a href="/withdraw" className="flex w-full min-h-12 sm:inline-flex sm:w-auto items-center justify-center rounded-full bg-surface px-6 py-2.5 font-bold text-primary-text no-underline hover:bg-accent-subtle">Rút tiền</a></div>
+        <div><Link href="/withdraw" className="flex w-full min-h-12 sm:inline-flex sm:w-auto items-center justify-center rounded-full bg-surface px-6 py-2.5 font-bold text-primary-text no-underline hover:bg-accent-subtle">Rút tiền</Link></div>
         {wallet && <><p className="text-body-sm">Tỷ lệ hoàn hiện tại: {formatPercent(wallet.share_pct)}</p><p className="text-body-sm">Đơn cũ giữ tỷ lệ tại thời điểm phát sinh.</p></>}
       </section>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 ">

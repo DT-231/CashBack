@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogOut, Plus } from "lucide-react";
 import { Alert, Button, Dialog, Skeleton, StatusBadge, TextField } from "@/components/ui";
 import { ApiError, api } from "@/lib/api-client";
+import { focusFirstProblem } from "@/lib/form";
 import type { BankAccountOut } from "@/lib/types";
 
 const STATUS: Record<string, [string, "success" | "error" | "warning" | "neutral"]> = { active: ["Hoạt động", "success"], locked: ["Bị khóa", "error"], unverified: ["Chưa xác minh", "warning"] };
@@ -69,7 +71,10 @@ export default function AccountPage() {
     event.preventDefault();
     if (actionLock.current) return;
     setCurrentError(""); setNewError(""); setPasswordMessage(""); setPasswordSuccess(false);
-    if (newPassword.length < 10) { setNewError("Mật khẩu mới tối thiểu 10 ký tự"); return; }
+    const e1 = currentPassword ? "" : "Hãy nhập mật khẩu hiện tại.";
+    const e2 = newPassword.length >= 10 ? "" : newPassword ? "Mật khẩu mới tối thiểu 10 ký tự" : "Hãy nhập mật khẩu mới (tối thiểu 10 ký tự).";
+    setCurrentError(e1); setNewError(e2);
+    if (focusFirstProblem([["current-password", e1], ["new-password", e2]])) return;
     actionLock.current = true; setBusy(true);
     try {
       await api.changePassword({ current_password: currentPassword, new_password: newPassword });
@@ -118,9 +123,9 @@ export default function AccountPage() {
       <div className="grid gap-6">
       <section className="grid gap-4 rounded-lg border border-border bg-surface p-6">
         <h2 className="m-0 text-h3 font-bold text-heading">Bảo mật</h2>
-        <form className="grid gap-4" onSubmit={changePassword}>
-          <div className="relative"><TextField id="current-password" label="Mật khẩu hiện tại" aria-label="Mật khẩu hiện tại" type={showCurrent ? "text" : "password"} autoComplete="current-password" className="pr-12" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} error={currentError} required /><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-[2.25rem]" aria-label={showCurrent ? "Ẩn mật khẩu hiện tại" : "Hiện mật khẩu hiện tại"} onClick={() => setShowCurrent(!showCurrent)}>{showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}</Button></div>
-          <div className="relative"><TextField id="new-password" label="Mật khẩu mới" aria-label="Mật khẩu mới" type={showNew ? "text" : "password"} autoComplete="new-password" className="pr-12" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={newError} required /><Button type="button" variant="ghost" size="sm" className="absolute right-2 top-[2.25rem]" aria-label={showNew ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"} onClick={() => setShowNew(!showNew)}>{showNew ? <EyeOff size={18} /> : <Eye size={18} />}</Button></div>
+        <form noValidate className="grid gap-4" onSubmit={changePassword}>
+          <TextField id="current-password" label="Mật khẩu hiện tại" aria-label="Mật khẩu hiện tại" type={showCurrent ? "text" : "password"} autoComplete="current-password" className="pr-12" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} error={currentError} required trailing={<Button type="button" variant="ghost" size="sm" aria-label={showCurrent ? "Ẩn mật khẩu hiện tại" : "Hiện mật khẩu hiện tại"} onClick={() => setShowCurrent(!showCurrent)}>{showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}</Button>} />
+          <TextField id="new-password" label="Mật khẩu mới" aria-label="Mật khẩu mới" type={showNew ? "text" : "password"} autoComplete="new-password" className="pr-12" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={newError} required trailing={<Button type="button" variant="ghost" size="sm" aria-label={showNew ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"} onClick={() => setShowNew(!showNew)}>{showNew ? <EyeOff size={18} /> : <Eye size={18} />}</Button>} />
           {passwordMessage && <Alert tone={passwordSuccess ? "success" : "error"}>{passwordMessage}</Alert>}
           <div><Button type="submit" loading={busy}>Đổi mật khẩu</Button></div>
         </form>
@@ -130,7 +135,7 @@ export default function AccountPage() {
         <h2 className="m-0 text-h3 font-bold text-heading">Thông tin đăng nhập</h2>
         {loading ? <p role="status">Đang tải… <Skeleton width={180} /></p> : <dl className="m-0 grid gap-3">
           <div className="flex items-baseline gap-2"><dt className="text-body-sm text-muted">Email</dt><dd className="m-0 break-all font-semibold text-heading">{email}</dd></div>
-          {verified !== undefined && <div><StatusBadge tone={verified ? "success" : "warning"}>{verified ? "Email đã xác minh" : "Email chưa xác minh"}</StatusBadge>{!verified && <p>Xác minh email để có thể khôi phục tài khoản khi quên mật khẩu.</p>}</div>}
+          {verified !== undefined && <div><dt className="sr-only">Xác minh email</dt><dd className="m-0"><StatusBadge tone={verified ? "success" : "warning"}>{verified ? "Email đã xác minh" : "Email chưa xác minh"}</StatusBadge>{!verified && <p>Xác minh email để có thể khôi phục tài khoản khi quên mật khẩu.</p>}</dd></div>}
           {status && <div className="flex items-center justify-between gap-2"><dt className="text-body text-muted">Trạng thái</dt><dd className="m-0"><StatusBadge tone={statusTone}>{statusLabel}</StatusBadge></dd></div>}
         </dl>}
         <div><Button type="button" variant="ghost" className="px-0" loading={loggingOut} onClick={logout}><LogOut size={18} aria-hidden="true" />{loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}</Button></div>
@@ -142,7 +147,7 @@ export default function AccountPage() {
         {accountsError ? <div className="p-6"><Alert>{accountsError}</Alert></div> : accounts === null ? <p role="status" className="m-0 p-6">Đang tải… <Skeleton width={180} /></p>
           : accounts.length === 0 ? <p className="m-0 px-6 py-4 text-muted">Chưa có tài khoản ngân hàng.</p>
           : <ul className="m-0 list-none p-0">{accounts.map((a) => <li key={a.id} className="grid gap-3 border-b border-border px-6 py-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="m-0 font-semibold text-heading">{a.bank_code} · •••• {a.last4.slice(-4)}</p><p className="m-0 text-body-sm text-muted">{a.account_name}</p></div><div className="flex flex-wrap gap-2">{a.is_default && <StatusBadge tone="success">Mặc định</StatusBadge>}{!a.usable_now && <StatusBadge tone="warning">Chờ {cooldown} giờ</StatusBadge>}</div></div><div className="flex flex-wrap gap-2">{!a.is_default && <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => bankAction(a.id, false)}>Đặt làm mặc định</Button>}<Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setDialogError(""); setDialog(a); }}>Xóa</Button></div></li>)}</ul>}
-        <a href="/withdraw" className="flex min-h-14 items-center gap-2 px-6 font-semibold no-underline"><Plus size={18} aria-hidden="true" />Thêm tài khoản ngân hàng</a>
+        <Link href="/withdraw" className="flex min-h-14 items-center gap-2 px-6 font-semibold no-underline"><Plus size={18} aria-hidden="true" />Thêm tài khoản ngân hàng</Link>
       </section>
     </div>
     <Dialog open={dialog !== null} title={dialog === "logout" ? "Đăng xuất mọi thiết bị?" : dialog ? `Xóa tài khoản ${dialog.bank_code} · •••• ${dialog.last4.slice(-4)}?` : ""} description={dialog === "logout" ? "Mọi thiết bị, kể cả thiết bị này, sẽ phải đăng nhập lại." : undefined} onClose={closeDialog} actions={<><Button type="button" variant="secondary" disabled={busy} onClick={closeDialog}>Hủy</Button><Button type="button" variant="danger" loading={busy} onClick={() => { if (dialog === "logout") void logoutAll(); else if (dialog) void bankAction(dialog.id, true); }}>{dialog === "logout" ? "Đăng xuất tất cả" : "Xóa"}</Button></>}>

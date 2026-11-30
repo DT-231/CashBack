@@ -25,9 +25,12 @@ export function Button({ variant = "primary", size = "md", loading = false, bloc
   return <button {...props} className={cls} disabled={disabled || loading} aria-busy={loading || undefined} />;
 }
 
-export function TextField({ label, id, error, hint, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string }) {
+/** `trailing`: nút/icon đặt trong ô, căn giữa theo chiều dọc của CHÍNH ô nhập (không bị dòng lỗi/gợi ý bên dưới kéo lệch). */
+export function TextField({ label, id, error, hint, trailing, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string; trailing?: ReactNode }) {
   const note = error ?? hint;
-  return <label className="grid gap-2 font-semibold text-heading" htmlFor={id}>{label}<input id={id} aria-invalid={error ? true : undefined} aria-describedby={note && id ? `${id}-note` : undefined} {...props} />
+  const input = <input id={id} aria-invalid={error ? true : undefined} aria-describedby={note && id ? `${id}-note` : undefined} {...props} />;
+  return <label className="grid gap-2 font-semibold text-heading" htmlFor={id}>{label}
+    {trailing ? <span className="relative grid">{input}<span className="absolute inset-y-0 right-0 flex items-center">{trailing}</span></span> : input}
     {note && <span id={id ? `${id}-note` : undefined} className={error ? "text-body-sm font-medium text-error-text" : "text-body-sm font-normal text-muted"}>{note}</span>}</label>;
 }
 
@@ -37,8 +40,8 @@ const ALERT_CLASS = {
   info: "bg-primary-subtle text-primary-text border-primary",
   success: "bg-success-bg text-success-text border-success",
 } as const;
-export function Alert({ children, tone = "error" }: { children: ReactNode; tone?: "error" | "warning" | "info" | "success" }) {
-  return <p role={tone === "error" ? "alert" : "status"} className={`rounded-md border px-4 py-3 ${ALERT_CLASS[tone]}`}>{children}</p>;
+export function Alert({ children, tone = "error", id }: { children: ReactNode; tone?: "error" | "warning" | "info" | "success"; id?: string }) {
+  return <p id={id} role={tone === "error" ? "alert" : "status"} className={`rounded-md border px-4 py-3 ${ALERT_CLASS[tone]}`}>{children}</p>;
 }
 
 export function CopyButton({ value, variant = "secondary", size = "sm" }: { value: string; variant?: ButtonProps["variant"]; size?: ButtonProps["size"] }) {
@@ -83,7 +86,17 @@ function useOverlay(open: boolean, onClose: () => void) {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); return; }
+      if (e.key !== "Tab" || !ref.current) return;
+      // Bẫy focus: Tab/Shift+Tab xoay vòng trong hộp (aria-modal), không thoát ra trang bên dưới.
+      const items = [...ref.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+      if (items.length === 0) { e.preventDefault(); return; }
+      const first = items[0], last = items[items.length - 1], active = document.activeElement;
+      if (e.shiftKey && (active === first || active === ref.current)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+      else if (!ref.current.contains(active)) { e.preventDefault(); first.focus(); }
+    };
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); prev?.focus?.(); };
   }, [open, onClose]);

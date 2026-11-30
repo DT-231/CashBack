@@ -19,8 +19,16 @@ Chỉ **admin** được duyệt, từ chối, đánh dấu đã chi trả, xem 
 
 ## Đổi khóa mã hóa (xoay khóa)
 1. Tạo khóa mới rồi đặt `BANK_ENC_KEY=<khóa mới>`, `BANK_ENC_KEY_ID=k2`, `BANK_ENC_OLD_KEYS=k1:<khóa cũ>`.
-2. Bản mới dùng `k2`; bản mã cũ (`key_id=k1`) vẫn giải mã được. **Chưa có công cụ mã hóa lại hàng loạt** (backlog): chỉ bỏ `k1` khỏi `BANK_ENC_OLD_KEYS` khi không còn dòng `bank_accounts.key_id='k1'` (`SELECT key_id, count(*) FROM bank_accounts GROUP BY 1`).
+2. Bản mới dùng `k2`; bản mã cũ (`key_id=k1`) vẫn giải mã được. Mã hóa lại hàng loạt bằng `backend/scripts/rekey_encrypted.py` (xem bên dưới; chạy khô trước, rồi `--apply`); chỉ bỏ `k1` khỏi `BANK_ENC_OLD_KEYS` khi không còn dòng `bank_accounts.key_id='k1'` (`SELECT key_id, count(*) FROM bank_accounts GROUP BY 1`).
 3. Giữ bản sao lưu khóa cũ cho tới khi xác nhận bước 2.
+
+### Công cụ mã hóa lại (`backend/scripts/rekey_encrypted.py`)
+Phạm vi: `bank_accounts.account_no_enc`, `user_mfa.secret_enc`, `shopee_sessions.cookie_enc` (cùng bộ khóa `BANK_ENC_KEY`). Guard: DB `127.0.0.1`/`localhost` và `ALLOW_REKEY=1`.
+```
+OLD_BANK_ENC_KEY=... NEW_BANK_ENC_KEY=... OLD_BANK_ENC_KEY_ID=k1 NEW_BANK_ENC_KEY_ID=k2 ALLOW_REKEY=1 DATABASE_URL=... python backend/scripts/rekey_encrypted.py          # chạy khô, đã hoàn tác
+... --apply                                                                                                                                   # ghi thật, MỘT transaction
+```
+Chỉ in số dòng, không bao giờ in khóa hay dữ liệu. Khóa cũ sai hoặc một dòng lỗi thì không đổi dòng nào. Sau `--apply`: đặt `BANK_ENC_KEY=<mới>`, `BANK_ENC_KEY_ID=<id mới>` rồi bỏ khóa cũ khỏi `BANK_ENC_OLD_KEYS`. Nếu DB chỉ còn dữ liệu `review-*`: dùng `ALLOW_REVIEW_CLEAN=1 python backend/scripts/seed_ui_review.py clean` thay vì mã hóa lại.
 
 ## Sự cố thường gặp
 | Triệu chứng | Làm gì |

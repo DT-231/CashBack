@@ -28,9 +28,9 @@ Dự án: web hoàn tiền Shopee (60% hoa hồng cho user) + Tool API cho Muse 
 ## Lệnh (phải xanh trước khi báo xong)
 ```
 make venv                 # một lần
-make test                 # toàn bộ pytest (MOCK=1); integration tự skip nếu không có Postgres
+make test                 # toàn bộ pytest (MOCK=1) trên DB RIÊNG cashback_test (tạo mới bằng migration, xóa sau; 0 skip; cần Docker). Xem docs/runbooks/test-db.md
 make lint                 # ruff
-make db-up && make test-db   # Postgres dev + schema/migration up-down-up + Tool API (cần Docker)
+make test-db              # chỉ integration (schema/migration up-down-up + Tool API) trên cashback_test; test KHÔNG BAO GIỜ dùng DB dev `cashback`
 make cov                  # coverage backend/app
 ```
 

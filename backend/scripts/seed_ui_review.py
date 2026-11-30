@@ -21,7 +21,7 @@ from app.core.crypto import BankCipher, MfaCipher
 from app.modules.wallet import ledger
 
 REVIEW_TOTP_SECRET = "JBSWY3DPEHPK3PXP"  # chuỗi demo nổi tiếng, không phải bí mật thật
-EMAILS = {"member2": "review-member2@example.test", "admin": "review-admin@example.test", "member": "review-member@example.test", "locked": "review-locked@example.test"}
+EMAILS = {"member2": "review-member2@example.test", "admin": "review-admin@example.test", "member": "review-member@example.test", "locked": "review-locked@example.test", "payer": "review-payer@example.test", "payer2": "review-payer2@example.test"}
 SHOP = 9999001
 LIKE = "review-%@example.test"
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
@@ -101,6 +101,13 @@ def seed():
         ledger.post(c, m2, "accrual", "pending", 300000, "review-m2-acc")
         ledger.post(c, m2, "release", "available", 300000, "review-m2-rel")
         ledger.post(c, m2, "hold", "held", 300000, "review-m2-hold", withdrawal_id=wid["approved"])
+        # Hai người rút tiền cho e2e (luồng rút đầy đủ, bàn phím): có số dư rút được 900.000 từ sổ cái, tài khoản ngân hàng đã dùng được, chưa có yêu cầu nào
+        for k, bank_code, name, last in (("payer", "ACB", "LE VAN PAYER", "4321"), ("payer2", "MBB", "PHAM THI PAYER", "8765")):
+            kid3, enc3 = BankCipher(s).encrypt("00000000000" + last + "0", ids[k])
+            c.execute(text("INSERT INTO bank_accounts(user_id,bank_code,account_no_enc,account_name,key_id,last4,usable_from) "
+                "VALUES(:u,:b,:e,:n,:k,:l, now() - interval '3 days')"), {"u": ids[k], "b": bank_code, "e": enc3, "n": name, "k": kid3, "l": last})
+            ledger.post(c, ids[k], "accrual", "pending", 900000, f"review-{k}-acc")
+            ledger.post(c, ids[k], "release", "available", 900000, f"review-{k}-rel")
         c.execute(text("INSERT INTO fraud_flags(user_id,rule,score,status,detail) VALUES(:u,'shared_ip',50,'open',CAST(:d AS jsonb))"),
                   {"u": ids["locked"], "d": json.dumps({"note": "review"})})
     print("seed ok. Admin TOTP giả:", REVIEW_TOTP_SECRET, "| mật khẩu = SEED_PASSWORD")

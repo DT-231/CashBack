@@ -6,6 +6,7 @@ import { ApiError, api } from "@/lib/api-client";
 import type { BankAccountOut, WalletOut, WithdrawalOut, WithdrawalRules } from "@/lib/types";
 import { formatDateTime, formatVnd } from "@/lib/format";
 import { WALLET_CHANGED } from "@/lib/events";
+import { focusFirstProblem, parseVnd, requiredProblem } from "@/lib/form";
 import { Alert, Button, ErrorRetry, Skeleton, StatusBadge, TextField, type BadgeTone } from "@/components/ui";
 import { Info, TriangleAlert, CircleCheck } from "lucide-react";
 
@@ -41,6 +42,9 @@ export default function WithdrawPage() {
   const [withdrawals, setWithdrawals] = useState<WithdrawalOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [amountEmpty, setAmountEmpty] = useState("");
+  const [accountErr, setAccountErr] = useState("");
+  const [addErr, setAddErr] = useState<Record<string, string>>({});
   const [bankCode, setBankCode] = useState("");
   const [accountNo, setAccountNo] = useState("");
   const [accountName, setAccountName] = useState("");
@@ -95,6 +99,10 @@ export default function WithdrawPage() {
   async function addAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (adding) return;
+    const trimmed = accountNo.replace(/\s/g, "");
+    const errs = { "add-bank-code": requiredProblem(bankCode, "mã ngân hàng"), "add-account-no": !trimmed ? "Hãy nhập số tài khoản." : /^\d+$/.test(trimmed) ? "" : "Số tài khoản chỉ gồm chữ số.", "add-account-name": requiredProblem(accountName, "tên chủ tài khoản") };
+    setAddErr(errs);
+    if (focusFirstProblem(Object.entries(errs))) return;
     setAdding(true); setFormError(""); setSuccess("");
     try {
       await api.addBankAccount({ bank_code: bankCode, account_no: accountNo, account_name: accountName });
@@ -109,10 +117,14 @@ export default function WithdrawPage() {
   async function requestWithdrawal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submissionLock.current) return;
+    const e1 = amountError || requiredProblem(amount, "số tiền");
+    const e2 = selectedAccount ? "" : "Hãy chọn tài khoản nhận tiền.";
+    setAmountEmpty(e1); setAccountErr(e2);
+    if (focusFirstProblem([["withdraw-amount", e1], ["withdraw-account", e2]])) return;
     submissionLock.current = true; setSubmitting(true); setFormError(""); setSuccess(""); setSentId(null);
     if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
     try {
-      const created = await api.requestWithdrawal({ amount_vnd: Number(amount), bank_account_id: Number(selectedAccount) }, idempotencyKey.current);
+      const created = await api.requestWithdrawal({ amount_vnd: amountNumber, bank_account_id: Number(selectedAccount) }, idempotencyKey.current);
       idempotencyKey.current = ""; setAmount(""); setSuccess("Đã gửi yêu cầu rút"); setSentId(created?.id ?? null);
       window.dispatchEvent(new Event(WALLET_CHANGED)); // header tải lại số dư, trước bước tải lịch sử
       try { await refreshWalletAndHistory(); setStale(false); } catch (reloadCause) { if (!authError(reloadCause)) setStale(true); }
@@ -136,10 +148,10 @@ export default function WithdrawPage() {
   const openRequest = withdrawals.find((w) => OPEN.includes(w.status));
   const disabled = rules?.withdrawals_enabled === false;
   const typed = amount.trim() !== "";
-  const amountNumber = Number(amount);
-  const amountError = !typed || !rules || !wallet ? "" : amountNumber < rules.min_withdraw_vnd ? `Số tiền tối thiểu là ${formatVnd(rules.min_withdraw_vnd)}.` : amountNumber > wallet.available_vnd ? "Số tiền vượt quá số dư có thể rút." : "";
+  const amountNumber = parseVnd(amount) ?? NaN;
+  const amountError = !typed || !rules || !wallet ? "" : Number.isNaN(amountNumber) ? "Số tiền chỉ gồm chữ số, không có phần thập phân, ví dụ 150000." : amountNumber < rules.min_withdraw_vnd ? `Số tiền tối thiểu là ${formatVnd(rules.min_withdraw_vnd)}.` : amountNumber > wallet.available_vnd ? "Số tiền vượt quá số dư có thể rút." : "";
   const waiting = accounts.filter((account) => !account.usable_now);
-  const cannotSubmit = submitting || disabled || stale || !!openRequest || !typed || !!amountError || !selectedAccount;
+  const cannotSubmit = submitting || disabled || stale || !!openRequest || !!amountError;
   return <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-10 md:px-8 md:py-16">
     <header><h1 className="text-h2 font-bold text-heading">Rút tiền</h1><p className="text-body">Gửi yêu cầu rút về tài khoản ngân hàng của bạn.</p></header>
     {stale && !loadError && <ErrorRetry onRetry={() => void load()}>Yêu cầu đã được gửi nhưng chưa tải lại được lịch sử. Bấm Thử lại trước khi gửi thêm.</ErrorRetry>}
@@ -152,11 +164,11 @@ export default function WithdrawPage() {
       <div className="grid gap-4">
         {wallet && <section className="grid gap-2 rounded-lg bg-primary p-6 text-on-primary"><p className="m-0">Có thể rút</p><p className="m-0 text-h1 font-bold tabular-nums">{formatVnd(wallet.available_vnd)}</p></section>}
         <section className="grid gap-5 rounded-lg border border-border bg-surface p-6">
-          <form onSubmit={requestWithdrawal} className="grid gap-4">
-            <TextField label="Số tiền rút" placeholder="Nhập số tiền" inputMode="numeric" pattern="[0-9]+" value={amount} onChange={(event) => { setAmount(event.target.value); idempotencyKey.current = ""; }} required disabled={disabled} error={amountError || undefined} hint={`Tối thiểu mỗi lần: ${formatVnd(rules.min_withdraw_vnd)}`} className="tabular-nums" />
-            <label className="grid gap-2 font-semibold text-heading">Tài khoản nhận<select className="min-h-12 rounded-md border border-border-strong bg-surface px-3" required disabled={disabled} value={selectedAccount} onChange={(event) => { setSelectedAccount(event.target.value); idempotencyKey.current = ""; }}>
+          <form noValidate onSubmit={requestWithdrawal} className="grid gap-4">
+            <TextField label="Số tiền rút" placeholder="Nhập số tiền" inputMode="numeric" value={amount} onChange={(event) => { setAmount(event.target.value); setAmountEmpty(""); idempotencyKey.current = ""; }} required disabled={disabled} id="withdraw-amount" error={amountError || amountEmpty || undefined} hint={`Tối thiểu mỗi lần: ${formatVnd(rules.min_withdraw_vnd)}`} className="tabular-nums" />
+            <label className="grid gap-2 font-semibold text-heading">Tài khoản nhận<select id="withdraw-account" aria-invalid={accountErr ? true : undefined} aria-describedby={accountErr ? "withdraw-account-note" : undefined} className="min-h-12 rounded-md border border-border-strong bg-surface px-3" required disabled={disabled} value={selectedAccount} onChange={(event) => { setSelectedAccount(event.target.value); setAccountErr(""); idempotencyKey.current = ""; }}>
               <option value="">Chọn tài khoản</option>{accounts.filter((account) => account.usable_now).map((account) => <option key={account.id} value={account.id}>{account.bank_code} · •••• {account.last4}</option>)}
-            </select></label>
+            </select>{accountErr && <span id="withdraw-account-note" className="text-body-sm font-medium text-error-text">{accountErr}</span>}</label>
             {formError && <Alert>{formError}</Alert>}
             <Button type="submit" block disabled={cannotSubmit} aria-busy={submitting || undefined}>{submitting ? "Đang gửi…" : "Gửi yêu cầu rút"}</Button>
           </form>
@@ -167,10 +179,10 @@ export default function WithdrawPage() {
               {!account.usable_now && <><p className="m-0 mt-1"><StatusBadge tone="warning">Chờ {rules.bank_change_cooldown_hours} giờ</StatusBadge></p><p className="m-0 mt-1 text-body-sm text-muted">Chưa dùng được để rút. Dùng được từ {formatDateTime(account.usable_from)}</p></>}
             </li>)}</ul>}
             <details className="group"><summary className="cursor-pointer font-semibold text-primary-text">Thêm tài khoản ngân hàng</summary>
-              <form onSubmit={addAccount} className="mt-3 grid gap-4">
-                <TextField label="Mã ngân hàng" value={bankCode} onChange={(event) => setBankCode(event.target.value)} required />
-                <TextField label="Số tài khoản" inputMode="numeric" autoComplete="off" value={accountNo} onChange={(event) => setAccountNo(event.target.value)} required />
-                <TextField label="Tên chủ tài khoản" value={accountName} onChange={(event) => setAccountName(event.target.value)} required />
+              <form noValidate onSubmit={addAccount} className="mt-3 grid gap-4">
+                <TextField label="Mã ngân hàng" id="add-bank-code" error={addErr["add-bank-code"] || undefined} value={bankCode} onChange={(event) => { setBankCode(event.target.value); setAddErr({}); }} required />
+                <TextField label="Số tài khoản" id="add-account-no" inputMode="numeric" autoComplete="off" error={addErr["add-account-no"] || undefined} value={accountNo} onChange={(event) => { setAccountNo(event.target.value); setAddErr({}); }} required />
+                <TextField label="Tên chủ tài khoản" id="add-account-name" error={addErr["add-account-name"] || undefined} value={accountName} onChange={(event) => { setAccountName(event.target.value); setAddErr({}); }} required />
                 <div><Button type="submit" variant="secondary" disabled={adding}>{adding ? "Đang thêm…" : "Thêm tài khoản"}</Button></div>
               </form></details>
           </div>

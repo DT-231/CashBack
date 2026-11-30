@@ -15,7 +15,7 @@
   --color-surface: #FFFFFF;
   --color-heading: #19233D;
   --color-body: #586174;
-  --color-muted: #6B7385;
+  --color-muted: #667083;
   --color-disabled: #8992A5;
   --color-on-primary: #FFFFFF;
   --color-on-primary-muted: #EAEEFF;
@@ -52,11 +52,14 @@
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --default-transition-duration: 120ms; /* phản hồi hành động (Motion Spec) */
   --default-transition-timing-function: var(--ease-out);
+  --duration-route: 160ms; /* chuyển trang: fade + trượt 6px, chỉ khi không reduced-motion (Q-99) */
+  --animate-route: route-in var(--duration-route) var(--ease-out);
   --animate-shimmer: shimmer 1.2s linear infinite;
   --animate-fade: fade 200ms var(--ease-out);
   --animate-drop: drop 120ms var(--ease-out);
   --animate-slide-up: slide-up 320ms var(--ease-out);
   @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes route-in { from { opacity: 0; transform: translateY(6px); } }
   @keyframes fade { from { opacity: 0; } }
   @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
   @keyframes slide-up { from { transform: translateY(100%); } }

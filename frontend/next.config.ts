@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  distDir: process.env.NEXT_DIST_DIR || ".next", // make e2e build riêng (.next-e2e) để không đè lên dev server đang chạy
   async headers() {
     return [{
       source: "/(.*)",

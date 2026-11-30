@@ -40,8 +40,22 @@ describe("AuthForm", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "a@b.com" } });
     fireEvent.change(screen.getByLabelText("Mật khẩu"), { target: { value: "short" } });
     fireEvent.click(screen.getByRole("button", { name: "Đăng ký" }));
-    expect(screen.getByRole("alert").textContent).toContain("ít nhất 10 ký tự");
+    expect(screen.getByText(/ít nhất 10 ký tự/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Mật khẩu/).getAttribute("aria-invalid")).toBe("true");
     expect(api.register).not.toHaveBeenCalled();
+  });
+
+  it("QA-001: form noValidate, để trống báo tiếng Việt từng ô và focus ô lỗi đầu tiên", async () => {
+    const { container } = render(<AuthForm mode="login" />);
+    expect(container.querySelector("form")?.noValidate).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    expect(screen.getByText("Hãy nhập email.")).toBeTruthy();
+    expect(screen.getByText("Hãy nhập mật khẩu.")).toBeTruthy();
+    await waitFor(() => expect(document.activeElement?.id).toBe("login-email"));
+    fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: "abc" } });
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    expect(screen.getByText(/Email chưa đúng định dạng/)).toBeTruthy();
+    expect(api.login).not.toHaveBeenCalled();
   });
 
   it("dùng thông báo chung khi thông tin đăng nhập sai", async () => {
@@ -114,5 +128,14 @@ describe("AuthForm", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Gửi lại email xác minh" }));
     expect(api.resendVerification).toHaveBeenCalledWith("a@b.com");
     expect(await screen.findByText("Nếu tài khoản cần xác minh, chúng tôi đã gửi email mới.")).toBeTruthy();
+  });
+
+  it("QA-020: nút hiện/ẩn mật khẩu nằm cùng khối với ô nhập, không nằm cùng khối với dòng lỗi", () => {
+    render(<AuthForm mode="login" />);
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    const input = screen.getByLabelText(/^Mật khẩu/); const toggle = screen.getByRole("button", { name: "Hiện mật khẩu" });
+    const wrap = input.parentElement!;                     // khối bao CHỈ ô nhập + nút
+    expect(wrap.contains(toggle)).toBe(true);
+    expect(wrap.contains(screen.getByText("Hãy nhập mật khẩu."))).toBe(false);
   });
 });

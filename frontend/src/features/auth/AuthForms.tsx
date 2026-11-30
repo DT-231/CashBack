@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { SAVED_LINK } from "@/lib/saved-link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import { Alert, Button, TextField } from "@/components/ui";
-import { AuthLayout } from "./AuthLayout";
+import { emailProblem, focusFirstProblem, requiredProblem } from "@/lib/form";
 import { PasswordField } from "./PasswordField";
 
 function message(error: unknown, registering = false): string {
@@ -30,11 +31,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [resent, setResent] = useState(false);
   const [unverified, setUnverified] = useState(false);
   const registering = mode === "register";
+  const [emailErr, setEmailErr] = useState("");
+  const [passwordErr, setPasswordErr] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    if (registering && password.length < 10) { setError("Mật khẩu cần có ít nhất 10 ký tự"); return; }
+    const e1 = emailProblem(email);
+    const e2 = registering && password && password.length < 10 ? "Mật khẩu cần có ít nhất 10 ký tự." : requiredProblem(password, "mật khẩu");
+    setEmailErr(e1); setPasswordErr(e2); setError("");
+    if (focusFirstProblem([[`${mode}-email`, e1], [`${mode}-password`, e2]])) return;
     setBusy(true); setError("");
     let registered = false;
     try {
@@ -58,16 +64,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     finally { setResending(false); }
   }
 
-  return <AuthLayout><h1 className="text-h2 text-heading">{registering ? "Tạo tài khoản" : "Đăng nhập"}</h1>
-    <form onSubmit={submit} className="mt-6 grid gap-5">
-      <TextField label="Email" id={`${mode}-email`} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      <PasswordField label="Mật khẩu" id={`${mode}-password`} autoComplete={registering ? "new-password" : "current-password"} required value={password} onChange={(e) => setPassword(e.target.value)} />
+  return <><h1 className="text-h2 text-heading">{registering ? "Tạo tài khoản" : "Đăng nhập"}</h1>
+    <form noValidate onSubmit={submit} className="mt-6 grid gap-5">
+      <TextField label="Email" id={`${mode}-email`} type="email" autoComplete="email" required error={emailErr || undefined} value={email} onChange={(e) => { setEmail(e.target.value); setEmailErr(""); }} />
+      <PasswordField label="Mật khẩu" id={`${mode}-password`} autoComplete={registering ? "new-password" : "current-password"} required error={passwordErr || undefined} value={password} onChange={(e) => { setPassword(e.target.value); setPasswordErr(""); }} />
       {error && <Alert>{error}</Alert>}
-      {!registering && <a href="/forgot-password">Quên mật khẩu?</a>}
+      {!registering && <Link href="/forgot-password" className="inline-flex min-h-11 items-center">Quên mật khẩu?</Link>}
       {unverified && !resent && <Button type="button" variant="secondary" loading={resending} onClick={resend}>{resending ? "Đang gửi…" : "Gửi lại email xác minh"}</Button>}
       {resent && <p role="status">Nếu tài khoản cần xác minh, chúng tôi đã gửi email mới.</p>}
       <Button type="submit" block loading={busy}>{busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}</Button>
     </form>
-    <p className="mt-6 text-center text-body-sm">{registering ? "Đã có tài khoản? " : "Chưa có tài khoản? "}<a href={registering ? "/login" : "/register"}>{registering ? "Đăng nhập" : "Đăng ký"}</a></p>
-  </AuthLayout>;
+    <p className="mt-6 text-center text-body-sm">{registering ? "Đã có tài khoản? " : "Chưa có tài khoản? "}<a href={registering ? "/login" : "/register"} className="inline-flex min-h-11 items-center px-1 underline">{registering ? "Đăng nhập" : "Đăng ký"}</a></p>
+  </>;
 }

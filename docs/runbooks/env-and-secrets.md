@@ -43,3 +43,6 @@ Cất mỗi khóa ở **hai nơi ngoài máy** (trình quản lý mật khẩu +
 ## Tạo `.env` cục bộ
 
 `scripts/init-env.sh` (không ghi đè nếu đã có `.env`). Sau khi chạy: sao lưu các khóa ra hai nơi ngoài máy. Nếu DB dev đã có dữ liệu mã hóa/ký bằng khóa cũ (kể cả dữ liệu review), sau khi đổi khóa phải `ALLOW_REVIEW_CLEAN=1 python backend/scripts/seed_ui_review.py clean` rồi `seed` lại.
+
+## Xoay khóa đã thực hiện (đợt QA, 2026-11-30 18:33:45 +0700)
+`.env` cũ được coi là đã lộ nên đã xoay `SUBID_SECRET`, `JWT_SECRET`, `IP_SALT`, `BANK_ENC_KEY`, `BFF_SHARED_SECRET` (đồng bộ sang `frontend/.env.local`); `BACKUP_ENC_KEY` không đổi (không nằm trong `.env`). Kiểm bằng dấu vân tay `sha256[:8]` trước/sau (khác hết), không in giá trị. Hệ quả: mọi phiên đăng nhập cũ hết hiệu lực (`JWT_SECRET`); chữ ký `sub_id` cũ không còn khớp (không đặt `SUBID_SECRET_PREVIOUS` vì chỉ còn dữ liệu dev; production cần đặt nếu còn đơn đang chờ đối soát); băm IP/click đổi (`IP_SALT`). Dữ liệu mã hóa bằng `BANK_ENC_KEY` lúc đó: 0 tài khoản ngân hàng, 0 TOTP, 0 cookie Shopee (nên không cần mã hóa lại). **Nhắc: sao lưu `.env` mới ra hai nơi ngoài máy.**

@@ -2,6 +2,7 @@
  * NƠI DUY NHẤT trình duyệt gọi backend (qua BFF cùng origin: cookie HttpOnly, JS không thấy token).
  * Component KHÔNG được gọi `fetch` trực tiếp. Xem docs/adr/0005-web-luu-token-bff-httponly.md.
  */
+import { ERROR_MESSAGES, friendlyMessage } from "./error-messages";
 import type {
   AdminHealth, AdminOrder, FraudFlag, AdminOrphan, AdminOverview, AdminUser, AdminWithdrawalOut, ApiErrorBody, BankAccountIn, BankAccountOut, EntryOut, LedgerIntegrity, LinkOut, LinkSummary, MfaEnableOut, MfaSetup, MfaStatus, OrderOut,
   PayoutAccountOut, Reconciliation, ShopeeSessionStatus, UserLinkOut, UserOut, WalletOut, WithdrawalOut, WithdrawalRules, WithdrawalStatus,
@@ -31,7 +32,7 @@ async function request<T>(method: string, url: string, body?: unknown, f: typeof
   try {
     r = await f(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "same-origin" });
   } catch {
-    throw new ApiError(0, "network", "Không kết nối được máy chủ. Vui lòng thử lại.", null);
+    throw new ApiError(0, "network", ERROR_MESSAGES.network, null);
   }
   if (r.status === 204) return undefined as T;
   let data: unknown = null;
@@ -42,7 +43,7 @@ async function request<T>(method: string, url: string, body?: unknown, f: typeof
   }
   if (!r.ok) {
     const e = (data as ApiErrorBody | null)?.error;
-    throw new ApiError(r.status, e?.code ?? "error", e?.message ?? "Có lỗi xảy ra. Vui lòng thử lại.", e?.request_id ?? null);
+    throw new ApiError(r.status, e?.code ?? "error", friendlyMessage(r.status, e?.code ?? "error", e?.message), e?.request_id ?? null);
   }
   return data as T;
 }
@@ -53,13 +54,13 @@ async function requestBlob(url: string, f: typeof fetch = fetch): Promise<Blob> 
   try {
     r = await f(url, { method: "GET", credentials: "same-origin" });
   } catch {
-    throw new ApiError(0, "network", "Không kết nối được máy chủ. Vui lòng thử lại.", null);
+    throw new ApiError(0, "network", ERROR_MESSAGES.network, null);
   }
   if (!r.ok) {
     let data: unknown = null;
     try { data = await r.json(); } catch { /* không phải JSON */ }
     const e = (data as ApiErrorBody | null)?.error;
-    throw new ApiError(r.status, e?.code ?? "error", e?.message ?? "Có lỗi xảy ra. Vui lòng thử lại.", e?.request_id ?? null);
+    throw new ApiError(r.status, e?.code ?? "error", friendlyMessage(r.status, e?.code ?? "error", e?.message), e?.request_id ?? null);
   }
   return r.blob();
 }
