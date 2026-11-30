@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogOut, Plus } from "lucide-react";
@@ -146,7 +147,7 @@ export default function AccountPage() {
         {accountsError ? <div className="p-6"><Alert>{accountsError}</Alert></div> : accounts === null ? <p role="status" className="m-0 p-6">Đang tải… <Skeleton width={180} /></p>
           : accounts.length === 0 ? <p className="m-0 px-6 py-4 text-muted">Chưa có tài khoản ngân hàng.</p>
           : <ul className="m-0 list-none p-0">{accounts.map((a) => <li key={a.id} className="grid gap-3 border-b border-border px-6 py-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="m-0 font-semibold text-heading">{a.bank_code} · •••• {a.last4.slice(-4)}</p><p className="m-0 text-body-sm text-muted">{a.account_name}</p></div><div className="flex flex-wrap gap-2">{a.is_default && <StatusBadge tone="success">Mặc định</StatusBadge>}{!a.usable_now && <StatusBadge tone="warning">Chờ {cooldown} giờ</StatusBadge>}</div></div><div className="flex flex-wrap gap-2">{!a.is_default && <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => bankAction(a.id, false)}>Đặt làm mặc định</Button>}<Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setDialogError(""); setDialog(a); }}>Xóa</Button></div></li>)}</ul>}
-        <a href="/withdraw" className="flex min-h-14 items-center gap-2 px-6 font-semibold no-underline"><Plus size={18} aria-hidden="true" />Thêm tài khoản ngân hàng</a>
+        <Link href="/withdraw" className="flex min-h-14 items-center gap-2 px-6 font-semibold no-underline"><Plus size={18} aria-hidden="true" />Thêm tài khoản ngân hàng</Link>
       </section>
     </div>
     <Dialog open={dialog !== null} title={dialog === "logout" ? "Đăng xuất mọi thiết bị?" : dialog ? `Xóa tài khoản ${dialog.bank_code} · •••• ${dialog.last4.slice(-4)}?` : ""} description={dialog === "logout" ? "Mọi thiết bị, kể cả thiết bị này, sẽ phải đăng nhập lại." : undefined} onClose={closeDialog} actions={<><Button type="button" variant="secondary" disabled={busy} onClick={closeDialog}>Hủy</Button><Button type="button" variant="danger" loading={busy} onClick={() => { if (dialog === "logout") void logoutAll(); else if (dialog) void bankAction(dialog.id, true); }}>{dialog === "logout" ? "Đăng xuất tất cả" : "Xóa"}</Button></>}>

@@ -28,9 +28,10 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
   useEffect(() => { if (!ready || error) return; let active = true; api.syncStatus().then((status) => { if (active) setStale(status.healthy === false); }).catch(() => {}); return () => { active = false; }; }, [ready, error]);
   useEffect(() => { window.addEventListener(WALLET_CHANGED, refreshBalance); return () => window.removeEventListener(WALLET_CHANGED, refreshBalance); }, [refreshBalance]);
   async function logout() { try { await api.logout(); } catch { /* Về đăng nhập kể cả khi phiên đã hết hạn. */ } finally { router.replace("/login"); } }
-  if (!ready) return <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5"><p role="status">Đang tải tài khoản…</p></main>;
+  // Khung (header + tab bar) có ngay từ lần vẽ đầu: không màn trắng, không đẩy layout khi dữ liệu tới (QA-022).
+  const wait = <main className="mx-auto my-8 grid min-h-[60vh] w-[min(100%-2rem,760px)] content-start gap-5"><p role="status">Đang tải tài khoản…</p></main>;
   return <><MemberHeader email={email} balance={balance} pathname={pathname} onLogout={logout} />
   {stale && <div className="mx-auto w-full max-w-7xl px-4 pt-4 md:px-8"><SyncBanner state="stale" /></div>}
-  <div className="pb-20 md:pb-0">{error ? <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5"><p role="alert">{error}</p></main> : children}</div>
+  <div className="pb-20 md:pb-0">{!ready ? wait : error ? <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5"><p role="alert">{error}</p></main> : children}</div>
   <MemberTabBar pathname={pathname} /></>;
 }

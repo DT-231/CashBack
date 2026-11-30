@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button } from "@/components/ui";
@@ -82,7 +83,7 @@ export default function MfaPage() {
   if (loading) return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><p role="status">Đang tải trạng thái đăng nhập hai lớp…</p></main>;
   if (!status) return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4">{error && <Alert>{error}</Alert>}</main>;
   return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><h1>Đăng nhập hai lớp</h1>
-    {status.verified ? <><p>Phiên này đã xác minh</p><a className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-2.5 font-bold text-on-primary no-underline hover:bg-primary-text" href="/admin/withdrawals">Tới danh sách rút tiền</a></> : <>
+    {status.verified ? <><p>Phiên này đã xác minh</p><Link className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-2.5 font-bold text-on-primary no-underline hover:bg-primary-text" href="/admin/withdrawals">Tới danh sách rút tiền</Link></> : <>
       {!status.enabled && <>
         {!setup ? <Button type="button" disabled={busy} onClick={startSetup}>{status.pending ? "Thiết lập lại" : "Thiết lập"}</Button> : <>
           <p>Bí mật TOTP (nhập thủ công vào ứng dụng xác thực)</p><p className="break-words rounded-sm bg-background p-3 font-mono">{setup.secret}</p>

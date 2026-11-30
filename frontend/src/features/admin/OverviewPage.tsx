@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -50,14 +51,14 @@ export default function OverviewPage() {
           ["/admin/withdrawals", "bg-warning-icon", "Chờ duyệt rút", String(data.withdrawals.requested?.count ?? 0), data.withdrawals.requested ? `Tổng ${formatVnd(data.withdrawals.requested.amount_vnd)}` : "Không có yêu cầu"],
           ["/admin/orphans", "bg-primary", "Đơn mồ côi", String(data.orphans_open), "Cần gán thủ công"],
           ["/admin/fraud-flags", "bg-error-icon", "Cờ gian lận mở", flags === null ? "—" : flags >= 100 ? "100+" : String(flags), "Cần xem xét"],
-        ].map(([href, dot, label, count, note]) => <li key={href}><a href={href} aria-label={`${label}: ${count}`} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-heading no-underline hover:bg-primary-subtle">
+        ].map(([href, dot, label, count, note]) => <li key={href}><Link href={href} aria-label={`${label}: ${count}`} className="flex items-center justify-between gap-3 rounded-md px-3 py-2 text-heading no-underline hover:bg-primary-subtle">
           <span className="grid gap-1"><span className="flex items-center gap-2 text-body-sm font-semibold"><span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />{label}</span><span className="text-h2 font-bold tabular-nums">{count}</span><span className="text-caption text-muted">{note}</span></span>
-          <ChevronRight size={20} aria-hidden="true" className="text-muted" /></a></li>)}</ul>
+          <ChevronRight size={20} aria-hidden="true" className="text-muted" /></Link></li>)}</ul>
       </section>
       <section className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3" aria-label="Chỉ số tổng quan">
         <article className="min-w-0 break-words rounded-md border border-border bg-surface p-4 [&_h2]:mt-0 [&_h2]:text-h3 [&_h3]:mt-0 [&_h3]:text-body-lg"><h2>Người dùng</h2><p>Tổng: {data.users.total}</p><p>Mới trong kỳ: {data.users.new}</p><p>Bị khóa: {data.users.locked}</p></article>
         <article className="min-w-0 break-words rounded-md border border-border bg-surface p-4 [&_h2]:mt-0 [&_h2]:text-h3 [&_h3]:mt-0 [&_h3]:text-body-lg"><h2>Hoạt động</h2><p>Lượt nhấp: {data.clicks}</p><p>Liên kết: {data.links}</p></article>
-        <article className="min-w-0 break-words rounded-md border border-border bg-surface p-4 [&_h2]:mt-0 [&_h2]:text-h3 [&_h3]:mt-0 [&_h3]:text-body-lg"><h2>Đơn mồ côi chưa gán</h2><p>{data.orphans_open}</p><a href="/admin/orphans" className="underline">Xem đơn mồ côi</a></article>
+        <article className="min-w-0 break-words rounded-md border border-border bg-surface p-4 [&_h2]:mt-0 [&_h2]:text-h3 [&_h3]:mt-0 [&_h3]:text-body-lg"><h2>Đơn mồ côi chưa gán</h2><p>{data.orphans_open}</p><Link href="/admin/orphans" className="underline">Xem đơn mồ côi</Link></article>
         <article className="min-w-0 break-words rounded-md border border-border bg-surface p-4 [&_h2]:mt-0 [&_h2]:text-h3 [&_h3]:mt-0 [&_h3]:text-body-lg"><h2>Tổng ví</h2><p>Chờ xác nhận: {formatVnd(data.wallet_totals_vnd.pending)}</p><p>Rút được: {formatVnd(data.wallet_totals_vnd.available)}</p><p>Đang khóa: {formatVnd(data.wallet_totals_vnd.held)}</p></article>
       </section>
       <section><h2>Đơn hàng theo trạng thái</h2><div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-3">{[...orderStatuses, ...Object.keys(data.orders).filter((key) => !orderStatuses.some(([known]) => known === key)).map((key) => [key, key] as const)].map(([key, label]) => { const row = data.orders[key]; return <article className="min-w-0 break-words rounded-md border border-border bg-surface p-4 [&_h2]:mt-0 [&_h2]:text-h3 [&_h3]:mt-0 [&_h3]:text-body-lg" key={key}><h3>{label}</h3><p>Số đơn: {row?.count ?? 0}</p><p>Hoa hồng: {formatVnd(row?.commission_vnd ?? 0)}</p></article>; })}</div></section>

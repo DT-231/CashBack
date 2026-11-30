@@ -1,10 +1,10 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Alert, Button } from "@/components/ui";
 import { ApiError, api } from "@/lib/api-client";
 import { focusFirstProblem } from "@/lib/form";
-import { AuthLayout } from "./AuthLayout";
 import { PasswordField } from "./PasswordField";
 const INVALID = "Liên kết không hợp lệ hoặc đã hết hạn";
 export default function ResetPasswordPage() {
@@ -19,5 +19,5 @@ export default function ResetPasswordPage() {
     catch (cause) { const invalidToken = cause instanceof ApiError && cause.code === "invalid_token"; if (invalidToken) setToken(""); setError(cause instanceof ApiError && cause.status === 0 ? "Không kết nối được máy chủ" : cause instanceof ApiError && (cause.status === 429 || cause.code === "rate_limited") ? "Bạn thao tác quá nhanh, vui lòng thử lại sau" : cause instanceof ApiError && cause.code === "validation_error" ? "Mật khẩu chưa hợp lệ (tối thiểu 10 ký tự)" : invalidToken ? INVALID : "Không thể đặt lại mật khẩu. Vui lòng thử lại."); }
     finally { setPassword(""); setConfirm(""); busyRef.current = false; setBusy(false); }
   }
-  return <AuthLayout><h1 className="text-h2 text-heading">Đặt lại mật khẩu</h1>{done ? <><p role="status">Đã đặt lại mật khẩu. Hãy đăng nhập lại.</p><a href="/login">Đăng nhập</a></> : error === INVALID ? <><Alert>{INVALID}</Alert><a href="/forgot-password" className="inline-flex min-h-11 items-center">Gửi liên kết mới</a></> : <form noValidate onSubmit={submit} className="mt-6 grid gap-5"><PasswordField label="Mật khẩu mới" id="reset-password" autoComplete="new-password" error={pwErr || undefined} value={password} onChange={(e) => { setPassword(e.target.value); setPwErr(""); }} required /><PasswordField label="Nhập lại mật khẩu" id="reset-confirm" autoComplete="new-password" error={confirmErr || undefined} value={confirm} onChange={(e) => { setConfirm(e.target.value); setConfirmErr(""); }} required />{error && <Alert>{error}</Alert>}<Button type="submit" block loading={busy} disabled={!token}>{busy ? "Đang lưu…" : "Đặt lại mật khẩu"}</Button></form>}</AuthLayout>;
+  return <><h1 className="text-h2 text-heading">Đặt lại mật khẩu</h1>{done ? <><p role="status">Đã đặt lại mật khẩu. Hãy đăng nhập lại.</p><Link href="/login">Đăng nhập</Link></> : error === INVALID ? <><Alert>{INVALID}</Alert><Link href="/forgot-password" className="inline-flex min-h-11 items-center">Gửi liên kết mới</Link></> : <form noValidate onSubmit={submit} className="mt-6 grid gap-5"><PasswordField label="Mật khẩu mới" id="reset-password" autoComplete="new-password" error={pwErr || undefined} value={password} onChange={(e) => { setPassword(e.target.value); setPwErr(""); }} required /><PasswordField label="Nhập lại mật khẩu" id="reset-confirm" autoComplete="new-password" error={confirmErr || undefined} value={confirm} onChange={(e) => { setConfirm(e.target.value); setConfirmErr(""); }} required />{error && <Alert>{error}</Alert>}<Button type="submit" block loading={busy} disabled={!token}>{busy ? "Đang lưu…" : "Đặt lại mật khẩu"}</Button></form>}</>;
 }

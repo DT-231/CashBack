@@ -1,12 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { SAVED_LINK } from "@/lib/saved-link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import { Alert, Button, TextField } from "@/components/ui";
 import { emailProblem, focusFirstProblem, requiredProblem } from "@/lib/form";
-import { AuthLayout } from "./AuthLayout";
 import { PasswordField } from "./PasswordField";
 
 function message(error: unknown, registering = false): string {
@@ -64,16 +64,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     finally { setResending(false); }
   }
 
-  return <AuthLayout><h1 className="text-h2 text-heading">{registering ? "Tạo tài khoản" : "Đăng nhập"}</h1>
+  return <><h1 className="text-h2 text-heading">{registering ? "Tạo tài khoản" : "Đăng nhập"}</h1>
     <form noValidate onSubmit={submit} className="mt-6 grid gap-5">
       <TextField label="Email" id={`${mode}-email`} type="email" autoComplete="email" required error={emailErr || undefined} value={email} onChange={(e) => { setEmail(e.target.value); setEmailErr(""); }} />
       <PasswordField label="Mật khẩu" id={`${mode}-password`} autoComplete={registering ? "new-password" : "current-password"} required error={passwordErr || undefined} value={password} onChange={(e) => { setPassword(e.target.value); setPasswordErr(""); }} />
       {error && <Alert>{error}</Alert>}
-      {!registering && <a href="/forgot-password" className="inline-flex min-h-11 items-center">Quên mật khẩu?</a>}
+      {!registering && <Link href="/forgot-password" className="inline-flex min-h-11 items-center">Quên mật khẩu?</Link>}
       {unverified && !resent && <Button type="button" variant="secondary" loading={resending} onClick={resend}>{resending ? "Đang gửi…" : "Gửi lại email xác minh"}</Button>}
       {resent && <p role="status">Nếu tài khoản cần xác minh, chúng tôi đã gửi email mới.</p>}
       <Button type="submit" block loading={busy}>{busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}</Button>
     </form>
     <p className="mt-6 text-center text-body-sm">{registering ? "Đã có tài khoản? " : "Chưa có tài khoản? "}<a href={registering ? "/login" : "/register"} className="inline-flex min-h-11 items-center px-1 underline">{registering ? "Đăng nhập" : "Đăng ký"}</a></p>
-  </AuthLayout>;
+  </>;
 }

@@ -3,7 +3,7 @@
 /* Chỉ còn style cấp phần tử (trong @layer base để class Tailwind luôn thắng). Không có class tự đặt. */
 @layer base {
   :root { color-scheme: light; }
-  html { font-family: var(--font-sans); font-size: 16px; line-height: 24px; color: var(--color-body); background: var(--color-background); }
+  html { scrollbar-gutter: stable; overflow-y: scroll; /* luôn chừa chỗ thanh cuộn: trang ngắn↔dài không lệch ngang. Đo ở Chrome: riêng scrollbar-gutter không đủ (QA-022) */ font-family: var(--font-sans); font-size: 16px; line-height: 24px; color: var(--color-body); background: var(--color-background); }
   body { margin: 0; min-width: 320px; }
   h1, h2, h3 { color: var(--color-heading); margin: 0 0 8px; font-weight: 700; }
   h1 { font-size: var(--text-h1); line-height: var(--text-h1--line-height); letter-spacing: -0.02em; }
@@ -29,5 +29,6 @@
   .animate-drop, .animate-slide-up { animation: fade 100ms linear; }
   .animate-fade { animation-duration: 100ms; }
   .animate-shimmer { animation: none; }
+  .animate-route { animation: none; } /* chuyển trang: tắt hẳn (Q-99) */
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

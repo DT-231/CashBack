@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Tổng quan → Rút tiền",
+    "ms": 140,
+    "cls": 0,
+    "worstShift": "",
+    "soft": true,
+    "headerKept": true,
+    "noHeaderMs": 0,
+    "loadingTextMs": 33,
+    "skeletonMs": 0,
+    "scrollbarJump": 0,
+    "fontAfterPaint": false,
+    "blankFlash": false
+  },
+  {
+    "name": "Mở chi tiết yêu cầu rút",
+    "ms": 0,
+    "cls": 0,
+    "worstShift": "",
+    "soft": true,
+    "headerKept": true,
+    "noHeaderMs": 0,
+    "loadingTextMs": 0,
+    "skeletonMs": 0,
+    "scrollbarJump": 0,
+    "fontAfterPaint": false,
+    "blankFlash": false
+  },
+  {
+    "name": "Rút tiền → Đơn hàng",
+    "ms": 83,
+    "cls": 0,
+    "worstShift": "",
+    "soft": true,
+    "headerKept": true,
+    "noHeaderMs": 0,
+    "loadingTextMs": 17,
+    "skeletonMs": 0,
+    "scrollbarJump": 0,
+    "fontAfterPaint": false,
+    "blankFlash": false
+  }
+]
