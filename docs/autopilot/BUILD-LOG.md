@@ -5,3 +5,8 @@
 | T-075 (backend) | build/next | Claude | 1 | như trên | 8/9 bị bắt; 1 mutant tương đương (user_id trong deactivate, đã kiểm ở get_account trước đó) | tự rà |
 | T-076/077 (backend) | build/next | Claude | 1 | như trên | 4/4 bị bắt | tự rà |
 | Admin tìm đơn `q`, `/me/wallet/sync-status` | build/next | Claude | 1 | test tích hợp riêng pass | 3/3 bị bắt (ILIKE, escape LIKE, min_length) | tự rà |
+| UI-HOME-TOTALS | task/UI-HOME-TOTALS → build/next | Codex | 1 | vitest 381 pass | n/a (UI) | tự rà diff |
+| UI-ACCOUNT-SECURITY | task/UI-ACCOUNT-SECURITY | Codex | 1 | vitest 393 pass | n/a (UI; logic tiền/xác thực ở backend đã đột biến) | tự rà từng dòng |
+| UI-ADMIN-SEARCH-SYNC | task/UI-ADMIN-SEARCH-SYNC | Codex | 1 | vitest 398 pass | n/a | tự rà |
+| UI-ADMIN-POLISH | task/UI-ADMIN-POLISH | Codex | 1 | vitest 398 pass | n/a | cần so ảnh (xem dưới) |
+| T-078 ESLint | build/next | Claude | 1 | eslint exit 0; thử file xấu → đỏ (alt-text, click-events, no-static-element) | n/a | tự rà |
