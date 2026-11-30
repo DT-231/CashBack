@@ -36,3 +36,10 @@ Nhánh `ui/v3` tạo từ `design/full-system-v3` vì `main` chưa có `HANDOFF.
 
 ## Không làm (ngoài MVP)
 Trang 15 Proposals; đổi mật khẩu, đăng xuất mọi thiết bị, `email_verified`, đặt mặc định/xóa tài khoản ngân hàng, tổng đã nhận, biểu đồ, chi tiết link, thông báo, chuông.
+
+## Gate backend (0 skip) — Postgres dev `127.0.0.1:5433`
+| Commit | Kết quả `make test` (2 lần liên tiếp) |
+|---|---|
+| `3b26791` Tailwind + components/ui | 735 pass, 0 skip; 735 pass, 0 skip (kiểm sau, ghi 2026-11-30; lần đầu đã báo nhầm 470 pass/265 skip vì thiếu Postgres) |
+| `5215863` task UI-* bắt buộc Tailwind | như trên (chỉ đổi tài liệu) |
+Từ nay có skip là gate đỏ, không commit.

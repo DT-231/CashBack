@@ -424,3 +424,5 @@ Ghi chú: các mục trên là điều kiện **mở cho người ngoài**. Dùn
 
 ## Ngoài MVP (chưa ước lượng)
 App mobile, extension trình duyệt, 2FA admin, referral, KYC, Redis/hàng đợi thật, kênh Zalo/Telegram/TikTok cho user.
+
+- **T-078 (Could) ESLint thật cho frontend:** thêm `eslint-config-next` (`next/core-web-vitals`) + `jsx-a11y`; `npm run lint` chạy ESLint (hiện chỉ `tsc --noEmit`). Không chặn tiến độ UI v3.

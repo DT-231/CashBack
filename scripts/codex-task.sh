@@ -79,7 +79,9 @@ forbidden_paths() {
        || [[ "/$f/" == */node_modules/* ]] \
        || [[ "$base" == *.key || "$base" == *.pem ]] \
        || [[ "$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')" == *secret* ]] \
-       || [[ "/$f" == */raw/* || "/$f" == */live-test-data/* ]]; then
+       || [[ "/$f" == */raw/* || "/$f" == */live-test-data/* ]] \
+       || [[ "$f" == frontend/src/components/ui/* || "$f" == frontend/src/app/tokens.css || "$f" == frontend/src/app/globals.css \
+          || "$f" == frontend/src/lib/* || "$f" == frontend/next.config.ts ]]; then
       printf '%s\n' "$f"
     fi
   done
@@ -92,7 +94,7 @@ if [[ -n "$(git -C "$WT" status --porcelain)" ]]; then
     git -C "$WT" reset -q          # bỏ staging, KHÔNG commit; file vẫn còn trong worktree để xem
     echo "✖ DỪNG: Codex tạo/sửa đường dẫn bị cấm, không commit gì:" >&2
     while IFS= read -r bad_path; do echo "    $bad_path" >&2; done <<< "$BAD"
-    echo "  (cấm: .env*, *.har*, node_modules, *.key, *.pem, *secret*, raw/, live-test-data/; xem $WT)" >&2
+    echo "  (cấm: .env*, *.har*, node_modules, *.key, *.pem, *secret*, raw/, live-test-data/, frontend/src/components/ui/**, tokens.css, globals.css, frontend/src/lib/**, next.config.ts; xem $WT)" >&2
     exit 3
   fi
   git -C "$WT" commit -q -m "task($ID): Codex implementation" -m "Báo cáo: .codex-runs/$ID.md"

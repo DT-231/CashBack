@@ -9,7 +9,14 @@
 - **Kênh hỗ trợ (ghi đè ghi chú `support@gmail.com` trước đó):** đặt ở MỘT chỗ cấu hình duy nhất (biến môi trường `NEXT_PUBLIC_SUPPORT_EMAIL`, có trong `.env.example`). Hiện PO chưa có email: để giá trị giữ chỗ và hiển thị câu trung tính khi chưa cấu hình; KHÔNG dùng `support@gmail.com` hay bất kỳ địa chỉ nào PO không sở hữu. Thêm trang tĩnh `/support`: email hỗ trợ, thời gian phản hồi "trong 24 giờ làm việc", thông tin cần gửi kèm (email tài khoản, 4 số cuối mã đơn, mã yêu cầu rút), link tới câu hỏi thường gặp; footer có mục "Hỗ trợ". Ghi Q-xx.
 - **Dialog và Bottom Sheet:** có vùng chứa nội dung (`children`, Q-69) ngay khi dựng component.
 - **Admin Rút tiền ở 1024:** hành động trong bảng dùng menu `⋯` thay vì xuống dòng (lệch có chủ đích so với Figma 1024, ghi Q-xx và cập nhật `HANDOFF.md`).
-- **Đọc trước khi bắt đầu:** `DECISIONS.md` đến Q-75, `lessons-v2.md`, `HANDOFF.md`, `REVIEW-v4.md`.
+- **Đọc trước khi bắt đầu:** `DECISIONS.md` đến Q-78, `lessons-v2.md`, `HANDOFF.md`, `REVIEW-v4.md`.
+- **6 quy tắc bổ sung sau Q-78 (Tailwind v4):**
+  1. **Gate backend 0 skip:** khởi động Postgres dev (`make db-up` / đặt `DATABASE_URL` đúng), chạy `make test` hai lần liên tiếp phải **0 skip** (khoảng 735 pass). Ghi kết quả cho `3b26791` và `5215863` vào `FRONTEND-PROGRESS.md`. Có skip là gate đỏ, không commit.
+  2. **Test UI không kiểm tên class Tailwind:** kiểm theo `role`, tên truy cập, `aria-*` và nội dung (`getByRole('button', { name })`, `aria-invalid`, `aria-busy`, `aria-disabled`...). Sửa `ui.test.tsx`, áp cho mọi test mới và ghi vào `lessons-v2.md`.
+  3. **Phân quyền file cứng cho Codex:** task Codex KHÔNG được sửa `frontend/src/components/ui/**`, `frontend/src/app/tokens.css`, `frontend/src/app/globals.css`, `frontend/src/lib/**`, `frontend/next.config.ts`. Thêm các đường dẫn này vào `forbidden_paths()` của `scripts/codex-task.sh` và vào các file `backlog/tasks/UI-*.md`. Thiếu component dùng chung nào thì Claude tự làm ở `components/ui/`.
+  4. **Kiểm tra worktree & chốt 3 điểm khi merge `task/UI-AUTH`, `task/UI-HOME`, `task/UI-LINKS-ORDERS`, `task/UI-WALLET`:** đảm bảo symlink `node_modules` không lọt vào `git status`; khối navy của `UI-AUTH` dùng thông điệp Figma (`"Mỗi con số trong ví đều có lý do..."`) + thẻ ví mẫu; nối luồng `H-06b` giữa `UI-HOME` và `AuthForms.tsx` để giữ và tự điền lại link Shopee khách đã dán sau khi đăng nhập; xác nhận nhãn `"Đang chờ chi trả"` + `"Đã trừ khỏi số dư có thể rút"` cho `held_vnd` theo `Q-44`.
+  5. **`UI-ADMIN` do Claude tự làm** (hoặc viết task nhưng review từng dòng) vì chạm rút tiền, `view_account` và phiên TOTP.
+  6. **Backlog ESLint:** thêm task vào `docs/12-backlog.md` và `backlog/issues.csv` cho ESLint thật (`next/core-web-vitals` + `jsx-a11y`), không chặn tiến độ hiện tại.
 
 ---
 

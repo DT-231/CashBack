@@ -82,3 +82,8 @@ Nguồn: file `F9j60hceMWa7Hyn0K48TEO` (đọc qua Figma MCP, **không ghi**), `
 4. **Brief giả định sai cấu trúc** (Rút tiền là frame dựng tay, không phải component; `Size=Sm` có sẵn) khiến Codex dừng đúng luật. Đọc cấu trúc thật trước khi giao.
 5. Dùng Monitor chỉ khớp dòng `mcp:` của harness và lỗi hệ thống (không quét chữ trong prompt Codex in lại); thông điệp resume truyền qua file.
 6. Hạn mức Figma MCP chính thức (Education) hạn chế xuất hàng loạt ảnh; chia theo trang, ưu tiên ảnh ghép thu nhỏ.
+
+## Quy tắc test UI (Q-78, Tailwind)
+- Test kiểm theo hành vi và a11y: `getByRole('button', { name })`, `aria-invalid`, `aria-busy`, `aria-disabled`, `aria-current`, nội dung. KHÔNG assert tên class Tailwind (đổi style không được làm vỡ test).
+- Reviewer từ chối nhánh `task/UI-*` có test assert class. File `components/ui/**`, `tokens.css`, `globals.css`, `lib/**`, `next.config.ts` do Claude giữ; `scripts/codex-task.sh` chặn commit nếu Codex đụng vào.
+- Gate backend phải **0 skip**: cần Postgres (`make db-up`, `DATABASE_URL=postgresql+psycopg://cashback:cashback_dev@127.0.0.1:5433/cashback`). Có skip là gate đỏ, không commit.
