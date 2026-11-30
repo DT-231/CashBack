@@ -15,7 +15,7 @@ def _cleanup_audit_rows_created_by_tests():
     if not pg_available():
         yield
         return
-    if make_url(DB_URL).host not in LOOPBACK:      # dọn bằng cách tắt trigger: tuyệt đối không làm trên DB không phải máy này
+    if make_url(DB_URL).host not in LOOPBACK or make_url(DB_URL).database != "cashback_test":      # dọn bằng cách tắt trigger: CHỈ trên DB riêng cashback_test của máy này (pg.py đã chặn DB dev)
         yield
         return
     eng = create_engine(DB_URL)

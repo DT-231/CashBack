@@ -11,15 +11,16 @@ venv:
 	python3 -m venv $(VENV)
 	$(PY) -m pip install -q -e "backend[dev]"
 
+# Toàn bộ pytest trên DB RIÊNG cashback_test (migration mới mỗi lần, xóa sau khi xong; 0 skip). Cần Docker. Xem docs/runbooks/test-db.md
 test:
-	$(PY) -m pytest backend/tests
+	ALLOW_TEST_DB=1 ./scripts/test.sh
 
 # Cần Postgres: docker compose -f infra/docker-compose.yml up -d db migrate seed
 db-up:
 	docker compose -f infra/docker-compose.yml up -d --build db migrate seed
 
 test-db:
-	DATABASE_URL=$(DB_URL) $(PY) -m pytest backend/tests/integration
+	ALLOW_TEST_DB=1 ./scripts/test.sh backend/tests/integration
 
 lint:
 	$(VENV)/bin/ruff check --config backend/pyproject.toml .
@@ -28,8 +29,7 @@ fmt:
 	$(VENV)/bin/ruff format --config backend/pyproject.toml --check . || true
 
 cov:
-	$(VENV)/bin/coverage run --source=backend/app -m pytest backend/tests
-	$(VENV)/bin/coverage report
+	ALLOW_TEST_DB=1 COV=1 ./scripts/test.sh
 
 # Đồng bộ đơn một lần (MOCK=1 mặc định: dùng fixture, không gọi Shopee). Cần: make db-up
 sync-once:

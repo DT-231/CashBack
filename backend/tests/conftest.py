@@ -1,7 +1,16 @@
 """Fixture dùng chung. Mọi test chạy MOCK=1 và không bao giờ dùng cookie/proxy/khóa thật:
 `clean_env` xóa các biến nhạy cảm khỏi môi trường; `make_settings` tạo Settings không đọc .env.
 """
+import os
+
 import pytest
+from sqlalchemy.engine import make_url
+
+def pytest_configure(config):
+    url = os.environ.get("DATABASE_URL", "")
+    if url and make_url(url).database == "cashback":
+        pytest.exit("DATABASE_URL trỏ vào DB dev 'cashback': test không bao giờ chạy trên DB này (dùng make test / make test-db).", returncode=2)
+
 
 SENSITIVE = [
     "SHOPEE_COOKIE", "AFF_COOKIE", "SHOPEE_PROXY", "SHOPEE_AF_AC_ENC_DAT", "SHOPEE_UA", "FEED_FILE",

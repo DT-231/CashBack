@@ -46,6 +46,10 @@ def pg():
         c.execute(text(f"DELETE FROM links WHERE user_id IN {users}"))
         c.execute(text("DELETE FROM posts WHERE post_key LIKE 'itest-%'"))
         c.execute(text("DELETE FROM products WHERE shop_id BETWEEN 990001 AND 990009"))
+        # Con của users xóa TRƯỚC users (bank_accounts, withdrawals, wallets...): thiếu thì DELETE users vỡ khoá ngoại khi test khác để lại dòng
+        c.execute(text(f"DELETE FROM withdrawals WHERE user_id IN {users}"))
+        c.execute(text(f"DELETE FROM bank_accounts WHERE user_id IN {users}"))
+        c.execute(text(f"DELETE FROM wallets WHERE user_id IN {users}"))
         c.execute(text(f"DELETE FROM refresh_tokens WHERE user_id IN {users}"))
         c.execute(text("DELETE FROM users WHERE email LIKE 'itest-%@example.test'"))
     eng.dispose()
