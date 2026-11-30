@@ -7,6 +7,7 @@ class WalletOut(BaseModel):
     pending_vnd: int
     available_vnd: int
     held_vnd: int
+    paid_total_vnd: int = 0     # tổng đã chuyển khoản từ trước tới nay = tổng bút toán payout (sổ cái); UI không tự cộng
     share_pct: float            # tỷ lệ hiện hành, chỉ để hiển thị; mỗi đơn dùng tỷ lệ tại lúc phát sinh
 
 

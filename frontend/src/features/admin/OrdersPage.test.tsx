@@ -38,6 +38,37 @@ describe("OrdersPage", () => {
     cleanup(); adminOrders.mockRejectedValueOnce(new ApiError(0, "network", "network", null)); render(<OrdersPage />); expect((await screen.findByRole("alert")).textContent).toContain("Không kết nối được máy chủ");
   });
 
+  it("kiểm tra độ dài tìm kiếm và giữ bộ lọc khi tìm, phân trang và xóa", async () => {
+    render(<OrdersPage />); await screen.findByText(/^#1 · order-1$/);
+    const field = screen.getByRole("textbox", { name: "Tìm theo mã đơn" });
+    fireEvent.change(field, { target: { value: "ab" } }); fireEvent.submit(field.closest("form")!);
+    expect(screen.getByText("Nhập ít nhất 3 ký tự")).toBeTruthy(); expect(field.getAttribute("aria-invalid")).toBe("true"); expect(adminOrders).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByLabelText("Lọc trạng thái"), { target: { value: "COMPLETED" } });
+    await waitFor(() => expect(adminOrders).toHaveBeenCalledTimes(2));
+    fireEvent.change(screen.getByLabelText("Lọc nguồn"), { target: { value: "post" } });
+    await waitFor(() => expect(adminOrders).toHaveBeenCalledTimes(3));
+    adminOrders.mockResolvedValueOnce(Array.from({ length: 50 }, (_, i) => order(i + 1))).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    fireEvent.change(field, { target: { value: "abc" } }); fireEvent.submit(field.closest("form")!);
+    await screen.findByRole("button", { name: "Xem thêm" });
+    expect(adminOrders).toHaveBeenLastCalledWith({ status: "COMPLETED", source: "post", q: "abc", limit: 50, offset: 0 });
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
+    await waitFor(() => expect(adminOrders).toHaveBeenLastCalledWith({ status: "COMPLETED", source: "post", q: "abc", limit: 50, offset: 50 }));
+    fireEvent.click(screen.getByRole("button", { name: "Xóa tìm kiếm" }));
+    await screen.findByText("Không có đơn hàng.");
+    expect(adminOrders).toHaveBeenLastCalledWith({ status: "COMPLETED", source: "post", limit: 50, offset: 0 });
+  });
+
+  it("hiện kết quả rỗng và chặn gửi tìm kiếm hai lần", async () => {
+    render(<OrdersPage />); await screen.findByText(/^#1 · order-1$/);
+    let resolve!: (value: ReturnType<typeof order>[]) => void;
+    adminOrders.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+    const field = screen.getByRole("textbox", { name: "Tìm theo mã đơn" });
+    fireEvent.change(field, { target: { value: "abc" } });
+    fireEvent.submit(field.closest("form")!); fireEvent.submit(field.closest("form")!);
+    expect(adminOrders).toHaveBeenCalledTimes(2);
+    resolve([]); expect(await screen.findByText("Không có đơn nào khớp")).toBeTruthy();
+  });
+
   it("bảng có vai trò table, tiêu đề cột đọc được và mỗi dòng có đủ ô", async () => {
     adminOrders.mockResolvedValue([order(1)]); render(<OrdersPage />);
     const table = await screen.findByRole("table", { name: "Danh sách đơn hàng" });

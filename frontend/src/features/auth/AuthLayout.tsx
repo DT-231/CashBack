@@ -1,10 +1,11 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import { MoneyTrack } from "@/components/ui";
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return <div className="flex min-h-screen flex-col">
-    <header className="flex min-h-16 items-center gap-8 bg-surface px-6 lg:px-24"><a href="/" aria-label="CashBack - Trang chủ"><Logo /></a>
+    <header className="flex min-h-16 items-center gap-8 bg-surface px-6 lg:px-24"><Link href="/" aria-label="CashBack - Trang chủ"><Logo /></Link>
       <nav aria-label="Điều hướng khách" className="hidden gap-6 md:flex">{[["/", "Trang chủ"], ["/#how-it-works", "Cách nhận hoàn tiền"], ["/#faq", "Câu hỏi thường gặp"]].map(([href, label]) => <a key={href} href={href} className="text-body font-medium text-body no-underline hover:text-primary-text">{label}</a>)}</nav></header>
     <main className="grid flex-1 lg:grid-cols-2">
     <section className="flex min-w-0 flex-col items-center justify-center gap-6 bg-background px-4 py-10 sm:px-8">

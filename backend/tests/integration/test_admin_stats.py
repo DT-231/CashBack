@@ -24,7 +24,7 @@ def pg():
         c.execute(text(f"DELETE FROM wallet_entries WHERE user_id IN {users}"))
         c.execute(text("ALTER TABLE wallet_entries ENABLE TRIGGER wallet_entries_no_change"))
         c.execute(text(f"DELETE FROM wallets WHERE user_id IN {users}"))
-        c.execute(text("DELETE FROM shopee_orders WHERE order_sn LIKE 'ITEST-S-%'"))
+        c.execute(text("DELETE FROM shopee_orders WHERE order_sn LIKE 'ITEST-S-%' OR order_sn LIKE 'ITEST-Q-%'"))
         c.execute(text(f"DELETE FROM refresh_tokens WHERE user_id IN {users}"))
         c.execute(text("DELETE FROM users WHERE email LIKE 'itest-%@example.test'"))
     eng.dispose()
@@ -163,3 +163,20 @@ def test_a_refresh_token_from_before_a_lock_cannot_be_used_after_unlock(api, pg)
     api.patch(f"/api/v1/admin/users/{uid}", headers=ah, json={"status": "locked", "reason": "tạm khóa"})
     api.patch(f"/api/v1/admin/users/{uid}", headers=ah, json={"status": "active", "reason": "mở lại"})
     assert api.post("/api/v1/auth/refresh", json={"refresh_token": refresh}).status_code == 401       # token cũ đã bị xóa lúc khóa
+
+
+def test_orders_search_by_code_is_literal_case_insensitive_and_admin_only(api, pg):
+    _, _, ah, _ = user(api, pg, "admin")
+    _, _, mh, _ = user(api, pg)
+    with pg.begin() as c:
+        c.execute(text("INSERT INTO shopee_orders(order_sn, status, source_type, commission_micro) VALUES "
+                       "('ITEST-Q-AB12', 'COMPLETED', 'unknown', 1), ('ITEST-Q-ZZ99', 'PENDING', 'unknown', 1)"))
+    ids = lambda q: [x["order_sn"] for x in api.get("/api/v1/admin/orders", params={"q": q, "limit": 100}, headers=ah).json()]   # noqa: E731
+    assert ids("itest-q-ab") == ["ITEST-Q-AB12"]                                  # chứa chuỗi, không phân biệt hoa thường
+    assert set(ids("ITEST-Q-")) >= {"ITEST-Q-AB12", "ITEST-Q-ZZ99"}
+    for wild in ("%%%", "___", "\\\\\\"):                                          # ký tự đại diện LIKE chỉ là ký tự thường
+        assert ids(wild) == []
+    assert api.get("/api/v1/admin/orders", params={"q": "ab"}, headers=ah).status_code == 422          # quá ngắn (tránh quét cả bảng)
+    assert api.get("/api/v1/admin/orders", params={"q": "x" * 65}, headers=ah).status_code == 422
+    assert api.get("/api/v1/admin/orders", params={"q": "ITEST-Q-"}, headers=mh).status_code == 403    # thành viên không tra được
+    assert api.get("/api/v1/admin/orders", params={"q": "ITEST-Q-"}).status_code == 401

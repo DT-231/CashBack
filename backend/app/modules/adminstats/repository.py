@@ -45,7 +45,7 @@ def users(conn: Connection, q: str | None, limit: int, offset: int):
     return conn.execute(text(sql + " ORDER BY u.id DESC LIMIT :l OFFSET :o"), p).mappings().all()
 
 
-def orders(conn: Connection, status: str | None, source: str | None, limit: int, offset: int):
+def orders(conn: Connection, status: str | None, source: str | None, limit: int, offset: int, q: str | None = None):
     sql = "SELECT id, order_sn, status, source_type, user_id, post_id, commission_micro, purchase_time, completed_at FROM shopee_orders WHERE true"
     p: dict = {"l": limit, "o": offset}
     if status:
@@ -54,6 +54,9 @@ def orders(conn: Connection, status: str | None, source: str | None, limit: int,
     if source:
         sql += " AND source_type = :src"
         p["src"] = source
+    if q:      # tìm theo mã đơn (chứa chuỗi, không phân biệt hoa thường); ký tự đặc biệt của LIKE bị vô hiệu
+        sql += " AND order_sn ILIKE :q ESCAPE '\\'"
+        p["q"] = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
     return conn.execute(text(sql + " ORDER BY id DESC LIMIT :l OFFSET :o"), p).mappings().all()
 
 

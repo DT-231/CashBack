@@ -105,6 +105,7 @@ def create_app(settings: Settings | None = None, shopee=None, engine: Engine | N
 def main() -> None:
     import uvicorn
     s = load_settings()
+    s.validate_required_secrets()
     s.validate_for_serving()
     if s.withdrawals_enabled:      # bật rút tiền: API không được chạy bằng superuser/chủ bảng (kiểm bằng truy vấn)
         from app.core.db import assert_least_privilege, make_engine

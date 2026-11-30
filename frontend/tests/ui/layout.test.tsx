@@ -10,12 +10,12 @@ vi.mock("@/lib/api-client", () => ({
     constructor(public status: number, public code: string, message: string) { super(message); }
     get isAuth() { return this.status === 401 && (this.code === "session_expired" || this.code === "unauthorized"); }
   },
-  api: { me: vi.fn(), logout: vi.fn(), wallet: vi.fn() },
+  api: { me: vi.fn(), logout: vi.fn(), wallet: vi.fn(), syncStatus: vi.fn() },
 }));
 import { ApiError, api } from "@/lib/api-client";
 import MemberLayout from "../../src/app/(member)/layout";
 
-beforeEach(() => { path.value = "/links"; vi.clearAllMocks(); vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@b.com", role: "member", status: "active" }); vi.mocked(api.logout).mockResolvedValue(undefined); vi.mocked(api.wallet).mockResolvedValue({ pending_vnd: 0, available_vnd: 250000, held_vnd: 0, share_pct: 60 }); });
+beforeEach(() => { path.value = "/links"; vi.clearAllMocks(); vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@b.com", role: "member", status: "active" }); vi.mocked(api.logout).mockResolvedValue(undefined); vi.mocked(api.wallet).mockResolvedValue({ pending_vnd: 0, available_vnd: 250000, held_vnd: 0, share_pct: 60 }); vi.mocked(api.syncStatus).mockResolvedValue({ healthy: true }); });
 afterEach(cleanup);
 
 describe("MemberLayout", () => {
@@ -66,6 +66,22 @@ describe("MemberLayout", () => {
     path.value = "/orders";
     rerender(<MemberLayout><p>x</p></MemberLayout>);
     await waitFor(() => expect(api.wallet).toHaveBeenCalledTimes(3));
+  });
+
+  it.each([true, false])("hiện banner đồng bộ khi healthy là %s", async (healthy) => {
+    vi.mocked(api.syncStatus).mockResolvedValue({ healthy });
+    render(<MemberLayout><p>Nội dung thành viên</p></MemberLayout>);
+    await waitFor(() => expect(api.syncStatus).toHaveBeenCalledTimes(1));
+    if (healthy) expect(screen.queryByText(/Đồng bộ đơn hàng đang chậm/)).toBeNull();
+    else { const banner = await screen.findByText(/Đồng bộ đơn hàng đang chậm/); expect(banner.textContent).not.toMatch(/giờ|lần cuối/); expect(banner.parentElement?.previousElementSibling?.tagName).toBe("HEADER"); }
+  });
+
+  it("bỏ qua lỗi trạng thái đồng bộ", async () => {
+    vi.mocked(api.syncStatus).mockRejectedValue(new Error("offline"));
+    render(<MemberLayout><p>Nội dung thành viên</p></MemberLayout>);
+    expect(await screen.findByText("Nội dung thành viên")).toBeTruthy();
+    await waitFor(() => expect(api.syncStatus).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/Đồng bộ đơn hàng đang chậm/)).toBeNull();
   });
 
   it("Ví sáng ở /withdraw", async () => {

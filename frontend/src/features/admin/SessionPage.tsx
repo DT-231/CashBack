@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button } from "@/components/ui";
+import { Alert, Button, StatusBadge, type BadgeTone } from "@/components/ui";
 import { ApiError, api } from "@/lib/api-client";
 import type { ShopeeSessionStatus } from "@/lib/types";
 import { formatDateTime } from "@/lib/format";
 
+const statusTones: Record<string, BadgeTone> = { healthy: "success", degraded: "warning", expired: "error", blocked: "error" };
 const statusLabels: Record<string, string> = { unknown: "Chưa rõ", healthy: "Hoạt động tốt", degraded: "Có vấn đề", expired: "Hết hạn", blocked: "Bị chặn" };
 
 export default function SessionPage() {
@@ -37,6 +38,7 @@ export default function SessionPage() {
     finally { setLoading(false); }
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi mount; hàm đóng trên setter/router ổn định
   useEffect(() => { void reload(); return () => { setCookie(""); }; }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -54,16 +56,16 @@ export default function SessionPage() {
     } finally { lock.current = false; setSaving(false); }
   }
 
-  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><h1>Cookie Shopee</h1>
+  return <main className="mx-auto my-8 grid w-[min(100%-2rem,1100px)] gap-5 max-sm:my-4"><section className="grid content-start gap-4"><header><h1 className="m-0 text-h2 font-bold text-heading">Cookie Shopee</h1><p className="m-0 text-body text-muted">Phiên Shopee dùng để đồng bộ đơn hàng.</p></header>
     {error && <Alert>{error}</Alert>}{notice && <p role="status">{notice}</p>}
-    {loading && !status ? <p role="status">Đang tải trạng thái phiên…</p> : status && <section aria-label="Trạng thái phiên Shopee">
-      <p>{status.has_cookie ? "Đã lưu cookie" : "Chưa có cookie"}</p><p>Trạng thái: {statusLabels[status.status] ?? status.status}</p>
+    {loading && !status ? <p role="status">Đang tải trạng thái phiên…</p> : status && <section aria-label="Trạng thái phiên Shopee" className="min-w-0 rounded-lg border border-border bg-surface p-5 text-body-sm text-muted">
+      <p>{status.has_cookie ? "Đã lưu cookie" : "Chưa có cookie"}</p><p>Trạng thái: <StatusBadge tone={statusTones[status.status] ?? "neutral"}>{statusLabels[status.status] ?? status.status}</StatusBadge></p>
       <p>Số lần lỗi liên tiếp: {status.failure_count}</p>
       {status.last_ok_at !== null && <p>Lần OK gần nhất: {formatDateTime(status.last_ok_at)}</p>}
       {status.updated_at !== null && <p>Cập nhật lúc: {formatDateTime(status.updated_at)}</p>}
     </section>}
-    <form onSubmit={(event) => void submit(event)}>
-      <label className="grid gap-2 font-semibold text-heading" htmlFor="shopee-cookie">Dán cookie mới<textarea id="shopee-cookie" autoComplete="off" value={cookie} onChange={(event) => setCookie(event.target.value)} /></label>
+    <form className="grid min-w-0 justify-items-start gap-3 rounded-lg border border-border bg-surface p-5" onSubmit={(event) => void submit(event)}>
+      <label className="grid w-full gap-2 font-semibold text-heading" htmlFor="shopee-cookie">Dán cookie mới<textarea id="shopee-cookie" autoComplete="off" value={cookie} onChange={(event) => setCookie(event.target.value)} /></label>
       <Button type="submit" disabled={saving || !cookie.trim()}>{saving ? "Đang lưu…" : "Lưu cookie"}</Button>
     </form>
   </section></main>;

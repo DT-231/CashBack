@@ -45,6 +45,7 @@ export default function MfaPage() {
       .catch((cause: unknown) => { if (active) handleError(cause); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; setSetup(null); setCodes([]); setCode(""); setRecoveryCode(""); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleError chỉ dùng setter và router ổn định
   }, [router]);
 
   async function startSetup() {

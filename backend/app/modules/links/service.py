@@ -24,7 +24,7 @@ from app.modules.links.affiliate_link import (
     product_url,
 )
 from app.modules.links.errors import InvalidLink
-from app.modules.links.schemas import LinkOut, ProductOut, ResolvedLink, UserLinkOut
+from app.modules.links.schemas import LinkOut, LinkSummaryOut, ProductOut, ResolvedLink, UserLinkOut
 
 def enrich_items(settings: Settings, items: list[dict], sub: str) -> list[dict]:
     """Gắn product_url/aff_link/sub_id cho từng item. Không có `sub` thì dùng tiền tố 'api' (không đưa keyword người dùng vào sub_id)."""
@@ -104,6 +104,10 @@ class UserLinkService:
         return [UserLinkOut(code=r["code"], go_url=self._go_url(r["code"]),
                             product=ProductOut(shop_id=r["shop_id"], item_id=r["item_id"], name=r["name"]),
                             created_at=r["created_at"], clicks=r["clicks"]) for r in rows]
+
+    def summary_for_user(self, user_id: int) -> LinkSummaryOut:
+        with self.engine.connect() as conn:
+            return LinkSummaryOut(**repository.summary_for_user(conn, user_id))
 
     def resolve(self, code: str) -> ResolvedLink | None:
         """Tra link theo mã công khai (dùng cho /go/{code}). Không có thì trả None."""

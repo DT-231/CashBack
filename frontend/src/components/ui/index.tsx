@@ -93,7 +93,7 @@ type OverlayProps = { open: boolean; title: string; description?: string; onClos
 function Overlay({ kind, open, title, description, onClose, children, actions }: OverlayProps & { kind: "dialog" | "sheet" }) {
   const ref = useOverlay(open, onClose);
   if (!open) return null;
-  return <div className={`fixed inset-0 z-50 grid animate-fade bg-scrim ${kind === "sheet" ? "place-items-end p-0" : "place-items-center p-4"}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+  return <div className={`fixed inset-0 z-50 grid animate-fade bg-scrim ${kind === "sheet" ? "place-items-end p-0" : "place-items-center p-4"}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} role="presentation">
     <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`grid gap-4 overflow-auto bg-surface shadow-raised ${kind === "dialog" ? "max-h-[90vh] w-full max-w-[560px] animate-fade rounded-xl p-6" : "max-h-[80vh] w-full animate-slide-up rounded-t-xl px-4 py-6"}`}>
       <header className="flex items-start justify-between gap-3"><div><h2 className="m-0 text-h3">{title}</h2>{description && <p>{description}</p>}</div>
         <Button type="button" variant="ghost" size="sm" aria-label="Đóng" onClick={onClose}>✕</Button></header>

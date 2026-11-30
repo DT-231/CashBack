@@ -72,6 +72,7 @@ export default function WithdrawalsPage() {
     } catch (cause) { handleError(cause); }
     finally { setLoading(false); }
   }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi mount; hàm đóng trên setter/router ổn định
   useEffect(() => { void loadFirst("all"); return () => { accountRequest.current += 1; }; }, []);
 
   async function changeFilter(value: WithdrawalStatus | "all") {

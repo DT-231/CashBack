@@ -41,7 +41,7 @@ def pg():
         c.execute(text(f"DELETE FROM wallets WHERE user_id IN {users}"))
         c.execute(text(f"DELETE FROM refresh_tokens WHERE user_id IN {users}"))
         c.execute(text("DELETE FROM users WHERE email LIKE 'itest-%@example.test'"))
-        c.execute(text("DELETE FROM rate_limits WHERE key ~ '^(withdraw_|bank_add_|register_ip:|login_ip:|login_email:|refresh_ip:)'"))
+        c.execute(text("DELETE FROM rate_limits WHERE key ~ '^(withdraw_|bank_add_|bank_edit_|register_ip:|login_ip:|login_email:|refresh_ip:)'"))
     eng.dispose()
 
 
@@ -591,3 +591,112 @@ def test_csv_export_audit_failure_returns_no_data(settings, pg, monkeypatch):
     assert r.status_code == 500 and ACCOUNT_NO not in r.text
     with pg.connect() as c:                                          # transaction hủy: cũng không còn dòng view_account của lần này
         assert c.execute(text("SELECT count(*) FROM audit_logs WHERE action = 'payout.view_account' AND target_id = :t"), {"t": str(wid)}).scalar_one() == 0
+
+
+# ---------- T-075: mặc định và xóa tài khoản ngân hàng ----------
+def accounts(api, h):
+    return api.get("/api/v1/me/bank-accounts", headers=h).json()
+
+
+def test_first_account_is_default_and_exactly_one_default_after_switching(api, pg):
+    uid, h = new_user(api, pg)
+    a = add_account(api, pg, h, account_no="1111111111")
+    b = add_account(api, pg, h, account_no="2222222222")
+    assert a["is_default"] is True and b["is_default"] is False
+    r = api.put(f"/api/v1/me/bank-accounts/{b['id']}/default", headers=h)
+    assert r.status_code == 200 and r.json()["is_default"] is True
+    rows = accounts(api, h)
+    assert [x["id"] for x in rows if x["is_default"]] == [b["id"]]
+    assert "0123" not in str(rows) and "2222222222" not in str(rows)             # chỉ 4 số cuối
+
+
+def test_delete_default_promotes_oldest_remaining_and_keeps_the_row_for_history(api, pg):
+    uid, h = new_user(api, pg)
+    a = add_account(api, pg, h, account_no="1111111111")
+    b = add_account(api, pg, h, account_no="2222222222")
+    assert api.delete(f"/api/v1/me/bank-accounts/{a['id']}", headers=h).status_code == 204
+    rows = accounts(api, h)
+    assert [(x["id"], x["is_default"]) for x in rows] == [(b["id"], True)]
+    with pg.connect() as c:                                                       # xóa mềm: dòng còn, bản mã còn cho lịch sử
+        assert c.execute(text("SELECT deactivated_at IS NOT NULL AND NOT is_default FROM bank_accounts WHERE id = :i"), {"i": a["id"]}).scalar_one()
+    assert api.delete(f"/api/v1/me/bank-accounts/{a['id']}", headers=h).status_code == 404   # xóa lần hai
+    c2 = add_account(api, pg, h, account_no="3333333333")
+    assert c2["is_default"] is False                                              # đã có mặc định thì tài khoản mới không chiếm
+
+
+def test_cannot_delete_account_used_by_open_withdrawal_but_can_after_it_finishes(api, pg):
+    uid, h, acct = ready(api, pg)
+    other = add_account(api, pg, h, account_no="2222222222")
+    assert withdraw(api, h, acct).status_code == 201
+    r = api.delete(f"/api/v1/me/bank-accounts/{acct}", headers=h)
+    assert r.status_code == 409 and r.json()["error"]["code"] == "bank_account_in_use"
+    assert len(accounts(api, h)) == 2                                              # không mất gì
+    assert api.delete(f"/api/v1/me/bank-accounts/{other['id']}", headers=h).status_code == 204   # tài khoản khác thì xóa được
+    _, ah = new_user(api, pg, "admin")
+    wid = api.get("/api/v1/me/withdrawals", headers=h).json()[0]["id"]
+    api.post(f"/api/v1/admin/withdrawals/{wid}/reject", headers=ah, json={"reason": "thử xóa tài khoản"})
+    assert api.delete(f"/api/v1/me/bank-accounts/{acct}", headers=h).status_code == 204       # yêu cầu đã xong thì xóa được
+
+
+def test_deleted_account_cannot_be_used_to_withdraw_and_new_one_still_waits_48h(api, pg):
+    uid, h, acct = ready(api, pg)
+    assert api.delete(f"/api/v1/me/bank-accounts/{acct}", headers=h).status_code == 204
+    assert withdraw(api, h, acct).status_code == 422                               # invalid_bank_account
+    fresh = add_account(api, pg, h, usable=False)
+    assert fresh["usable_now"] is False and fresh["is_default"] is True
+    assert withdraw(api, h, fresh["id"]).status_code == 409                        # vẫn chờ thời gian an toàn
+
+
+def test_users_cannot_touch_each_others_accounts(api, pg):
+    _, h1 = new_user(api, pg)
+    _, h2 = new_user(api, pg)
+    mine = add_account(api, pg, h1)
+    assert api.put(f"/api/v1/me/bank-accounts/{mine['id']}/default", headers=h2).status_code == 404
+    assert api.delete(f"/api/v1/me/bank-accounts/{mine['id']}", headers=h2).status_code == 404
+    assert accounts(api, h2) == [] and len(accounts(api, h1)) == 1
+    assert api.delete(f"/api/v1/me/bank-accounts/{mine['id']}").status_code == 401
+
+
+def test_default_and_delete_are_audited_without_account_number(api, pg):
+    uid, h = new_user(api, pg)
+    a = add_account(api, pg, h, account_no="1111111111")
+    b = add_account(api, pg, h, account_no="2222222222")
+    api.put(f"/api/v1/me/bank-accounts/{b['id']}/default", headers=h)
+    api.delete(f"/api/v1/me/bank-accounts/{a['id']}", headers=h)
+    with pg.connect() as c:
+        rows = c.execute(text("SELECT action, coalesce(detail::text,'') FROM audit_logs WHERE action IN ('bank_account.set_default','bank_account.delete') "
+                              "AND target_id IN (:a, :b)"), {"a": str(a["id"]), "b": str(b["id"])}).all()
+    assert sorted(r[0] for r in rows) == ["bank_account.delete", "bank_account.set_default"]
+    assert all("1111111111" not in r[1] and "2222222222" not in r[1] for r in rows)
+
+
+def test_only_one_default_per_user_is_enforced_by_the_database(api, pg):
+    uid, h = new_user(api, pg)
+    add_account(api, pg, h, account_no="1111111111")
+    b = add_account(api, pg, h, account_no="2222222222")
+    with pytest.raises(Exception, match="bank_accounts_one_default"):
+        with pg.begin() as c:
+            c.execute(text("UPDATE bank_accounts SET is_default = true WHERE id = :i"), {"i": b["id"]})
+
+
+# ---------- T-076: tổng đã nhận ----------
+def test_paid_total_comes_from_ledger_payouts_only_and_is_per_user(api, pg):
+    uid, h, acct = ready(api, pg)
+    other_uid, oh, oacct = ready(api, pg)
+    _, ah = new_user(api, pg, "admin")
+    assert api.get("/api/v1/me/wallet", headers=h).json()["paid_total_vnd"] == 0                  # chưa chi trả
+    w1 = withdraw(api, h, acct, 200_000).json()["id"]
+    assert api.get("/api/v1/me/wallet", headers=h).json()["paid_total_vnd"] == 0                  # đang chờ duyệt: chưa tính
+    api.post(f"/api/v1/admin/withdrawals/{w1}/approve", headers=ah)
+    assert api.post(f"/api/v1/admin/withdrawals/{w1}/mark-paid", headers=ah, json={"provider_ref": "FT-1001-AAAA"}).status_code == 200
+    w2 = withdraw(api, h, acct, 150_000).json()["id"]
+    api.post(f"/api/v1/admin/withdrawals/{w2}/approve", headers=ah)
+    api.post(f"/api/v1/admin/withdrawals/{w2}/reject", headers=ah, json={"reason": "thử từ chối"})
+    w3 = withdraw(api, h, acct, 100_000).json()["id"]
+    api.post(f"/api/v1/admin/withdrawals/{w3}/approve", headers=ah)
+    api.post(f"/api/v1/admin/withdrawals/{w3}/mark-paid", headers=ah, json={"provider_ref": "FT-1002-BBBB"})
+    got = api.get("/api/v1/me/wallet", headers=h).json()
+    assert got["paid_total_vnd"] == 300_000 and isinstance(got["paid_total_vnd"], int)            # 200k + 100k, đơn bị từ chối không tính
+    with pg.connect() as c:
+        assert c.execute(text("SELECT sum(amount_vnd) FROM wallet_entries WHERE user_id = :u AND kind = 'payout'"), {"u": uid}).scalar_one() == got["paid_total_vnd"]
+    assert api.get("/api/v1/me/wallet", headers=oh).json()["paid_total_vnd"] == 0                 # người khác không bị lẫn

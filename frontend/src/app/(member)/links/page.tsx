@@ -43,6 +43,7 @@ export default function LinksPage() {
     catch (cause) { if (!handleAuthError(cause)) setListError(errorMessage(cause)); }
     finally { setLoaded(true); }
   }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi mount; hàm đóng trên setter/router ổn định
   useEffect(() => { void loadFirst(); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {

@@ -16,16 +16,45 @@ def count_active_accounts(conn: Connection, user_id: int) -> int:
 
 def insert_account(conn: Connection, user_id: int, bank_code: str, enc: str, key_id: str, last4: str, name: str,
                    usable_from: datetime) -> dict:
+    """Tài khoản đầu tiên (chưa có mặc định) tự thành mặc định. Gọi dưới khóa ví nên hai lần thêm song song không cùng thắng."""
     return conn.execute(text(
-        "INSERT INTO bank_accounts(user_id, bank_code, account_no_enc, key_id, last4, account_name, usable_from) "
-        "VALUES (:u, :b, :e, :k, :l, :n, :f) RETURNING id, bank_code, account_name, last4, usable_from, created_at"),
+        "INSERT INTO bank_accounts(user_id, bank_code, account_no_enc, key_id, last4, account_name, usable_from, is_default) "
+        "VALUES (:u, :b, :e, :k, :l, :n, :f, NOT EXISTS (SELECT 1 FROM bank_accounts WHERE user_id = :u AND is_default AND deactivated_at IS NULL)) "
+        "RETURNING id, bank_code, account_name, last4, usable_from, created_at, is_default"),
         {"u": user_id, "b": bank_code, "e": enc, "k": key_id, "l": last4, "n": name, "f": usable_from}).mappings().one()
 
 
 def list_accounts(conn: Connection, user_id: int):
     return conn.execute(text(
-        "SELECT id, bank_code, account_name, last4, usable_from, created_at FROM bank_accounts "
+        "SELECT id, bank_code, account_name, last4, usable_from, created_at, is_default FROM bank_accounts "
         "WHERE user_id = :u AND deactivated_at IS NULL ORDER BY id"), {"u": user_id}).mappings().all()
+
+
+def set_default(conn: Connection, user_id: int, account_id: int) -> bool:
+    """Bỏ mặc định cũ rồi đặt mới (hai câu lệnh theo thứ tự vì chỉ mục duy nhất kiểm từng câu). False nếu tài khoản không phải của user/đã xóa."""
+    if not conn.execute(text("SELECT 1 FROM bank_accounts WHERE id = :i AND user_id = :u AND deactivated_at IS NULL"), {"i": account_id, "u": user_id}).first():
+        return False
+    conn.execute(text("UPDATE bank_accounts SET is_default = false WHERE user_id = :u AND is_default"), {"u": user_id})
+    conn.execute(text("UPDATE bank_accounts SET is_default = true WHERE id = :i"), {"i": account_id})
+    return True
+
+
+def account_has_open_withdrawal(conn: Connection, account_id: int) -> bool:
+    return conn.execute(text("SELECT 1 FROM withdrawals WHERE bank_account_id = :a AND status = ANY(:o) LIMIT 1"),
+                        {"a": account_id, "o": list(OPEN)}).first() is not None
+
+
+def deactivate_account(conn: Connection, user_id: int, account_id: int) -> dict | None:
+    """Xóa mềm (giữ dòng cho lịch sử rút/đối soát). Trả {bank_code, was_default} hoặc None nếu không phải của user. Nếu đang là mặc định thì
+    tài khoản còn dùng cũ nhất lên thay."""
+    row = conn.execute(text("SELECT bank_code, is_default AS was_default FROM bank_accounts WHERE id = :i AND user_id = :u AND deactivated_at IS NULL FOR UPDATE"),
+                       {"i": account_id, "u": user_id}).mappings().first()
+    if row is None:
+        return None
+    conn.execute(text("UPDATE bank_accounts SET deactivated_at = now(), is_default = false WHERE id = :i"), {"i": account_id})
+    if row["was_default"]:
+        conn.execute(text("UPDATE bank_accounts SET is_default = true WHERE id = (SELECT min(id) FROM bank_accounts WHERE user_id = :u AND deactivated_at IS NULL)"), {"u": user_id})
+    return dict(row) if row else None
 
 
 def get_account(conn: Connection, user_id: int, account_id: int):

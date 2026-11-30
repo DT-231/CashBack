@@ -40,6 +40,12 @@ class UserOut(BaseModel):
     email: str
     role: str
     status: str
+    email_verified: bool = False
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=10, max_length=128)       # cùng chính sách với đăng ký
 
 
 class MfaSetupOut(BaseModel):

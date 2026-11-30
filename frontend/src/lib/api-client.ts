@@ -3,7 +3,7 @@
  * Component KHÔNG được gọi `fetch` trực tiếp. Xem docs/adr/0005-web-luu-token-bff-httponly.md.
  */
 import type {
-  AdminHealth, AdminOrder, FraudFlag, AdminOrphan, AdminOverview, AdminUser, AdminWithdrawalOut, ApiErrorBody, BankAccountIn, BankAccountOut, EntryOut, LedgerIntegrity, LinkOut, MfaEnableOut, MfaSetup, MfaStatus, OrderOut,
+  AdminHealth, AdminOrder, FraudFlag, AdminOrphan, AdminOverview, AdminUser, AdminWithdrawalOut, ApiErrorBody, BankAccountIn, BankAccountOut, EntryOut, LedgerIntegrity, LinkOut, LinkSummary, MfaEnableOut, MfaSetup, MfaStatus, OrderOut,
   PayoutAccountOut, Reconciliation, ShopeeSessionStatus, UserLinkOut, UserOut, WalletOut, WithdrawalOut, WithdrawalRules, WithdrawalStatus,
 } from "./types";
 
@@ -75,13 +75,19 @@ export const api = {
   register: (email: string, password: string) => request<UserOut>("POST", "/bff/auth/register", { email, password }),
   login: (email: string, password: string) => request<{ ok: true }>("POST", "/bff/auth/login", { email, password }),
   logout: () => request<void>("POST", "/bff/auth/logout", {}),
+  logoutAll: () => request<void>("POST", "/bff/auth/logout-all", {}),
+  changePassword: (b: { current_password: string; new_password: string }) => request<{ ok: true }>("POST", "/bff/auth/change-password", b),
   me: () => request<UserOut>("GET", "/bff/api/auth/me"),
   createLink: (url: string) => request<LinkOut>("POST", "/bff/api/links", { url }),
   myLinks: (p: { limit?: number; offset?: number } = {}) => request<UserLinkOut[]>("GET", `/bff/api/me/links${qs(p)}`),
   wallet: () => request<WalletOut>("GET", "/bff/api/me/wallet"),
+  syncStatus: () => request<{ healthy: boolean }>("GET", "/bff/api/me/wallet/sync-status"),
+  linkSummary: () => request<LinkSummary>("GET", "/bff/api/me/links/summary"),
   myOrders: (p: { limit?: number; offset?: number } = {}) => request<OrderOut[]>("GET", `/bff/api/me/orders${qs(p)}`),
   // Rút tiền (người dùng)
   withdrawalRules: () => request<WithdrawalRules>("GET", "/bff/api/me/withdrawals/rules"),
+  setDefaultBankAccount: (id: number) => request<BankAccountOut>("PUT", `/bff/api/me/bank-accounts/${id}/default`, {}),
+  deleteBankAccount: (id: number) => request<void>("DELETE", `/bff/api/me/bank-accounts/${id}`),
   bankAccounts: () => request<BankAccountOut[]>("GET", "/bff/api/me/bank-accounts"),
   addBankAccount: (body: BankAccountIn) => request<BankAccountOut>("POST", "/bff/api/me/bank-accounts", body),
   myWithdrawals: (p: { limit?: number; offset?: number } = {}) => request<WithdrawalOut[]>("GET", `/bff/api/me/withdrawals${qs(p)}`),
@@ -109,7 +115,7 @@ export const api = {
   adminUsers: (p: { q?: string; limit?: number; offset?: number } = {}) => request<AdminUser[]>("GET", `/bff/api/admin/users${qs(p)}`),
   adminSetUserStatus: (id: number, status: "active" | "locked", reason: string) =>
     request<void>("PATCH", `/bff/api/admin/users/${id}`, { status, reason }),
-  adminOrders: (p: { status?: string; source?: string; limit?: number; offset?: number } = {}) =>
+  adminOrders: (p: { status?: string; source?: string; q?: string; limit?: number; offset?: number } = {}) =>
     request<AdminOrder[]>("GET", `/bff/api/admin/orders${qs(p)}`),
   adminOrphans: (p: { limit?: number; offset?: number } = {}) => request<AdminOrphan[]>("GET", `/bff/api/admin/orphans${qs(p)}`),
   adminAssignOrphan: (orderId: number, user_id: number, reason: string) =>

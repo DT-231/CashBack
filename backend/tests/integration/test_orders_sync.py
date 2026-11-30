@@ -346,5 +346,7 @@ def test_worker_cli_reports_config_errors_cleanly(monkeypatch, capsys):
     assert main_worker.main(["sync-once"]) == 2
     assert "SUBID_SECRET" in capsys.readouterr().err
     monkeypatch.setenv("SUBID_SECRET", SECRET)
+    monkeypatch.setenv("JWT_SECRET", "j" * 32)
+    monkeypatch.setenv("IP_SALT", "i" * 20)
     assert main_worker.main(["sync-once", "--days", "0"]) == 2
     assert "days" in capsys.readouterr().err

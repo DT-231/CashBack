@@ -53,3 +53,12 @@ Chưa có API/route: nhật ký thao tác admin (audit) trên UI, telegram/email
 | — | Logo v4 / Spec | `246:84125` (trang 16) |
 | — | Holding / Why money waits (nguồn danh sách 5 trạng thái, desktop `289:86346`, mobile `289:86411`) | trang 05 |
 H-12…H-15 (trạng thái dữ liệu thành viên) nay dùng hero thành viên "Chào mừng quay lại".
+
+## Bổ sung (build/next)
+| Màn | Route | Trạng thái |
+|---|---|---|
+| Tài khoản: Bảo mật (đổi mật khẩu, đăng xuất mọi thiết bị), email chưa xác minh, ngân hàng mặc định/xóa (U-12b) | `/account` | Có |
+| Tổng quan: tổng link, tổng lượt bấm, Tổng đã nhận (U-13) | `/`, `/wallet` | Có |
+| Banner đồng bộ chậm cho thành viên | layout thành viên | Có |
+| Admin Đơn hàng: tìm theo mã đơn | `/admin/orders` | Có |
+| Chi tiết link (U-14) | `/links/{code}` | Hoãn (Q-89) |

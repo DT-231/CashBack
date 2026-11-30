@@ -1,11 +1,12 @@
 /** Kiểu dữ liệu khớp schema của backend (các file schemas.py trong backend/app/modules). UI chỉ hiển thị, KHÔNG tính toán trên các giá trị này. */
-export type UserOut = { id: number; email: string; role: "member" | "staff" | "admin"; status: string };
+export type UserOut = { id: number; email: string; role: "member" | "staff" | "admin"; status: string; email_verified?: boolean };
 
 export type ProductOut = { shop_id: number; item_id: number; name: string | null };
 export type LinkOut = { code: string; go_url: string | null; direct_url: string; product: ProductOut };
 export type UserLinkOut = { code: string; go_url: string | null; product: ProductOut; created_at: string; clicks: number };
 
-export type WalletOut = { pending_vnd: number; available_vnd: number; held_vnd: number; share_pct: number };
+export type WalletOut = { pending_vnd: number; available_vnd: number; held_vnd: number; share_pct: number; paid_total_vnd?: number };   // paid_total_vnd: tổng đã nhận từ sổ cái (T-076)
+export type LinkSummary = { total_links: number; total_clicks: number };   // T-077: tổng của TẤT CẢ link
 export type EntryOut = {
   id: number; kind: string; state: string; amount_vnd: number;
   order_id: number | null; withdrawal_id: number | null; created_at: string;
@@ -26,6 +27,7 @@ export type OrderOut = {
 export type BankAccountOut = {
   id: number; bank_code: string; account_name: string; last4: string;
   usable_from: string; usable_now: boolean; created_at: string;
+  is_default?: boolean;   // T-075: đúng một tài khoản mặc định mỗi người
 };
 export type BankAccountIn = { bank_code: string; account_no: string; account_name: string };
 export type WithdrawalStatus = "requested" | "approved" | "rejected" | "processing" | "paid" | "failed";

@@ -225,6 +225,8 @@ def test_worker_fraud_scan_command_prints_json(monkeypatch, capsys, pg):
     from app import main_worker
     monkeypatch.setenv("DATABASE_URL", DB_URL)
     monkeypatch.setenv("SUBID_SECRET", "s" * 32)
+    monkeypatch.setenv("JWT_SECRET", "j" * 32)
+    monkeypatch.setenv("IP_SALT", "i" * 20)
     assert main_worker.main(["fraud-scan"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert set(out["fraud"]) == {"created", "updated", "suppressed", "by_rule"}

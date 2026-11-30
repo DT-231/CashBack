@@ -386,7 +386,7 @@ def test_wallet_api_shows_only_my_money(api, pg, settings):
     a, ha = login_new_user(api)
     b, hb = login_new_user(api)
     r = api.get("/api/v1/me/wallet", headers=ha)
-    assert r.status_code == 200 and r.json() == {"pending_vnd": 0, "available_vnd": 0, "held_vnd": 0, "share_pct": 60.0}
+    assert r.status_code == 200 and r.json() == {"pending_vnd": 0, "available_vnd": 0, "held_vnd": 0, "paid_total_vnd": 0, "share_pct": 60.0}
     make_order(pg, a)
     wallet_svc(settings, pg, D(1)).settle()
     assert api.get("/api/v1/me/wallet", headers=ha).json()["pending_vnd"] == 24_225
@@ -410,6 +410,8 @@ def test_worker_settle_once_runs_and_reports(monkeypatch, capsys, pg):
     make_order(pg, u)
     monkeypatch.setenv("DATABASE_URL", DB_URL)
     monkeypatch.setenv("SUBID_SECRET", "s" * 32)
+    monkeypatch.setenv("JWT_SECRET", "j" * 32)
+    monkeypatch.setenv("IP_SALT", "i" * 20)
     assert main_worker.main(["settle-once"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["settle"]["accrued"] >= 1 and out["settle"]["errors"] == 0
@@ -582,3 +584,13 @@ def test_orders_api_only_mine_masked_ref_newest_first_and_requires_login(api, pg
     assert [r["id"] for r in api.get("/api/v1/me/orders", params={"limit": 1, "offset": 1}, headers=ha).json()] == [first]
     assert api.get("/api/v1/me/orders", params={"limit": 0}, headers=ha).status_code == 422
     assert api.get("/api/v1/me/orders").status_code == 401
+
+
+def test_sync_status_is_only_a_boolean_for_members(api, pg, monkeypatch):
+    a, ha = login_new_user(api)
+    from app.modules.wallet import api as wallet_api
+    for healthy in (True, False):
+        monkeypatch.setattr(wallet_api.WalletService, "sync_is_healthy", lambda self, v=healthy: v)
+        r = api.get("/api/v1/me/wallet/sync-status", headers=ha)
+        assert r.status_code == 200 and r.json() == {"healthy": healthy}          # không có thời điểm/lỗi/chi tiết nội bộ
+    assert api.get("/api/v1/me/wallet/sync-status").status_code == 401

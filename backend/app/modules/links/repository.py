@@ -33,6 +33,13 @@ def list_user_links(conn: Connection, user_id: int, limit: int, offset: int):
         {"u": user_id, "lim": limit, "off": offset}).mappings().all()
 
 
+def summary_for_user(conn: Connection, user_id: int) -> dict:
+    return conn.execute(text(
+        "SELECT (SELECT count(*) FROM links WHERE user_id = :u) AS total_links, "
+        "(SELECT count(*) FROM clicks c JOIN links l ON l.id = c.link_id WHERE l.user_id = :u) AS total_clicks"),
+        {"u": user_id}).mappings().one()
+
+
 def get_by_code(conn: Connection, code: str):
     return conn.execute(text(
         "SELECT l.id AS link_id, l.user_id, p.shop_id, p.item_id, (u.status = 'active') AS user_active "

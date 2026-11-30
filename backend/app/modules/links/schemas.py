@@ -30,6 +30,12 @@ class UserLinkOut(BaseModel):
     clicks: int
 
 
+class LinkSummaryOut(BaseModel):
+    """Tổng của TẤT CẢ link của tôi (không chỉ trang đầu). UI chỉ hiển thị, không tự cộng."""
+    total_links: int
+    total_clicks: int
+
+
 class ResolvedLink(BaseModel):
     """Kết quả tra mã /go/{code}: đủ để dựng link affiliate và ghi click."""
     link_id: int

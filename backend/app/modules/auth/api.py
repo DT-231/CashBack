@@ -10,7 +10,7 @@ from app.core.errors import Forbidden, Unauthorized
 from app.modules.audit.service import Actor, record_best_effort
 from app.core.ratelimit import enforce_ip_limit, enforce_rate_limits
 from app.modules.auth.account_service import AccountService
-from app.modules.auth.schemas import LoginIn, RefreshIn, RegisterIn, TokenOut, UserOut
+from app.modules.auth.schemas import ChangePasswordIn, LoginIn, RefreshIn, RegisterIn, TokenOut, UserOut
 from app.modules.auth.service import AuthService
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -120,6 +120,23 @@ def logout(request: Request, user: UserOut = Depends(current_user)):
     st = request.app.state
     record_best_effort(st.get_engine(), st.settings, Actor(user.id, user.role if user.role in ("user", "staff", "admin") else "user"),
                        "auth.logout", target_type="user", target_id=user.id, ip=request_ip(request, st.settings))
+
+
+@router.post("/password", response_model=TokenOut)
+def change_password(body: ChangePasswordIn, request: Request, user: UserOut = Depends(current_user)):
+    """Cần mật khẩu hiện tại. Thành công: mọi phiên khác bị thu hồi; trả cặp token mới cho phiên này."""
+    st = request.app.state
+    ip = request_ip(request, st.settings)
+    enforce_rate_limits(request, [("pwchange_user", str(user.id), 5, 900), ("pwchange_ip", ip, 20, 900)])
+    return _account(request).change_password(user.id, user.role, body.current_password, body.new_password,
+                                             token_claims(request).get("mfa_at"), ip)
+
+
+@router.post("/logout-all", status_code=204)
+def logout_all_devices(request: Request, user: UserOut = Depends(current_user)):
+    st = request.app.state
+    enforce_rate_limits(request, [("logout_all_user", str(user.id), 10, 900)])
+    _account(request).logout_all_devices(user.id, request_ip(request, st.settings))
 
 
 @router.get("/me", response_model=UserOut)

@@ -25,7 +25,8 @@ class AuthService:
         """Cặp token mới. `mfa_at` (datetime) ghi cả vào refresh token để giữ trạng thái đã xác minh hai lớp khi làm mới."""
         raw, hashed = security.new_refresh_token()
         repository.save_refresh(conn, user_id, hashed, self.s.refresh_ttl_days, mfa_at)
-        return TokenOut(access_token=security.make_access_token(self.s, user_id, role, int(mfa_at.timestamp()) if mfa_at else None),
+        sv = repository.find_by_id(conn, user_id)["session_version"]
+        return TokenOut(access_token=security.make_access_token(self.s, user_id, role, int(mfa_at.timestamp()) if mfa_at else None, sv),
                         refresh_token=raw, expires_in=self.s.access_ttl_min * 60)
 
     _issue = issue
@@ -56,6 +57,7 @@ class AuthService:
         token_hash = security.hash_refresh_token(raw_token)
         reused_by = None
         with self.engine.begin() as conn:
+            repository.lock_refresh_owner(conn, token_hash)
             row = repository.consume_refresh(conn, token_hash)
             if row is not None:
                 uid, mfa_at = row
@@ -105,4 +107,6 @@ class AuthService:
             return None
         with self.engine.connect() as conn:
             u = repository.find_by_id(conn, int(claims["sub"]))
-        return UserOut(**u) if u and u["status"] == "active" else None
+        if not u or u["status"] != "active" or int(claims.get("sv", 0)) != u["session_version"]:
+            return None
+        return UserOut(**u)

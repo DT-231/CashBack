@@ -26,6 +26,7 @@ def main(argv=None) -> int:
     engine = None
     try:
         s = load_settings()
+        s.validate_required_secrets()
         configure_logging(s.log_level)
         engine = make_engine(s)
         out = {}
