@@ -117,3 +117,14 @@ it("mở và đóng giải thích năm trạng thái tiền chờ", async () => 
   fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+it("hiện tổng đã nhận bằng 0 và ẩn khi API không trả về", async () => {
+  vi.mocked(api.wallet).mockResolvedValueOnce({ ...wallet, paid_total_vnd: 0 });
+  const { unmount } = render(<WalletPage />);
+  expect(await screen.findByRole("heading", { name: "Tổng đã nhận" })).toBeTruthy();
+  expect(screen.getByText("0 ₫")).toBeTruthy();
+  unmount();
+  render(<WalletPage />);
+  await screen.findByText("70.000 ₫");
+  expect(screen.queryByRole("heading", { name: "Tổng đã nhận" })).toBeNull();
+});
