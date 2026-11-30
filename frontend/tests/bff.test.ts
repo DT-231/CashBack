@@ -589,3 +589,8 @@ describe("T-075/076/077: allowlist cho tài khoản ngân hàng mặc định/x�
     expect(isAllowed("DELETE", ["me", "wallet"])).toBe(false);
   });
 });
+
+it("T-079+: cho GET me/wallet/sync-status, chặn ghi", () => {
+  expect(isAllowed("GET", ["me", "wallet", "sync-status"])).toBe(true);
+  expect(isAllowed("POST", ["me", "wallet", "sync-status"])).toBe(false);
+});

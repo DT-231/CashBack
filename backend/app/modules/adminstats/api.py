@@ -40,9 +40,10 @@ def users(request: Request, q: str | None = Query(None, max_length=100), limit: 
 
 @router.get("/orders")
 def orders(request: Request, status: str | None = Query(None, pattern=_STATUSES), source: str | None = Query(None, pattern=_SOURCES),
+           q: str | None = Query(None, min_length=3, max_length=64),
            limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), _: UserOut = Depends(require_admin)):
     with request.app.state.get_engine().connect() as conn:
-        rows = repository.orders(conn, status, source, limit, offset)
+        rows = repository.orders(conn, status, source, limit, offset, q)
     return [{**r, "commission_vnd": micro_to_vnd(r["commission_micro"])} for r in _iso(rows)]
 
 

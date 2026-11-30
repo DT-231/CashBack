@@ -584,3 +584,13 @@ def test_orders_api_only_mine_masked_ref_newest_first_and_requires_login(api, pg
     assert [r["id"] for r in api.get("/api/v1/me/orders", params={"limit": 1, "offset": 1}, headers=ha).json()] == [first]
     assert api.get("/api/v1/me/orders", params={"limit": 0}, headers=ha).status_code == 422
     assert api.get("/api/v1/me/orders").status_code == 401
+
+
+def test_sync_status_is_only_a_boolean_for_members(api, pg, monkeypatch):
+    a, ha = login_new_user(api)
+    from app.modules.wallet import api as wallet_api
+    for healthy in (True, False):
+        monkeypatch.setattr(wallet_api.WalletService, "sync_is_healthy", lambda self, v=healthy: v)
+        r = api.get("/api/v1/me/wallet/sync-status", headers=ha)
+        assert r.status_code == 200 and r.json() == {"healthy": healthy}          # không có thời điểm/lỗi/chi tiết nội bộ
+    assert api.get("/api/v1/me/wallet/sync-status").status_code == 401

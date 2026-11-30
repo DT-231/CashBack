@@ -21,6 +21,12 @@ def my_wallet(request: Request, user: UserOut = Depends(current_user)):
     return _service(request).wallet(user.id)
 
 
+@router.get("/sync-status")
+def sync_status(request: Request, _: UserOut = Depends(current_user)):
+    """Tối giản cho banner: chỉ true/false. Không lộ thời điểm, lỗi hay chi tiết đồng bộ (đó là việc của admin)."""
+    return {"healthy": _service(request).sync_is_healthy()}
+
+
 @router.get("/entries", response_model=list[EntryOut])
 def my_entries(request: Request, limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0),
                user: UserOut = Depends(current_user)):

@@ -13,6 +13,7 @@ const RULES: ReadonlyArray<Rule> = [
   { method: "GET", segments: ["me", "links", "summary"] },
   { method: "GET", segments: ["me", "wallet"] },
   { method: "GET", segments: ["me", "wallet", "entries"] },
+  { method: "GET", segments: ["me", "wallet", "sync-status"] },
   { method: "GET", segments: ["me", "orders"] },
   { method: "GET", segments: ["auth", "me"] },
   // Rút tiền (người dùng)

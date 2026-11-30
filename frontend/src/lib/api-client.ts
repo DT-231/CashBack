@@ -81,6 +81,7 @@ export const api = {
   createLink: (url: string) => request<LinkOut>("POST", "/bff/api/links", { url }),
   myLinks: (p: { limit?: number; offset?: number } = {}) => request<UserLinkOut[]>("GET", `/bff/api/me/links${qs(p)}`),
   wallet: () => request<WalletOut>("GET", "/bff/api/me/wallet"),
+  syncStatus: () => request<{ healthy: boolean }>("GET", "/bff/api/me/wallet/sync-status"),
   linkSummary: () => request<LinkSummary>("GET", "/bff/api/me/links/summary"),
   myOrders: (p: { limit?: number; offset?: number } = {}) => request<OrderOut[]>("GET", `/bff/api/me/orders${qs(p)}`),
   // Rút tiền (người dùng)
@@ -114,7 +115,7 @@ export const api = {
   adminUsers: (p: { q?: string; limit?: number; offset?: number } = {}) => request<AdminUser[]>("GET", `/bff/api/admin/users${qs(p)}`),
   adminSetUserStatus: (id: number, status: "active" | "locked", reason: string) =>
     request<void>("PATCH", `/bff/api/admin/users/${id}`, { status, reason }),
-  adminOrders: (p: { status?: string; source?: string; limit?: number; offset?: number } = {}) =>
+  adminOrders: (p: { status?: string; source?: string; q?: string; limit?: number; offset?: number } = {}) =>
     request<AdminOrder[]>("GET", `/bff/api/admin/orders${qs(p)}`),
   adminOrphans: (p: { limit?: number; offset?: number } = {}) => request<AdminOrphan[]>("GET", `/bff/api/admin/orphans${qs(p)}`),
   adminAssignOrphan: (orderId: number, user_id: number, reason: string) =>
