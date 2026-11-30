@@ -576,7 +576,7 @@ def test_orders_api_only_mine_masked_ref_newest_first_and_requires_login(api, pg
     assert mine.status_code == 200
     rows = mine.json()
     assert [r["id"] for r in rows] == [second, first]                                  # mới nhất trước
-    assert set(rows[0]) == {"id", "order_ref", "status", "product_name", "purchased_at", "refund_vnd", "refund_state", "expected_release_at"}
+    assert set(rows[0]) == {"id", "order_ref", "status", "product_name", "link_code", "purchased_at", "refund_vnd", "refund_state", "expected_release_at"}
     assert rows[1]["order_ref"] == sn[-4:] and sn not in mine.text and "ITEST-W-orphan2" not in mine.text
     assert rows[1]["expected_release_at"] == "2100-01-08T00:00:00Z" and rows[1]["refund_vnd"] == 24_225
     assert api.get("/api/v1/me/orders", headers=hb).json() == []                       # không thấy đơn của người khác hay đơn mồ côi

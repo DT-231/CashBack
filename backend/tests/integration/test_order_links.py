@@ -129,3 +129,16 @@ def test_backfill_never_assigns_a_link_of_someone_else(api, settings, pg):
         c.execute(text("UPDATE shopee_orders SET user_id = :u, link_id = NULL WHERE order_sn = :s"), {"u": other_uid, "s": sn})
     run_backfill("--apply")
     assert fetch(pg, sn)["link_id"] is None
+
+
+def test_orphan_order_matched_late_gets_its_link_too(api, settings, pg):
+    """Đơn về trước khi sub_id hợp lệ (mồ côi), lần sync sau khớp được: link_id phải được gán cùng lúc với user_id."""
+    uid, code, _, utm = user_with_click(api)
+    lid = link_of(pg, code)
+    row, sn = order_row(utm="")                       # lần đầu không có sub_id: mồ côi
+    sync(settings, pg, [row])
+    assert fetch(pg, sn)["user_id"] is None
+    row["utm_content"] = utm                          # lần sau Shopee trả sub_id
+    sync(settings, pg, [row])
+    o = fetch(pg, sn)
+    assert (o["user_id"], o["link_id"]) == (uid, lid)
