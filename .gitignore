@@ -43,3 +43,4 @@ README-codex-kit.md
 node_modules
 .autopilot-runs/
 .claude/settings.json
+.playwright-mcp/
