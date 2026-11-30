@@ -25,7 +25,7 @@ fill JWT_SECRET "$(hex)"
 fill IP_SALT "$(hex)"
 fill BANK_ENC_KEY "$(b64)"
 fill BFF_SHARED_SECRET "$(hex | cut -c1-48)"
-fill AGENT_API_KEY "$(hex)"
+# AGENT_API_KEY cố ý KHÔNG điền: có khóa thì Tool API đòi Bearer cả ở localhost, làm hỏng luồng dev.
 fill SHOPEE_AFF_ID "17309260250"
 cat <<'M'
 Đã tạo .env (quyền 0600, đã được .gitignore bỏ qua).

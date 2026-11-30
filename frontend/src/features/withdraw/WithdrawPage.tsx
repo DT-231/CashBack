@@ -49,6 +49,7 @@ export default function WithdrawPage() {
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
   const [sentId, setSentId] = useState<number | null>(null);
+  const [stale, setStale] = useState(false); // đã gửi nhưng chưa tải lại được lịch sử: chặn gửi tiếp để khỏi tạo yêu cầu thứ hai
   const [adding, setAdding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -82,7 +83,7 @@ export default function WithdrawPage() {
     return Promise.all([api.withdrawalRules(), api.bankAccounts(), api.wallet(), api.myWithdrawals({ limit: LIMIT, offset: 0 })])
       .then(([nextRules, nextAccounts, nextWallet, first]) => {
         if (!alive.current) return;
-        setRules(nextRules); setAccounts(nextAccounts); setWallet(nextWallet); setWithdrawals(first); setHasMore(first.length === LIMIT);
+        setRules(nextRules); setAccounts(nextAccounts); setWallet(nextWallet); setWithdrawals(first); setHasMore(first.length === LIMIT); setStale(false);
       }).catch((cause: unknown) => {
         if (!alive.current) return;
         if (!authError(cause)) setLoadError(errorMessage(cause));
@@ -113,7 +114,7 @@ export default function WithdrawPage() {
       const created = await api.requestWithdrawal({ amount_vnd: Number(amount), bank_account_id: Number(selectedAccount) }, idempotencyKey.current);
       idempotencyKey.current = ""; setAmount(""); setSuccess("Đã gửi yêu cầu rút"); setSentId(created?.id ?? null);
       window.dispatchEvent(new Event(WALLET_CHANGED)); // header tải lại số dư, trước bước tải lịch sử
-      await refreshWalletAndHistory();
+      try { await refreshWalletAndHistory(); setStale(false); } catch (reloadCause) { if (!authError(reloadCause)) setStale(true); }
     } catch (cause) {
       if (!authError(cause)) setFormError(errorMessage(cause));
     } finally { submissionLock.current = false; setSubmitting(false); }
@@ -137,9 +138,10 @@ export default function WithdrawPage() {
   const amountNumber = Number(amount);
   const amountError = !typed || !rules || !wallet ? "" : amountNumber < rules.min_withdraw_vnd ? `Số tiền tối thiểu là ${formatVnd(rules.min_withdraw_vnd)}.` : amountNumber > wallet.available_vnd ? "Số tiền vượt quá số dư có thể rút." : "";
   const waiting = accounts.filter((account) => !account.usable_now);
-  const cannotSubmit = submitting || disabled || !!openRequest || !typed || !!amountError || !selectedAccount;
+  const cannotSubmit = submitting || disabled || stale || !!openRequest || !typed || !!amountError || !selectedAccount;
   return <main className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-10 md:px-8 md:py-16">
     <header><h1 className="text-h2 font-bold text-heading">Rút tiền</h1><p className="text-body">Gửi yêu cầu rút về tài khoản ngân hàng của bạn.</p></header>
+    {stale && !loadError && <ErrorRetry onRetry={() => void load()}>Yêu cầu đã được gửi nhưng chưa tải lại được lịch sử. Bấm Thử lại trước khi gửi thêm.</ErrorRetry>}
     {loadError && <ErrorRetry onRetry={() => void load()}>{loadError}</ErrorRetry>}
     {disabled && <Banner tone="warning" title="Tính năng rút tiền tạm thời tắt">Bạn vẫn xem được số dư và lịch sử. Vui lòng quay lại sau.</Banner>}
     {!disabled && openRequest && <Banner tone="warning" title="Bạn đang có một yêu cầu rút chưa hoàn tất">Yêu cầu #{openRequest.id} {(statusLabels[openRequest.status] ?? openRequest.status).toLowerCase()}. Bạn có thể gửi yêu cầu mới sau khi yêu cầu này hoàn tất.</Banner>}

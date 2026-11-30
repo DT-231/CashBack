@@ -275,6 +275,19 @@ describe("WithdrawPage", () => {
     await screen.findByText("Đã gửi yêu cầu rút");
     expect(seen).toHaveBeenCalledTimes(1); window.removeEventListener("cashback:wallet-changed", seen);
   });
+  it("gửi thành công nhưng tải lại lịch sử lỗi: không hiện lỗi form, không cho gửi lại ngay, Thử lại mở khóa", async () => {
+    await ready();
+    vi.mocked(api.myWithdrawals).mockRejectedValueOnce(new ApiError(0, "network", "network", null));
+    submitWithdrawal();
+    await screen.findByText("Đã gửi yêu cầu rút");
+    await screen.findByText(/chưa tải lại được lịch sử/);
+    expect(screen.queryByText("Không kết nối được máy chủ")).toBeNull();
+    fireEvent.change(screen.getByLabelText(/^Số tiền/), { target: { value: "70000" } });
+    expect((screen.getByRole("button", { name: "Gửi yêu cầu rút" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(api.requestWithdrawal).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    await waitFor(() => expect(screen.queryByText(/chưa tải lại được lịch sử/)).toBeNull());
+  });
   it("Thử lại gọi lại hàm tải của trang (không reload) và hiện form khi tải được", async () => {
     const reload = vi.fn(); vi.stubGlobal("location", { ...window.location, reload });
     vi.mocked(api.wallet).mockRejectedValueOnce(new ApiError(0, "network", "network", null));

@@ -15,7 +15,7 @@ vi.mock("@/lib/api-client", () => ({
 import { ApiError, api } from "@/lib/api-client";
 import MemberLayout from "../../src/app/(member)/layout";
 
-beforeEach(() => { vi.clearAllMocks(); vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@b.com", role: "member", status: "active" }); vi.mocked(api.logout).mockResolvedValue(undefined); vi.mocked(api.wallet).mockResolvedValue({ pending_vnd: 0, available_vnd: 250000, held_vnd: 0, share_pct: 60 }); });
+beforeEach(() => { path.value = "/links"; vi.clearAllMocks(); vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@b.com", role: "member", status: "active" }); vi.mocked(api.logout).mockResolvedValue(undefined); vi.mocked(api.wallet).mockResolvedValue({ pending_vnd: 0, available_vnd: 250000, held_vnd: 0, share_pct: 60 }); });
 afterEach(cleanup);
 
 describe("MemberLayout", () => {
@@ -66,7 +66,6 @@ describe("MemberLayout", () => {
     path.value = "/orders";
     rerender(<MemberLayout><p>x</p></MemberLayout>);
     await waitFor(() => expect(api.wallet).toHaveBeenCalledTimes(3));
-    path.value = "/links";
   });
 
   it("Ví sáng ở /withdraw", async () => {
@@ -74,7 +73,6 @@ describe("MemberLayout", () => {
     render(<MemberLayout><p>x</p></MemberLayout>);
     await screen.findByText("x");
     expect(screen.getAllByRole("link", { name: "Ví" }).every((a) => a.getAttribute("aria-current") === "page")).toBe(true);
-    path.value = "/links";
   });
 
   it("menu thành viên không có Rút tiền (vào từ Ví)", async () => {
