@@ -46,7 +46,7 @@ test.describe("thành viên", () => {
     let posted = 0; page.on("request", (r) => { if (r.method() === "POST" && r.url().includes("/withdrawals")) posted++; });
     await page.goto("/withdraw", { waitUntil: "networkidle" });
     const amount = page.getByLabel(/^Số tiền rút/);
-    for (const v of ["abc", "100.5", "-5", "0", "99999999999"]) { await amount.fill(v); await expect(amount).toHaveAttribute("aria-invalid", "true"); await expect(page.getByRole("button", { name: "Gửi yêu cầu rút" })).toBeDisabled(); await expectCleanText(page, `rút ${v}`); }
+    for (const v of ["abc", "100.5", "100000.5", "1e5", "-5", "0", "99999999999"]) { await amount.fill(v); await expect(amount).toHaveAttribute("aria-invalid", "true"); await expect(page.getByRole("button", { name: "Gửi yêu cầu rút" })).toBeDisabled(); await expectCleanText(page, `rút ${v}`); }
     expect(posted).toBe(0);
   });
 

@@ -42,6 +42,6 @@ settle-once:
 run-once:
 	cd backend && DATABASE_URL=$(DB_URL) ../$(PY) -m app.main_worker run-once
 
-# E2E trình duyệt (Playwright Test): khởi động API+web riêng (18080/3100), seed review, chạy, dọn. Xem docs/runbooks/e2e.md
+# E2E trình duyệt (Playwright Test): DB riêng cashback_e2e (migration + seed), API+web riêng (18080/3100), chạy, xóa DB. Xem docs/runbooks/e2e.md
 e2e:
-	./scripts/e2e.sh
+	ALLOW_E2E=1 ./scripts/e2e.sh

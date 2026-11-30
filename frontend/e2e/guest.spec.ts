@@ -35,3 +35,12 @@ test("QA-003: header khách, Đăng nhập là nút phụ cao bằng Đăng ký,
     expect(login!.x - (menu!.x + menu!.width), `khoảng cách menu–tài khoản ${w}`).toBeGreaterThanOrEqual(24);
   }
 });
+
+test("QA-004: lỗi 422 tiếng Anh của backend không lộ ra người dùng (đăng ký)", async ({ page }) => {
+  await page.route("**/bff/auth/register", (r) => r.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ error: { code: "validation_error", message: "email: value is not a valid email address", request_id: "x" } }) }));
+  await page.goto("/register", { waitUntil: "networkidle" });
+  await page.getByLabel(/^Email/).fill("nguoi.dung@example.test"); await page.getByLabel(/^Mật khẩu/).fill("mat-khau-du-dai-1");
+  await page.getByRole("button", { name: "Đăng ký" }).last().click();
+  await expect(alertBox(page)).toContainText("Thông tin chưa hợp lệ");
+  await expectCleanText(page, "422");
+});

@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { createHmac } from "node:crypto";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 
 export const PASSWORD = process.env.SEED_PASSWORD ?? "";
 export const MEMBER = "review-member@example.test";
 export const MEMBER2 = "review-member2@example.test";
+export const PAYER = "review-payer@example.test";
+export const PAYER2 = "review-payer2@example.test";
 export const ADMIN = "review-admin@example.test";
 export const ADMIN_TOTP_SECRET = "JBSWY3DPEHPK3PXP"; // TOTP giả của seed, không dùng ở nơi khác
 
@@ -60,4 +62,21 @@ export async function expectCleanText(page: Page, what: string) {
   const t = await page.locator("body").innerText();
   const bad = t.match(/\b(undefined|null|NaN)\b|\[object Object\]|INVALID_[A-Z_]+|Traceback|Internal Server Error|Please fill out this field|Please enter|Field required|value is not a valid/g);
   expect(bad, `chữ thô ở ${what}`).toBeNull();
+}
+
+/** Một trang mới trong ngữ cảnh riêng (cookie riêng) cho một vai trò: dùng khi một test cần nhiều người cùng lúc. */
+export async function asRole(browser: Browser, email: string, mfa = false): Promise<Page> {
+  const ctx = await browser.newContext({ baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3100", locale: "vi-VN" });
+  const page = await ctx.newPage();
+  await login(page, email, mfa);
+  await page.goto("/login");
+  return page;
+}
+/** Gọi BFF từ trong trang (đúng Origin, có X-CSRF). Trả {status, json}. */
+export async function api(page: Page, method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<{ status: number; json: any }> {
+  return page.evaluate(async ([m, p, b, h]) => {
+    const r = await fetch(p as string, { method: m as string, headers: { "x-csrf": "1", ...(b === undefined ? {} : { "content-type": "application/json" }), ...(h as Record<string, string>) }, body: b === undefined ? undefined : JSON.stringify(b) });
+    let json: unknown = null; try { json = await r.json(); } catch { /* không phải JSON */ }
+    return { status: r.status, json };
+  }, [method, path, body, headers] as const) as Promise<{ status: number; json: any }>;
 }

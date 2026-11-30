@@ -38,3 +38,17 @@ describe("Dialog / BottomSheet có children (Q-69)", () => {
   });
   it("đóng thì không render", () => { render(<BottomSheet open={false} title="x" onClose={() => {}}>a</BottomSheet>); expect(screen.queryByRole("dialog")).toBeNull(); });
 });
+describe("Dialog focus trap (QA-018)", () => {
+  it("Tab/Shift+Tab xoay vòng trong hộp, Esc đóng", () => {
+    const onClose = vi.fn();
+    render(<><button>ngoài</button><Dialog open title="Hộp" onClose={onClose}><button>Một</button><button>Hai</button></Dialog></>);
+    const close = screen.getByRole("button", { name: "Đóng" }), two = screen.getByRole("button", { name: "Hai" });
+    two.focus(); fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(two);
+    screen.getByRole("button", { name: "ngoài" }).focus(); fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(document, { key: "Escape" }); expect(onClose).toHaveBeenCalled();
+  });
+});
