@@ -1,22 +1,27 @@
 [
   {
     "name": "Tổng quan → Rút tiền",
-    "ms": 157,
+    "startedAt": 1796049001683,
+    "ms": 139,
     "cls": 0.0439,
+    "clsRaw": 0.0439,
     "worstShift": "0.0379 @ body",
     "soft": false,
     "headerKept": false,
-    "noHeaderMs": 8,
-    "loadingTextMs": 75,
+    "noHeaderMs": 4,
+    "loadingTextMs": 54,
     "skeletonMs": 0,
     "scrollbarJump": 15,
     "fontAfterPaint": false,
-    "blankFlash": true
+    "blankFlash": true,
+    "videoSec": 1.32
   },
   {
     "name": "Mở chi tiết yêu cầu rút",
-    "ms": -264,
+    "startedAt": 1796049002839,
+    "ms": 0,
     "cls": 0,
+    "clsRaw": 0,
     "worstShift": "",
     "soft": true,
     "headerKept": true,
@@ -25,20 +30,24 @@
     "skeletonMs": 0,
     "scrollbarJump": 0,
     "fontAfterPaint": false,
-    "blankFlash": false
+    "blankFlash": false,
+    "videoSec": 2.47
   },
   {
     "name": "Rút tiền → Đơn hàng",
-    "ms": 136,
+    "startedAt": 1796049003664,
+    "ms": 74,
     "cls": 0.0379,
+    "clsRaw": 0.0379,
     "worstShift": "0.0379 @ body",
     "soft": false,
     "headerKept": false,
-    "noHeaderMs": 16,
-    "loadingTextMs": 50,
+    "noHeaderMs": 5,
+    "loadingTextMs": 22,
     "skeletonMs": 0,
     "scrollbarJump": 15,
-    "fontAfterPaint": true,
-    "blankFlash": false
+    "fontAfterPaint": false,
+    "blankFlash": false,
+    "videoSec": 3.3
   }
 ]
