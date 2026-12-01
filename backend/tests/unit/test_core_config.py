@@ -57,23 +57,23 @@ def test_require_reports_missing_names():
 
 def test_serving_outside_localhost_requires_ip_salt():
     with pytest.raises(ConfigError, match="IP_SALT"):
-        Settings(host="0.0.0.0", agent_api_key="k" * 20).validate_for_serving()
-    Settings(agent_api_key="k" * 20).validate_for_serving()   # localhost: không bắt buộc
+        Settings(mock=True, host="0.0.0.0", agent_api_key="k" * 20).validate_for_serving()
+    Settings(mock=True, agent_api_key="k" * 20).validate_for_serving()   # localhost: không bắt buộc
 
 
 def test_serving_outside_localhost_requires_key():
     with pytest.raises(ConfigError, match="AGENT_API_KEY"):
-        Settings(host="0.0.0.0").validate_for_serving()
-    Settings(host="0.0.0.0", agent_api_key="k" * 20, ip_salt="i" * 20).validate_for_serving()
+        Settings(mock=True, host="0.0.0.0").validate_for_serving()
+    Settings(mock=True, host="0.0.0.0", agent_api_key="k" * 20, ip_salt="i" * 20).validate_for_serving()
     assert Settings(host="0.0.0.0").auth_required and Settings(agent_api_key="x").auth_required
 
 
 def test_trust_proxy_headers_refused_when_not_loopback():
     with pytest.raises(ConfigError, match="TRUST_PROXY_HEADERS"):
-        Settings(host="0.0.0.0", trust_proxy_headers=True, agent_api_key="k" * 20,
+        Settings(mock=True, host="0.0.0.0", trust_proxy_headers=True, agent_api_key="k" * 20,
                  ip_salt="i" * 20).validate_for_serving()
-    Settings(host="127.0.0.1", trust_proxy_headers=True).validate_for_serving()
-    Settings(host="0.0.0.0", trust_proxy_headers=False, agent_api_key="k" * 20,
+    Settings(mock=True, host="127.0.0.1", trust_proxy_headers=True).validate_for_serving()
+    Settings(mock=True, host="0.0.0.0", trust_proxy_headers=False, agent_api_key="k" * 20,
              ip_salt="i" * 20).validate_for_serving()
 
 
@@ -94,9 +94,9 @@ def test_withdrawals_cannot_be_enabled_without_mandatory_admin_totp():
     import os
     key = base64.urlsafe_b64encode(os.urandom(32)).decode()
     with pytest.raises(ConfigError, match="ADMIN_MFA_REQUIRED"):
-        Settings(withdrawals_enabled=True, bank_enc_key=key, admin_mfa_required=False).validate_for_serving()
-    Settings(withdrawals_enabled=True, bank_enc_key=key).validate_for_serving()
-    Settings(withdrawals_enabled=False, admin_mfa_required=False).validate_for_serving()      # tắt cờ chỉ được khi chưa rút tiền
+        Settings(mock=True, withdrawals_enabled=True, bank_enc_key=key, admin_mfa_required=False).validate_for_serving()
+    Settings(mock=True, withdrawals_enabled=True, bank_enc_key=key).validate_for_serving()
+    Settings(mock=True, withdrawals_enabled=False, admin_mfa_required=False).validate_for_serving()      # tắt cờ chỉ được khi chưa rút tiền
     assert Settings().admin_mfa_required is True                                           # mặc định BẬT
 def test_main_refuses_to_start_when_withdrawals_enabled_and_db_user_is_privileged(monkeypatch):
     from app import main_api
@@ -141,7 +141,7 @@ def test_subid_keys_current_first_then_previous_and_validated():
             Settings(**bad).subid_keys()
     with pytest.raises(ConfigError):
         Settings(subid_secret=cur, subid_secret_previous="short").validate_for_serving()     # khởi động từ chối cấu hình sai
-    Settings(subid_secret=cur, subid_secret_previous=old1).validate_for_serving()
+    Settings(mock=True, subid_secret=cur, subid_secret_previous=old1).validate_for_serving()
 
 
 def test_encode_never_uses_previous_keys():
@@ -151,7 +151,7 @@ def test_encode_never_uses_previous_keys():
 
 
 def _full(**kw):
-    base = dict(subid_secret="s" * 32, jwt_secret="j" * 32, shopee_aff_id="17399999999", ip_salt="i" * 20)
+    base = dict(mock=True, subid_secret="s" * 32, jwt_secret="j" * 32, shopee_aff_id="17399999999", ip_salt="i" * 20)
     return Settings(_env_file=None, **{**base, **kw})
 
 
@@ -205,3 +205,28 @@ def test_api_and_worker_loading_the_same_env_file_agree_on_subid(tmp_path):
     api.validate_required_secrets(); worker.validate_required_secrets()
     code = subid.encode("l", 7, 9, api.subid_secret.get_secret_value())
     assert subid.decode(code, worker.subid_keys()).status == "ok"
+
+
+_MAIL = dict(smtp_host="smtp.example.test", smtp_from="no-reply@example.test", web_origin="https://cashback.example")
+
+
+def test_real_mode_requires_smtp_and_public_https_origin():
+    Settings(**_MAIL).validate_for_serving()                                   # đủ: qua
+    Settings(mock=True).validate_for_serving()                                 # MOCK=1: không đòi
+    for field, name in (("smtp_host", "SMTP_HOST"), ("smtp_from", "SMTP_FROM")):
+        for blank in ("", "  "):
+            with pytest.raises(ConfigError, match=name):
+                Settings(**{**_MAIL, field: blank}).validate_for_serving()
+    for bad in ("", "http://cashback.example", "https://localhost", "https://127.0.0.1:3000", "https://[::1]",
+                "cashback.example", "ftp://cashback.example", "https://cashback.example/app"):
+        with pytest.raises(ConfigError, match="WEB_ORIGIN"):
+            Settings(**{**_MAIL, "web_origin": bad}).validate_for_serving()
+    Settings(**{**_MAIL, "web_origin": "https://cashback.example/"}).validate_for_serving()
+
+
+def test_real_mode_never_gets_a_null_mailer():
+    from app.integrations.mail import NullMailer, SmtpMailer, build_mailer
+    s = Settings(**_MAIL)
+    s.validate_for_serving()
+    assert isinstance(build_mailer(s), SmtpMailer) and not isinstance(build_mailer(s), NullMailer)
+    assert isinstance(build_mailer(Settings(mock=True, **_MAIL)), NullMailer)    # mock thì Null, nhưng chỉ khi MOCK=1
