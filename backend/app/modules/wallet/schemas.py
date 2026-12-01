@@ -26,7 +26,8 @@ class OrderOut(BaseModel):
     id: int
     order_ref: str                         # chỉ 4 ký tự cuối của mã đơn, không lộ mã đầy đủ
     status: str                            # PENDING | COMPLETED | CANCELLED | RETURNED
-    product_name: str | None = None        # chưa có nguồn tên sản phẩm cho đơn: luôn null
+    product_name: str | None = None        # sản phẩm của link đã tạo ra đơn; null nếu chưa xác minh được link (đơn cũ, bài Muse AI)
+    link_code: str | None = None           # mã link của CHÍNH user đã tạo ra đơn (không bao giờ link của người khác)
     purchased_at: datetime | None
     refund_vnd: int                        # phần hoàn của user theo sổ cái: đang chờ, hoặc đã vào ví; 0 nếu đã hủy/thu hồi/chưa có
     refund_state: str                      # none | pending | available | cancelled | reversed

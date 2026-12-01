@@ -95,6 +95,7 @@ class WalletService:
         if state == "pending" and o.status == "COMPLETED" and o.completed_at is not None:
             expected = o.completed_at + timedelta(days=hold_at(o.completed_at))
         return OrderOut(id=o.order_id, order_ref=o.order_sn[-4:], status=o.status, purchased_at=o.purchase_time,
+                        product_name=o.product_name, link_code=o.link_code,
                         refund_vnd=refund, refund_state=state, expected_release_at=expected)
 
     # ---------- chốt sổ ----------

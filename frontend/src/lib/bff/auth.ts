@@ -1,4 +1,4 @@
-/** /bff/auth/{register,login,logout,logout-all,mfa-verify,change-password,forgot,reset,verify-email,resend-verification}. Backend trả token trong body; BFF đổi thành cookie HttpOnly và KHÔNG trả token ra ngoài. */
+/** /bff/auth/{register,login,logout,logout-all,mfa-verify,change-password,forgot,reset,verify-email,resend-verification,resend-my-verification}. Backend trả token trong body; BFF đổi thành cookie HttpOnly và KHÔNG trả token ra ngoài. */
 import { checkCsrf } from "./csrf";
 import { clearCookies, readTokens, sessionCookies, type Tokens } from "./cookies";
 import { errorResponse } from "./errors";
@@ -50,6 +50,15 @@ export async function handleAuth(request: Request, action: string, f: Fetch = fe
     const h = new Headers({ "content-type": "application/json", "cache-control": "no-store" });
     for (const c of sessionCookies(t)) h.append("set-cookie", c);
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h });
+  }
+  // Gửi lại thư xác minh cho người đang đăng nhập: cần access token (làm mới nếu hết hạn); không đổi phiên, chỉ chuyển nguyên kết quả/lỗi (kể cả 429 + Retry-After).
+  if (action === "resend-my-verification") {
+    const { access, refresh } = readTokens(request);
+    let token = access;
+    let renewed: Tokens | null = null;
+    if (!token && refresh) { renewed = await refreshTokens(f, refresh, visitor); token = renewed?.access_token; }
+    if (!token) return errorResponse(401, "unauthorized", "Chưa đăng nhập", clearCookies());
+    return passThrough(await callApi(f, "POST", "auth/verify/resend-me", { token, requestId: rid, visitor }), renewed ? sessionCookies(renewed) : []);
   }
   if (action === "logout" || action === "logout-all") {
     // Muốn thu hồi refresh token ở backend thì cần access token còn hạn: nếu hết hạn thì làm mới rồi mới đăng xuất.

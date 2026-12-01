@@ -25,12 +25,12 @@ def get_status(conn: Connection, order_sn: str):
 def insert_order(conn: Connection, o, attr, status: str, completed_at) -> int | None:
     """None nếu `order_sn` đã tồn tại (chạy chồng/đua): caller đọc lại rồi đi đường cập nhật."""
     return conn.execute(text(
-        "INSERT INTO shopee_orders(order_sn, raw_status, status, utm_content, source_type, user_id, click_id, post_id, "
+        "INSERT INTO shopee_orders(order_sn, raw_status, status, utm_content, source_type, user_id, click_id, link_id, post_id, "
         "commission_micro, purchase_time, completed_at, raw) "
-        "VALUES (:sn, :rs, :st, :utm, :src, :u, :c, :p, :com, :pt, :ca, CAST(:raw AS jsonb)) "
+        "VALUES (:sn, :rs, :st, :utm, :src, :u, :c, :lk, :p, :com, :pt, :ca, CAST(:raw AS jsonb)) "
         "ON CONFLICT (order_sn) DO NOTHING RETURNING id"),
         {"sn": o.order_sn, "rs": o.raw_status, "st": status, "utm": o.utm_content, "src": attr.source_type,
-         "u": attr.user_id, "c": attr.click_id, "p": attr.post_id, "com": o.commission_micro, "pt": o.purchase_time,
+         "u": attr.user_id, "c": attr.click_id, "lk": attr.link_id, "p": attr.post_id, "com": o.commission_micro, "pt": o.purchase_time,
          "ca": completed_at, "raw": json.dumps(o.raw, ensure_ascii=False, default=str)}).scalar_one_or_none()
 
 
@@ -48,9 +48,9 @@ def update_order(conn: Connection, order_id: int, o, status: str, completed_at) 
 def set_attribution(conn: Connection, order_id: int, utm_content: str, attr) -> None:
     """Chỉ dùng cho đơn CHƯA ai nhận (user_id và post_id còn NULL): đơn mồ côi nay đã khớp được."""
     conn.execute(text("UPDATE shopee_orders SET utm_content = :utm, source_type = :src, user_id = :u, click_id = :c, "
-                      "post_id = :p WHERE id = :i AND user_id IS NULL AND post_id IS NULL"),
+                      "link_id = :lk, post_id = :p WHERE id = :i AND user_id IS NULL AND post_id IS NULL"),
                  {"utm": utm_content, "src": attr.source_type, "u": attr.user_id, "c": attr.click_id,
-                  "p": attr.post_id, "i": order_id})
+                  "lk": attr.link_id, "p": attr.post_id, "i": order_id})
 
 
 def delete_orphan(conn: Connection, order_id: int) -> None:
@@ -91,10 +91,13 @@ def attributed_orders(conn: Connection, after_id: int, limit: int, recent_days: 
 
 
 def user_orders(conn: Connection, user_id: int, limit: int, offset: int):
-    """Đơn của MỘT user (mới nhất trước). Không bao giờ trả đơn của người khác hay đơn mồ côi (user_id NULL)."""
+    """Đơn của MỘT user (mới nhất trước). Không bao giờ trả đơn của người khác hay đơn mồ côi (user_id NULL).
+    Link/sản phẩm chỉ được nối khi link CÙNG chủ với đơn (`l.user_id = o.user_id`): link_id sai chủ không rò tên sản phẩm của người khác."""
     return conn.execute(text(
-        "SELECT id, order_sn, status, purchase_time, completed_at FROM shopee_orders WHERE user_id = :u "
-        "ORDER BY COALESCE(purchase_time, created_at) DESC, id DESC LIMIT :l OFFSET :o"),
+        "SELECT o.id, o.order_sn, o.status, o.purchase_time, o.completed_at, l.code AS link_code, p.name AS product_name "
+        "FROM shopee_orders o LEFT JOIN links l ON l.id = o.link_id AND l.user_id = o.user_id "
+        "LEFT JOIN products p ON p.id = l.product_id WHERE o.user_id = :u "
+        "ORDER BY COALESCE(o.purchase_time, o.created_at) DESC, o.id DESC LIMIT :l OFFSET :o"),
         {"u": user_id, "l": limit, "o": offset}).mappings().all()
 
 

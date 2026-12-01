@@ -9,12 +9,19 @@ vi.mock("@/lib/api-client", () => ({ ApiError: class ApiError extends Error { co
 import { ApiError, api } from "@/lib/api-client";
 import OrdersPage from "./OrdersPage";
 
-const order = (id: number) => ({ id, order_ref: "1234", status: "PENDING" as const, product_name: "Bàn gỗ", purchased_at: "2026-12-01T03:04:00Z", refund_vnd: 24225, refund_state: "pending" as const, expected_release_at: "2026-12-08T03:04:00Z" });
+const order = (id: number) => ({ id, order_ref: "1234", status: "PENDING" as const, link_code: null, product_name: "Bàn gỗ", purchased_at: "2026-12-01T03:04:00Z", refund_vnd: 24225, refund_state: "pending" as const, expected_release_at: "2026-12-08T03:04:00Z" });
 
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(api.myOrders).mockResolvedValue([order(1)]); });
 afterEach(cleanup);
 
 describe("OrdersPage", () => {
+  it("U-14: đơn hiện sản phẩm và link đã tạo ra nó; đơn chưa xác minh được link thì không có dòng đó", async () => {
+    vi.mocked(api.myOrders).mockResolvedValue([{ ...order(1), link_code: "abc123" }, { ...order(2), link_code: null, product_name: null }]);
+    render(<OrdersPage />);
+    expect(await screen.findByText("abc123")).toBeTruthy();
+    expect(screen.getAllByText(/^Từ link:/)).toHaveLength(1);
+    expect(screen.getAllByText(/Sản phẩm: Bàn gỗ/)).toHaveLength(1);
+  });
   it("Thử lại gọi lại API tải đơn và hiện danh sách, không reload", async () => {
     vi.mocked(api.myOrders).mockRejectedValueOnce(new ApiError(0, "network", "network", null));
     render(<OrdersPage />);
@@ -93,7 +100,7 @@ describe("OrdersPage", () => {
     expect(await screen.findByText("Bạn chưa có đơn hàng nào.")).toBeTruthy();
     unmount();
 
-    vi.mocked(api.myOrders).mockResolvedValueOnce([{ ...order(2), product_name: null }]);
+    vi.mocked(api.myOrders).mockResolvedValueOnce([{ ...order(2), link_code: null, product_name: null }]);
     render(<OrdersPage />);
     await screen.findByText("Đơn hàng …1234");
     expect(screen.queryByText(/^Sản phẩm:/)).toBeNull();

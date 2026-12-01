@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import ClassVar
+from urllib.parse import urlparse
 
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -228,6 +229,14 @@ class Settings(BaseSettings):
             raise ConfigError(
                 f"HOST={self.host} lắng nghe ngoài localhost nhưng chưa đặt AGENT_API_KEY; "
                 "đặt khóa hoặc dùng HOST=127.0.0.1")
+        if not self.mock:      # chạy thật: không được im lặng bỏ qua email (NullMailer) hay phát liên kết localhost/http trong thư
+            bad = [n for n, v in (("SMTP_HOST", self.smtp_host), ("SMTP_FROM", self.smtp_from)) if not v.strip()]
+            if bad:
+                raise ConfigError(f"MOCK=0 nhưng thiếu {', '.join(bad)}: email xác minh/đặt lại mật khẩu sẽ không bao giờ được gửi")
+            o = urlparse(self.web_origin.strip())
+            if o.scheme != "https" or not o.hostname or o.hostname in ("localhost", "127.0.0.1", "::1", "0.0.0.0") or o.path not in ("", "/"):
+                raise ConfigError("MOCK=0 nhưng WEB_ORIGIN phải là https://<domain> công khai (không localhost, không đường dẫn): "
+                                  "đây là gốc liên kết trong email xác minh/đặt lại mật khẩu")
         if not self.is_loopback and not self.ip_salt.get_secret_value():
             raise ConfigError(
                 f"HOST={self.host} lắng nghe ngoài localhost nhưng chưa đặt IP_SALT: click sẽ không có "

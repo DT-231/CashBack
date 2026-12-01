@@ -10,6 +10,7 @@ Quyền: `public`, `member`, `staff`, `admin`, `agent`.
 | POST | `/auth/register` | public | `{email,password}` → 202, gửi email xác minh |
 | POST | `/auth/verify` | public | `{token}` → 204; token một lần, hạn 24 giờ, **POST (không GET) để token không vào URL/nhật ký/Referer** |
 | POST | `/auth/verify/resend` | public | `{email}` → luôn 202; chỉ gửi nếu tài khoản chưa xác minh; token cũ vô hiệu; giới hạn theo IP và 3 lần/giờ/email |
+| POST | `/auth/verify/resend-me` | member | Gửi lại thư xác minh cho chính mình. 202 `{ok:true}` (cả khi đã xác minh); 429 + `Retry-After` khi quá 1 lần/60 giây hoặc 5 lần/24 giờ; token cũ bị vô hiệu; audit `auth.verify_resend` |
 | POST | `/auth/login` | public | `{email,password}` → set cookie |
 | POST | `/auth/logout` | member+ | Xóa mọi refresh token của user (access token còn sống tới khi hết hạn, tối đa `ACCESS_TTL_MIN`) |
 | POST | `/auth/logout-all` | member+ | 204. Đăng xuất MỌI thiết bị kể cả thiết bị này: xóa refresh token **và** tăng `users.session_version` nên mọi access token đã phát bị từ chối ngay (401). Audit `auth.logout_all`; 10 lần/15 phút/user (T-073) |
@@ -24,10 +25,10 @@ Quyền: `public`, `member`, `staff`, `admin`, `agent`.
 | Method | Path | Quyền | Mô tả |
 |---|---|---|---|
 | POST | `/links` | member | `{url}` → `{code, go_url, direct_url, product:{name,shop_id,item_id}}` |
-| GET | `/me/links` | member | Danh sách link + số click |
+| GET | `/me/links` | member | Danh sách link + số click + số đơn (`orders`, chỉ đơn của chính chủ) |
 | GET | `/me/links/summary` | member | `{total_links, total_clicks}` của TẤT CẢ link của tôi (T-077) |
 | GET | `/me/clicks?from=&to=` | member | Lịch sử click |
-| GET | `/me/orders?limit=&offset=` | member | Đơn của tôi (mới nhất trước): `{id, order_ref (4 ký tự cuối), status, product_name (null), purchased_at, refund_vnd, refund_state: none\|pending\|available\|cancelled\|reversed, expected_release_at}`. `expected_release_at` chỉ có khi đơn `COMPLETED` và tiền còn chờ = hoàn tất + `hold_days` có hiệu lực lúc hoàn tất; do backend tính, UI không tự tính. Không bao giờ trả đơn của người khác hay đơn mồ côi |
+| GET | `/me/orders?limit=&offset=` | member | Đơn của tôi (mới nhất trước): `{id, order_ref (4 ký tự cuối), status, product_name (sản phẩm của link tạo ra đơn; null nếu chưa xác minh được), link_code (mã link của chính tôi; null nếu chưa xác minh được), purchased_at, refund_vnd, refund_state: none\|pending\|available\|cancelled\|reversed, expected_release_at}`. `expected_release_at` chỉ có khi đơn `COMPLETED` và tiền còn chờ = hoàn tất + `hold_days` có hiệu lực lúc hoàn tất; do backend tính, UI không tự tính. Không bao giờ trả đơn của người khác hay đơn mồ côi |
 | GET | `/me/wallet` | member | `{pending_vnd, available_vnd, held_vnd, paid_total_vnd, share_pct}`; `paid_total_vnd` = tổng bút toán `payout` (đã chuyển khoản từ trước tới nay), số nguyên VND (T-076) |
 | GET | `/me/wallet/sync-status` | member | `{healthy: bool}` tối giản cho banner; không lộ thời điểm/lỗi đồng bộ |
 | GET | `/me/wallet/entries` | member | Sổ cái của tôi |

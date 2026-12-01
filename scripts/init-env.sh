@@ -29,6 +29,9 @@ fill BFF_SHARED_SECRET "$(hex | cut -c1-48)"
 fill SHOPEE_AFF_ID "17309260250"
 cat <<'M'
 Đã tạo .env (quyền 0600, đã được .gitignore bỏ qua).
+Email giao dịch KHÔNG tự điền (không sinh giá trị giả): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, WEB_ORIGIN để trống.
+  Khi MOCK=0, API từ chối khởi động nếu thiếu SMTP_HOST, SMTP_FROM hoặc WEB_ORIGIN không phải https://<domain> công khai (không localhost).
+  Dev/CI chạy MOCK=1 (make dev/test) thì không cần.
 BACKUP_ENC_KEY không nằm trong .env (script sao lưu đọc từ môi trường): tạo riêng, KHÁC BANK_ENC_KEY:
   python3 -c "import secrets,base64;print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
 Frontend: đặt BFF_SHARED_SECRET trong frontend/.env.local cùng giá trị với .env.

@@ -8,6 +8,7 @@ import { SyncBanner } from "@/components/ui";
 import { MemberHeader } from "@/components/MemberHeader";
 import { MemberTabBar } from "@/components/MemberTabBar";
 import { GuestHeader } from "@/components/GuestHeader";
+import { ResendVerification } from "@/components/ResendVerification";
 
 export default function MemberLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -15,11 +16,12 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
   const guestOk = pathname === "/"; // chỉ trang chủ cho khách vào; mọi trang khác chuyển về /login
   const [ready, setReady] = useState(false);
   const [guest, setGuest] = useState(false);
+  const [verified, setVerified] = useState(true);       // chưa biết = coi như đã xác minh, tránh nháy banner
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [stale, setStale] = useState(false);
   const [balance, setBalance] = useState<number | null>(null);
-  useEffect(() => { let active = true; api.me().then((me) => { if (!active) return; setEmail(me.email); setReady(true); }).catch((cause) => {
+  useEffect(() => { let active = true; api.me().then((me) => { if (!active) return; setEmail(me.email); setVerified(me.email_verified !== false); setReady(true); }).catch((cause) => {
     if (!active) return;
     if (cause instanceof ApiError && cause.isAuth) { if (guestOk) { setGuest(true); setReady(true); } else router.replace("/login"); }
     else { setError(cause instanceof ApiError && cause.status === 0 ? "Không kết nối được máy chủ" : "Không thể tải tài khoản. Vui lòng thử lại."); setReady(true); }
@@ -37,6 +39,7 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
   const header = guest ? <GuestHeader /> : !ready && guestOk ? <header aria-busy="true" className="min-h-16 border-b border-border bg-surface" /> : <MemberHeader email={email} balance={balance} pathname={pathname} onLogout={logout} />;
   const content = guestOk && (!ready || guest || error) ? children : !ready ? wait : error ? <main className="mx-auto my-8 grid w-[min(100%-2rem,760px)] gap-5"><p role="alert">{error}</p></main> : children;
   return <>{header}
+  {!guest && ready && !error && !verified && pathname !== "/account" && <section aria-label="Xác minh email" className="mx-auto w-full max-w-7xl px-4 pt-4 md:px-8"><div className="grid gap-3 rounded-md border border-warning-icon bg-warning-bg px-4 py-3 text-warning-text"><p className="m-0">Email của bạn chưa được xác minh. Xác minh để có thể khôi phục tài khoản khi quên mật khẩu.</p><ResendVerification /></div></section>}
   {stale && !guest && <div className="mx-auto w-full max-w-7xl px-4 pt-4 md:px-8"><SyncBanner state="stale" /></div>}
   <div className={guest ? undefined : "pb-20 md:pb-0"}>{content}</div>
   {!guest && (ready || !guestOk) && <MemberTabBar pathname={pathname} />}</>;

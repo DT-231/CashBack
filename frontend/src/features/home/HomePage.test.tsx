@@ -35,7 +35,7 @@ it("thành viên tạo link được giữ lại và xem trạng thái tiền", 
 it("dùng tổng API thay vì hai link gần đây và hiện tổng đã nhận bằng 0", async () => {
   vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@example.com", role: "member", status: "active" });
   vi.mocked(api.wallet).mockResolvedValue({ available_vnd: 100, pending_vnd: 20, held_vnd: 1, share_pct: 60, paid_total_vnd: 0 });
-  vi.mocked(api.myLinks).mockResolvedValue([1, 2].map((id) => ({ code: String(id), go_url: null, product: { shop_id: 1, item_id: id, name: `Sản phẩm ${id}` }, created_at: "2026-12-01T03:04:00Z", clicks: 1 })));
+  vi.mocked(api.myLinks).mockResolvedValue([1, 2].map((id) => ({ code: String(id), go_url: null, product: { shop_id: 1, item_id: id, name: `Sản phẩm ${id}` }, created_at: "2026-12-01T03:04:00Z", clicks: 1, orders: 0 })));
   vi.mocked(api.linkSummary).mockResolvedValue({ total_links: 120, total_clicks: 456 });
   render(<HomePage />);
   expect(await screen.findByText("120")).toBeTruthy();

@@ -3,7 +3,7 @@ export type UserOut = { id: number; email: string; role: "member" | "staff" | "a
 
 export type ProductOut = { shop_id: number; item_id: number; name: string | null };
 export type LinkOut = { code: string; go_url: string | null; direct_url: string; product: ProductOut };
-export type UserLinkOut = { code: string; go_url: string | null; product: ProductOut; created_at: string; clicks: number };
+export type UserLinkOut = { code: string; go_url: string | null; product: ProductOut; created_at: string; clicks: number; orders: number };
 
 export type WalletOut = { pending_vnd: number; available_vnd: number; held_vnd: number; share_pct: number; paid_total_vnd?: number };   // paid_total_vnd: tổng đã nhận từ sổ cái (T-076)
 export type LinkSummary = { total_links: number; total_clicks: number };   // T-077: tổng của TẤT CẢ link
@@ -18,6 +18,7 @@ export type OrderOut = {
   order_ref: string;
   status: "PENDING" | "COMPLETED" | "CANCELLED" | "RETURNED";
   product_name: string | null;
+  link_code: string | null;      // link của CHÍNH tôi đã tạo ra đơn; null nếu chưa xác minh được (đơn cũ, bài Muse AI)
   purchased_at: string | null;
   refund_vnd: number;
   refund_state: "none" | "pending" | "available" | "cancelled" | "reversed";

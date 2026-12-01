@@ -28,6 +28,7 @@ class UserLinkOut(BaseModel):
     product: ProductOut
     created_at: datetime
     clicks: int
+    orders: int = 0     # số đơn đã gán cho link này (chỉ đơn của chính chủ link)
 
 
 class LinkSummaryOut(BaseModel):

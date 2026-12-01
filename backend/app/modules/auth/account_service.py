@@ -13,7 +13,7 @@ from sqlalchemy import Engine
 
 from app.core import security
 from app.core.config import Settings
-from app.core.errors import AppError
+from app.core.errors import AppError, RateLimited
 from app.modules.audit import service as audit_service
 from app.modules.audit.service import Actor
 from datetime import datetime, timezone
@@ -23,6 +23,8 @@ from app.modules.auth.errors import PasswordUnchanged, WrongPassword
 from app.modules.auth.schemas import TokenOut
 
 VERIFY_MINUTES = 24 * 60
+RESEND_GAP_SECONDS = 60          # tối thiểu giữa hai lần gửi xác minh (mỗi user)
+RESEND_PER_DAY = 5               # tối đa số thư xác minh trong 24 giờ (mỗi user, tính cả thư lúc đăng ký)
 RESET_MINUTES = 60
 
 
@@ -53,6 +55,26 @@ class AccountService:
     def issue_verification_for(self, user_id: int, email: str):
         with self.engine.begin() as conn:
             return self._issue(conn, {"id": user_id, "email": email}, "verify", VERIFY_MINUTES)
+
+    def resend_my_verification(self, user_id: int):
+        """Người dùng đã đăng nhập xin gửi lại thư xác minh cho CHÍNH email của mình. Trả (email, token) để API gửi SAU khi trả lời,
+        hoặc None khi không có gì để gửi (email đã xác minh): API trả cùng một phản hồi 202 trong cả hai trường hợp.
+        Giới hạn đếm theo bảng email_tokens trong CÙNG transaction + khóa hàng user: 1 lần/60 giây, 5 lần/24 giờ, bấm đồng thời cũng không lách được.
+        Token cũ bị vô hiệu bởi `new_email_token` (mỗi (user, purpose) chỉ một token còn hiệu lực). Audit ghi cùng transaction."""
+        with self.engine.begin() as conn:
+            u = repository.lock_user_for_resend(conn, user_id)
+            if u is None or u["email_verified_at"] is not None:
+                return None
+            st = repository.verify_token_stats(conn, user_id, 86400)
+            if st["since_last"] is not None and st["since_last"] < RESEND_GAP_SECONDS:
+                wait = int(RESEND_GAP_SECONDS - st["since_last"]) + 1
+                raise RateLimited(f"Vui lòng đợi {wait} giây rồi gửi lại.", headers={"Retry-After": str(wait)})
+            if st["in_window"] >= RESEND_PER_DAY:
+                wait = max(1, int(st["until_free"] or 1) + 1)
+                raise RateLimited("Bạn đã gửi tối đa 5 thư xác minh trong 24 giờ. Hãy thử lại sau.", headers={"Retry-After": str(wait)})
+            issued = self._issue(conn, {"id": user_id, "email": u["email"]}, "verify", VERIFY_MINUTES)
+            audit_service.record(conn, self.s, Actor(user_id, "user"), "auth.verify_resend", target_type="user", target_id=user_id)
+            return issued
 
     # ----- dùng token -----
     def verify_email(self, raw_token: str) -> None:

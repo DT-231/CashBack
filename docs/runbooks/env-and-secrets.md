@@ -21,7 +21,8 @@ Thứ tự ưu tiên: biến môi trường thật > `.env` ở gốc repo (`loa
 | `WITHDRAWALS_ENABLED` | `.env` | mặc định `0` | Mặc định `0` (tắt rút tiền) | Bật thì yêu cầu `BANK_ENC_KEY` hợp lệ và `ADMIN_MFA_REQUIRED=1` | `0`/`1` | Không |
 | `ADMIN_MFA_REQUIRED` | `.env` | mặc định `1` | Mặc định `1` | Tắt khi đang bật rút tiền: từ chối khởi động | `1` | Không |
 | `SHOPEE_COOKIE`, `SHOPEE_WEB_COOKIE`, `SHOPEE_AF_AC_ENC_DAT`, `SHOPEE_WEB_ENC_DAT` | `.env` hoặc cookie mã hóa trong DB (T-063) | test xóa khỏi môi trường | Không đồng bộ/tìm thật được (MOCK=1 dùng fixture) | Hết hạn thì thay | lấy từ phiên của PO, không tự sinh | Không (hết hạn); không commit, không log |
-| `TELEGRAM_BOT_TOKEN`, `SMTP_PASSWORD` | `.env` | không | Rỗng = không gửi cảnh báo/email | Thay ở nhà cung cấp | từ Telegram/SMTP | Có |
+| `SMTP_HOST`, `SMTP_FROM`, `WEB_ORIGIN` (cùng `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`) | `.env`; `init-env.sh` để trống, không sinh giá trị giả | `MOCK=1` không cần | **MOCK=0: từ chối khởi động** nếu thiếu `SMTP_HOST`/`SMTP_FROM` hoặc `WEB_ORIGIN` không phải `https://<domain>` công khai (không localhost, không đường dẫn). MOCK=1: `NullMailer`, không gửi gì | Đổi `WEB_ORIGIN`: liên kết trong thư đã gửi trỏ về domain cũ | nhà cung cấp SMTP của PO; domain thật | `SMTP_PASSWORD`: Có |
+| `TELEGRAM_BOT_TOKEN` | `.env` | không | Rỗng = không gửi cảnh báo/email | Thay ở nhà cung cấp | từ Telegram/SMTP | Có |
 | `API_BASE_URL` (frontend) | `frontend/.env.local` (`http://127.0.0.1:8080`) | test đặt riêng | BFF ném lỗi khi gọi API | | URL backend | Không bí mật |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | `frontend/.env.local` | không | Trang hỗ trợ hiện câu trung tính (Q-76) | Công khai, nhúng vào bản build | email hỗ trợ | Không bí mật |
 

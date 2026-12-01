@@ -18,3 +18,7 @@
 | 6 | Kênh hỗ trợ thật (`NEXT_PUBLIC_SUPPORT_EMAIL`), nội dung pháp lý, tên miền | Chỉ PO quyết (Q-76) | Trang Hỗ trợ hiện câu trung tính, pháp lý là bản nháp |
 | 7 | Gửi lại email xác minh từ trang Tài khoản (nút "Gửi lại") | Cần endpoint cho người đã đăng nhập; hiện chỉ nhắc xác minh (Q-51) | Thành viên chưa xác minh phải vào trang Quên mật khẩu để chứng minh email |
 | 8 | Duyệt hướng làm Chi tiết link (U-14): lưu `link_id` trên đơn (migration + backfill từ `utm_content`) | Hiện đơn từ link trực tiếp không nối được tới link; hiển thị theo link sẽ thiếu đơn/tiền (Q-89) | U-14 chưa có trong sản phẩm |
+| 9 | Sau khi merge PR feature/u14-resend: chạy backfill `link_id` cho đơn cũ của DB đang dùng (trước tiên chạy khô) | `ALLOW_ORDER_BACKFILL=1 DATABASE_URL=... python backend/scripts/backfill_order_links.py` rồi thêm `--apply`; đơn không xác minh được để NULL (Q-101) | Đơn cũ không hiện link/sản phẩm trên trang Đơn hàng |
+| 10 | Cấu hình gửi thư thật (SMTP + `WEB_ORIGIN`) trước khi bật nút "Gửi lại email xác minh" cho người dùng thật | Dev dùng mailer mock nên không có thư nào được gửi; giới hạn vẫn đếm | Người dùng bấm nút mà không nhận được thư |
+| 11 | Kết nối lại phiên Shopee trước khi tắt MOCK | Dòng `shopee_sessions` trong DB dev từng bị test ghi đè (docs/qa/BUGS.md) | Đồng bộ đơn thật dùng cookie test |
+

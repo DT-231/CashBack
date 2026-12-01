@@ -83,6 +83,7 @@ export default function OrdersPage() {
     {visible.length > 0 && <ul className="overflow-hidden rounded-lg border border-border bg-surface">{visible.map((order) => <li key={order.id} className="relative flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 last:border-b-0 hover:bg-background sm:flex-nowrap">
       <div className="min-w-0 flex-1"><h2 className="m-0 text-body-lg font-bold text-heading"><button type="button" className="text-left after:absolute after:inset-0" onClick={() => setSelected(order)}>Đơn hàng …{order.order_ref}</button></h2>
       {order.product_name && <p className="text-body-sm">Sản phẩm: {order.product_name}</p>}
+      {order.link_code && <p className="text-body-sm text-muted">Từ link: <span className="font-semibold text-heading">{order.link_code}</span></p>}
       {order.purchased_at && <p className="text-body-sm text-muted">Ngày mua: {formatDateTime(order.purchased_at)}</p>}</div>
       <div className="grid gap-2 sm:justify-items-end"><StatusBadge tone={orderState(order).tone}>{orderState(order).label}</StatusBadge><p className="font-bold tabular-nums text-heading">{formatVnd(order.refund_vnd)}</p></div>
       <div className="sr-only"><p>Trạng thái đơn: {statusLabels[order.status]}</p><p>Hoàn tiền: {formatVnd(order.refund_vnd)} · {refundLabels[order.refund_state]}</p>{order.expected_release_at && <p>Dự kiến mở khóa: {formatDateTime(order.expected_release_at)}</p>}</div>

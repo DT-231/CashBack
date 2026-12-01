@@ -21,7 +21,7 @@ from app.core.crypto import BankCipher, MfaCipher
 from app.modules.wallet import ledger
 
 REVIEW_TOTP_SECRET = "JBSWY3DPEHPK3PXP"  # chuỗi demo nổi tiếng, không phải bí mật thật
-EMAILS = {"member2": "review-member2@example.test", "admin": "review-admin@example.test", "member": "review-member@example.test", "locked": "review-locked@example.test", "payer": "review-payer@example.test", "payer2": "review-payer2@example.test"}
+EMAILS = {"unverified": "review-unverified@example.test", "member2": "review-member2@example.test", "admin": "review-admin@example.test", "member": "review-member@example.test", "locked": "review-locked@example.test", "payer": "review-payer@example.test", "payer2": "review-payer2@example.test"}
 SHOP = 9999001
 LIKE = "review-%@example.test"
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
@@ -54,24 +54,28 @@ def seed():
         for k, email in EMAILS.items():
             role = "admin" if k == "admin" else "member"
             status = "locked" if k == "locked" else "active"
-            ids[k] = c.execute(text("INSERT INTO users(email,password_hash,role,status) VALUES(:e,:p,:r,:s) "
-                "ON CONFLICT(email) DO UPDATE SET status=EXCLUDED.status RETURNING id"), {"e": email, "p": h, "r": role, "s": status}).scalar()
+            # Chỉ `unverified` chưa xác minh email (banner + nút gửi lại); mọi tài khoản khác đã xác minh để các màn khác không có banner.
+            ids[k] = c.execute(text("INSERT INTO users(email,password_hash,role,status,email_verified_at) VALUES(:e,:p,:r,:s, CASE WHEN :k = 'unverified' THEN NULL ELSE now() END) "
+                "ON CONFLICT(email) DO UPDATE SET status=EXCLUDED.status RETURNING id"), {"e": email, "p": h, "r": role, "s": status, "k": k}).scalar()
             c.execute(text("INSERT INTO wallets(user_id) VALUES(:i) ON CONFLICT DO NOTHING"), {"i": ids[k]})
         kid, tok = MfaCipher(s).encrypt(REVIEW_TOTP_SECRET, ids["admin"])
         c.execute(text("INSERT INTO user_mfa(user_id,secret_enc,key_id,enabled_at) VALUES(:u,:t,:k,now()) ON CONFLICT(user_id) DO NOTHING"),
                   {"u": ids["admin"], "t": tok, "k": kid})
+        lids = []
         for n, code in enumerate(("rvw001", "rvw002", "rvw003"), 1):
             pid = c.execute(text("INSERT INTO products(shop_id,item_id,name) VALUES(:s,:i,:n) RETURNING id"), {"s": SHOP, "i": n, "n": f"Sản phẩm minh họa {n}"}).scalar()
             lid = c.execute(text("INSERT INTO links(user_id,product_id,code) VALUES(:u,:p,:c) RETURNING id"), {"u": ids["member"], "p": pid, "c": code}).scalar()
+            lids.append(lid)
             for _ in range(3):
                 c.execute(text("INSERT INTO clicks(link_id,sub_id) VALUES(:l,'review')"), {"l": lid})
-        orders = [("REVIEW-1", "PENDING", ids["member"], "user"), ("REVIEW-2", "COMPLETED", ids["member"], "user"),
-                  ("REVIEW-3", "CANCELLED", ids["member"], "user"), ("REVIEW-4", "RETURNED", ids["member"], "user"),
-                  ("REVIEW-5", "PENDING", None, "unknown")]
-        for sn, st, u, src in orders:
-            oid = c.execute(text("INSERT INTO shopee_orders(order_sn,raw_status,status,source_type,user_id,commission_micro,purchase_time) "
-                "VALUES(:sn,:st,:st,:src,:u,12000000,now() - interval '3 days') ON CONFLICT(order_sn) DO UPDATE SET status=EXCLUDED.status RETURNING id"),
-                {"sn": sn, "st": st, "src": src, "u": u}).scalar()
+        # U-14: REVIEW-1 và -2 đến từ link rvw001, REVIEW-3 từ rvw002, REVIEW-4 chưa xác minh được link (đơn cũ), REVIEW-5 mồ côi
+        orders = [("REVIEW-1", "PENDING", ids["member"], "user", lids[0]), ("REVIEW-2", "COMPLETED", ids["member"], "user", lids[0]),
+                  ("REVIEW-3", "CANCELLED", ids["member"], "user", lids[1]), ("REVIEW-4", "RETURNED", ids["member"], "user", None),
+                  ("REVIEW-5", "PENDING", None, "unknown", None)]
+        for sn, st, u, src, lk in orders:
+            oid = c.execute(text("INSERT INTO shopee_orders(order_sn,raw_status,status,source_type,user_id,link_id,commission_micro,purchase_time) "
+                "VALUES(:sn,:st,:st,:src,:u,:lk,12000000,now() - interval '3 days') ON CONFLICT(order_sn) DO UPDATE SET status=EXCLUDED.status RETURNING id"),
+                {"sn": sn, "st": st, "src": src, "u": u, "lk": lk}).scalar()
             if u is None:
                 c.execute(text("INSERT INTO orphan_orders(order_id,reason) VALUES(:o,'no_subid') ON CONFLICT DO NOTHING"), {"o": oid})
         kid, enc = BankCipher(s).encrypt("0000000000001234", ids["member"])  # số giả

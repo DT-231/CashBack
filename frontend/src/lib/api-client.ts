@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string, public requestId: string | null) {
+  constructor(public status: number, public code: string, message: string, public requestId: string | null, public retryAfter: number | null = null) {
     super(message);
   }
   /** Chưa đăng nhập hoặc phiên hết hạn: UI nên chuyển về trang đăng nhập. */
@@ -43,7 +43,8 @@ async function request<T>(method: string, url: string, body?: unknown, f: typeof
   }
   if (!r.ok) {
     const e = (data as ApiErrorBody | null)?.error;
-    throw new ApiError(r.status, e?.code ?? "error", friendlyMessage(r.status, e?.code ?? "error", e?.message), e?.request_id ?? null);
+    const wait = Number(r.headers.get("retry-after"));
+    throw new ApiError(r.status, e?.code ?? "error", friendlyMessage(r.status, e?.code ?? "error", e?.message), e?.request_id ?? null, Number.isFinite(wait) && wait > 0 ? wait : null);
   }
   return data as T;
 }
@@ -76,6 +77,8 @@ export const api = {
   register: (email: string, password: string) => request<UserOut>("POST", "/bff/auth/register", { email, password }),
   login: (email: string, password: string) => request<{ ok: true }>("POST", "/bff/auth/login", { email, password }),
   logout: () => request<void>("POST", "/bff/auth/logout", {}),
+  /** Gửi lại thư xác minh cho CHÍNH người đang đăng nhập (1 lần/60 giây, 5 lần/ngày). Luôn {ok:true} dù đã xác minh hay chưa. */
+  resendMyVerification: () => request<{ ok: true }>("POST", "/bff/auth/resend-my-verification", {}),
   logoutAll: () => request<void>("POST", "/bff/auth/logout-all", {}),
   changePassword: (b: { current_password: string; new_password: string }) => request<{ ok: true }>("POST", "/bff/auth/change-password", b),
   me: () => request<UserOut>("GET", "/bff/api/auth/me"),

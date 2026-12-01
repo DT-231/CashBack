@@ -28,3 +28,21 @@ it("QA-005: Trang chủ thành viên dùng header thành viên (menu + số dư 
   expect(screen.getByRole("navigation", { name: "Điều hướng chính" })).toBeTruthy();
   expect(within(screen.getAllByRole("banner")[0]).queryByRole("link", { name: "Câu hỏi thường gặp" })).toBeNull();
 });
+
+it("U-14: thành viên chưa xác minh email thấy banner kèm nút gửi lại; đã xác minh hoặc khách thì không", async () => {
+  vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@example.com", role: "member", status: "active", email_verified: false });
+  vi.mocked(api.wallet).mockResolvedValue({ available_vnd: 0, pending_vnd: 0, held_vnd: 0, share_pct: 60 });
+  render(<MemberLayout><p>nội dung</p></MemberLayout>);
+  const banner = await screen.findByRole("region", { name: "Xác minh email" });
+  expect(within(banner).getByRole("button", { name: "Gửi lại email xác minh" })).toBeTruthy();
+  cleanup();
+  vi.mocked(api.me).mockResolvedValue({ id: 1, email: "a@example.com", role: "member", status: "active", email_verified: true });
+  render(<MemberLayout><p>nội dung</p></MemberLayout>);
+  await screen.findByRole("navigation", { name: "Khu vực thành viên" });
+  expect(screen.queryByRole("region", { name: "Xác minh email" })).toBeNull();
+  cleanup();
+  vi.mocked(api.me).mockRejectedValue(new ApiError(401, "unauthorized", "", null));
+  render(<MemberLayout><p>nội dung</p></MemberLayout>);
+  await screen.findByRole("link", { name: "Đăng ký" });
+  expect(screen.queryByRole("region", { name: "Xác minh email" })).toBeNull();
+});
