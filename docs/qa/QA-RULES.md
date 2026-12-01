@@ -70,3 +70,9 @@ Từ `docs/design/screen-inventory.md`, `HANDOFF.md`, User Flows F1–F8 và rou
 ## Bước 6 — Kết thúc
 
 Gate hai lần (vitest, tsc, eslint, build, `make test` 0 skip, `make e2e`). Cập nhật QA-STATE.md, BUGS.md (bảng tổng: số lỗi theo mức độ, đã sửa, còn lại), lessons. Mở PR `qa/full` → nhánh nền (hoặc `main`), mô tả gồm bảng lỗi, test đã thêm, việc còn lại, việc PO cần quyết. Không merge. Dọn dữ liệu review. Dừng.
+
+## Luật môi trường xem tay (thêm 2026-12-01)
+- **Khi PO đang xem tay (web `next start`/`next dev` chạy ở cổng 3000), KHÔNG build vào `.next`.** Build ghi đè `.next` làm server đang chạy trả 500 (đã xảy ra). Gate/build/kiểm tra dùng thư mục riêng: `NEXT_DIST_DIR=.next-gate npm run build` (`make e2e` đã dùng `.next-e2e`). Server xem tay build một lần trước khi mời PO, không build lại cho tới khi PO xong và đã dừng server.
+- Không tắt tiến trình của PO bằng `pkill`; muốn dừng thì theo cổng và báo trước (script `stop.sh` của môi trường xem tay làm đúng như vậy).
+- **Bí mật của môi trường xem tay KHÔNG để ở Desktop** (Desktop có thể đồng bộ iCloud): mật khẩu role DB nằm ở `~/.cashback-secrets/app-db.url`, mật khẩu seed chỉ sinh tạm trong phiên và đưa cho PO qua kênh riêng. Xong việc: `seed_ui_review.py clean`, xoá thư mục xem tay. Không tự đặt lại mật khẩu role `cashback_app` (đọc từ file; chỉ đổi khi PO yêu cầu xoay khoá và ghi lại).
+
