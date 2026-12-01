@@ -69,7 +69,7 @@ test.describe("QA-023 neo header", () => {
     const { ctx, page } = await open(1440, 900, "no-preference");
     await page.goto("/login", { waitUntil: "networkidle" });
     await page.evaluate(() => { (window as any).__soft = true; });
-    await page.getByRole("navigation", { name: "Điều hướng khách" }).getByRole("link", { name: "Câu hỏi thường gặp" }).click();
+    await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Câu hỏi thường gặp" }).click();
     await expect(page).toHaveURL(/\/#faq$/);
     await expect(page.getByRole("heading", { name: "Câu hỏi nhanh" })).toBeVisible();
     await settled(page);
