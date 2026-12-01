@@ -7,7 +7,7 @@ import { PasteLinkForm } from "@/components/PasteLinkForm";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Alert, BottomSheet, Button, CopyButton, Dialog, EmptyState, MoneyTrack, Skeleton, StatusBadge } from "@/components/ui";
 import { AnimatedNumber, Expand, Journey, useReveal } from "@/components/motion";
-import { scrollToSection } from "@/lib/scroll";
+import { revealInView, scrollToSection } from "@/lib/scroll";
 import { ApiError, api } from "@/lib/api-client";
 import { SAVED_LINK } from "@/lib/saved-link";
 import { formatDateTime, formatVnd } from "@/lib/format";
@@ -34,6 +34,7 @@ export default function HomePage() {
   const [attempt, setAttempt] = useState(0);
   const close = useCallback(() => setOverlay(null), []);
   const page = useRef<HTMLElement>(null);
+  const result = useRef<HTMLDivElement>(null);
   useReveal(page, !loading && !user);
   useEffect(() => { if (!loading && !user && window.location.hash) scrollToSection(decodeURIComponent(window.location.hash.slice(1))); }, [loading, user]); // đến từ trang khác bằng /#mục: nội dung tải xong mới có mục để cuộn tới (QA-023)
 
@@ -76,7 +77,7 @@ export default function HomePage() {
     } finally { submitting.current = false; setBusy(false); }
   }
   const Overlay = mobile ? BottomSheet : Dialog;
-  const field = <><PasteLinkForm value={url} onChange={setUrl} onSubmit={submit} busy={busy} serverError={formError} className="mt-6" />{saved && <p className="mt-3 font-semibold">Link được giữ lại. Bấm tạo link để tiếp tục.</p>}<Expand open={!!created}>{created && <div className="mt-4 animate-rise rounded-lg bg-surface p-4 text-heading"><p className="font-bold">Link vừa tạo</p>{created.go_url ? <p className="break-all">{created.go_url} <CopyButton value={created.go_url} /></p> : <p>Link chuyển hướng chưa sẵn sàng</p>}<p className="break-all">Link dự phòng: {created.direct_url} <CopyButton value={created.direct_url} /></p></div>}</Expand></>;
+  const field = <><PasteLinkForm value={url} onChange={setUrl} onSubmit={submit} busy={busy} serverError={formError} className="mt-6" />{saved && <p className="mt-3 font-semibold">Link được giữ lại. Bấm tạo link để tiếp tục.</p>}<Expand open={!!created} onOpened={() => result.current && revealInView(result.current)}>{created && <div ref={result} className="mt-4 scroll-mt-20 scroll-mb-24 animate-rise rounded-lg bg-surface p-4 text-heading"><p className="font-bold">Link vừa tạo</p>{created.go_url ? <p className="break-all">{created.go_url} <CopyButton value={created.go_url} /></p> : <p>Link chuyển hướng chưa sẵn sàng</p>}<p className="break-all">Link dự phòng: {created.direct_url} <CopyButton value={created.direct_url} /></p></div>}</Expand></>;
 
   return <>
   <main ref={page}>{loading ? <div role="status" className="mx-auto grid min-h-svh max-w-6xl content-start gap-4 px-5 py-16">Đang tải…<Skeleton height={60} /><Skeleton height={100} /></div> : error && !user ? <section className="mx-auto max-w-6xl px-5 py-16"><Alert>{error}</Alert><Button className="mt-4" onClick={() => setAttempt(attempt + 1)}>Thử lại</Button></section> : user ? <>
@@ -87,7 +88,7 @@ export default function HomePage() {
     <div aria-hidden="true" className="scroll-progress fixed inset-x-0 top-0 z-50 h-0.5 bg-accent" />
     <section className="bg-secondary px-5 py-16 text-on-dark"><div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:items-start"><div><p className="mb-5 inline-block animate-rise-soft rounded-full bg-primary px-4 py-2 text-body-sm">Hiện hỗ trợ Shopee</p><h1 className="animate-rise-soft text-display-xl-m font-extrabold tracking-tight text-on-dark lg:text-display-xl">Nhận lại <span className="whitespace-nowrap text-accent">60%</span> <span className="whitespace-nowrap">hoa hồng</span></h1><p className="mt-5 max-w-xl animate-rise text-body-lg text-on-dark-muted stagger-1">Dán link sản phẩm Shopee, mua qua link của bạn và theo dõi tiền hoàn trong ví.</p><div className="animate-rise stagger-2">{field}</div><a href="#how-it-works" onClick={(e) => { e.preventDefault(); window.history.pushState(null, "", "#how-it-works"); scrollToSection("how-it-works"); }} className="mt-6 inline-flex min-h-11 animate-rise items-center gap-2 font-bold text-on-dark stagger-3">Cách hoạt động <ArrowRight size={20} /></a><p className="mt-5 flex animate-rise items-center gap-2 text-on-dark-muted stagger-4"><Check size={18} /> Theo dõi từng bước hoàn tiền</p></div><div className="relative grid min-h-[360px] place-items-center" role="img" aria-label="Minh họa: ví nhận hoàn tiền">
         <span aria-hidden="true" data-testid="hero-orb" className="absolute left-1/2 top-1/2 aspect-square w-[min(100%,340px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary opacity-40" />
-        <div aria-hidden="true" className="relative w-full max-w-sm animate-float"><div className="-rotate-4 animate-pop rounded-xl bg-surface p-6 text-heading shadow-raised stagger-2"><p className="flex items-center gap-2 text-body-sm text-muted"><Wallet size={18} />Có thể rút</p><p className="mt-2 text-h1 font-bold tabular-nums"><AnimatedNumber value={250000} from={0} format={formatVnd} /></p><span className="mt-3 block h-1.5 w-1/3 origin-left animate-grow-x rounded-full bg-primary stagger-3" /><p className="mt-3 text-caption text-muted">Ví dụ minh họa, không phải số dư của bạn</p></div></div>
+        <div aria-hidden="true" data-loop className="relative w-full max-w-sm animate-float"><div className="-rotate-4 animate-pop rounded-xl bg-surface p-6 text-heading shadow-raised stagger-2"><p className="flex items-center gap-2 text-body-sm text-muted"><Wallet size={18} />Có thể rút</p><p className="mt-2 text-h1 font-bold tabular-nums"><AnimatedNumber value={250000} from={0} format={formatVnd} /></p><span className="mt-3 block h-1.5 w-1/3 origin-left animate-grow-x rounded-full bg-primary stagger-3" /><p className="mt-3 text-caption text-muted">Ví dụ minh họa, không phải số dư của bạn</p></div></div>
         <div aria-hidden="true" className="absolute bottom-6 right-2 flex animate-slide-in items-center gap-3 rounded-lg bg-surface px-4 py-3 text-heading shadow-raised stagger-toast sm:right-6"><span className="grid size-10 place-items-center rounded-full bg-accent text-on-accent"><LinkIcon size={18} /></span><span><span className="block text-caption text-muted">Vừa về ví</span><span className="block font-bold tabular-nums text-success-text">+24.225 ₫</span></span></div>
       </div></div></section>
     <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-16"><div data-reveal><h2 className="text-h2 font-bold">Nhận hoàn tiền trong 4 bước</h2><p className="mt-2 text-body">Từ dán link đến rút tiền về ngân hàng.</p></div><Journey steps={steps} /></section>

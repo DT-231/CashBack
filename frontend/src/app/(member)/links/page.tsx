@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import type { LinkOut, UserLinkOut } from "@/lib/types";
 import { formatDateTime } from "@/lib/format";
 import { Expand } from "@/components/motion";
+import { revealInView } from "@/lib/scroll";
 import { PasteLinkForm } from "@/components/PasteLinkForm";
 import { Alert, Button, CopyButton, EmptyState, ErrorRetry, Skeleton, StatusBadge } from "@/components/ui";
 
@@ -24,6 +25,7 @@ function productName(product: { name: string | null; shop_id: number; item_id: n
 
 export default function LinksPage() {
   const router = useRouter();
+  const result = useRef<HTMLElement>(null);
   const [url, setUrl] = useState("");
   const [created, setCreated] = useState<LinkOut | null>(null);
   const [links, setLinks] = useState<UserLinkOut[]>([]);
@@ -67,7 +69,7 @@ export default function LinksPage() {
   return <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-8 text-body sm:px-6 sm:py-12">
     <section className="grid gap-5"><div><h1 className="text-h2 font-bold text-heading">Link của tôi</h1><p>Dán link sản phẩm Shopee để tạo link hoàn tiền.</p></div>
       <PasteLinkForm value={url} onChange={setUrl} onSubmit={() => void submit()} busy={busy} serverError={error} hint="Chỉ nhận link sản phẩm từ shopee.vn." label="Link sản phẩm" bordered />
-      <Expand open={!!created}>{created && <section className="grid animate-rise gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6" aria-label="Link vừa tạo"><div className="flex flex-wrap items-center gap-3"><h2 className="text-h3 font-bold text-heading">{productName(created.product)}</h2><StatusBadge tone="success">Vừa tạo</StatusBadge></div>
+      <Expand open={!!created} onOpened={() => result.current && revealInView(result.current)}>{created && <section ref={result} className="grid scroll-mt-20 scroll-mb-24 animate-rise gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6" aria-label="Link vừa tạo"><div className="flex flex-wrap items-center gap-3"><h2 className="text-h3 font-bold text-heading">{productName(created.product)}</h2><StatusBadge tone="success">Vừa tạo</StatusBadge></div>
         {created.go_url ? <div className="flex flex-wrap items-center justify-between gap-3"><a className="break-all text-body-lg font-bold text-primary-text" href={created.go_url}>{created.go_url}</a><CopyButton value={created.go_url} variant="primary" size="md" /></div> : <p role="status">Link chuyển hướng chưa sẵn sàng</p>}
         {createdLink && <p className="text-body-sm text-muted">{createdLink.clicks} lượt bấm · {formatDateTime(createdLink.created_at)}</p>}
         <div className="flex flex-wrap items-center gap-2 text-body-sm"><span>Link dự phòng:</span> <a className="break-all text-primary-text" href={created.direct_url}>{created.direct_url}</a> <CopyButton value={created.direct_url} /></div>

@@ -1,0 +1,34 @@
+{
+  "cpuThrottle": 4,
+  "viewport": "390x844",
+  "runs": [
+    {
+      "frames": 130,
+      "dropped": 1,
+      "worstMs": 33,
+      "longTasks": 0,
+      "longMs": 0
+    },
+    {
+      "frames": 131,
+      "dropped": 1,
+      "worstMs": 33,
+      "longTasks": 0,
+      "longMs": 0
+    },
+    {
+      "frames": 132,
+      "dropped": 1,
+      "worstMs": 33,
+      "longTasks": 0,
+      "longMs": 0
+    }
+  ],
+  "median": {
+    "frames": 131,
+    "dropped": 1,
+    "worstMs": 33,
+    "longTasks": 0,
+    "longMs": 0
+  }
+}

@@ -74,7 +74,7 @@ export function MoneyTrack({ step, showAllLabels = true }: { step: 0 | 1 | 2 | 3
 }
 
 export function Skeleton({ width = "100%", height = 16 }: { width?: string | number; height?: number }) {
-  return <span className="inline-block max-w-full animate-shimmer rounded-sm bg-[length:200%_100%] bg-gradient-to-r from-border via-background to-border" aria-hidden="true" style={{ width, height }} />;
+  return <span data-loop className="inline-block max-w-full animate-shimmer rounded-sm bg-[length:200%_100%] bg-gradient-to-r from-border via-background to-border" aria-hidden="true" style={{ width, height }} />;
 }
 
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {

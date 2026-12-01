@@ -10,6 +10,8 @@ import { MemberTabBar } from "@/components/MemberTabBar";
 import { GuestHeader } from "@/components/GuestHeader";
 import { ResendVerification } from "@/components/ResendVerification";
 
+const HIDE_KEY = "cashback:verify-banner-hidden";   // ẩn tạm trong phiên trình duyệt; mỗi lần mở lại vẫn hiện tới khi xác minh
+
 export default function MemberLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -17,6 +19,7 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [guest, setGuest] = useState(false);
   const [verified, setVerified] = useState(true);       // chưa biết = coi như đã xác minh, tránh nháy banner
+  const [hidden, setHidden] = useState(() => { try { return typeof window !== "undefined" && sessionStorage.getItem(HIDE_KEY) === "1"; } catch { return false; } });
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [stale, setStale] = useState(false);
@@ -39,7 +42,7 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
   const header = guest ? <GuestHeader /> : !ready && guestOk ? <header aria-busy="true" className="min-h-16 border-b border-border bg-surface" /> : <MemberHeader email={email} balance={balance} pathname={pathname} onLogout={logout} />;
   const content = guestOk && (!ready || guest || error) ? children : !ready ? wait : error ? <main className="mx-auto grid py-8 w-[min(100%-2rem,760px)] gap-5"><p role="alert">{error}</p></main> : children;
   return <>{header}
-  <div className={guest ? undefined : "pb-20 md:pb-0"}>{!guest && ready && !error && !verified && pathname !== "/account" && <section aria-label="Xác minh email" className="mx-auto w-full max-w-7xl px-4 pt-4 md:px-8"><div className="grid gap-3 rounded-md border border-warning-icon bg-warning-bg px-4 py-3 text-warning-text"><p className="m-0">Email của bạn chưa được xác minh. Xác minh để có thể khôi phục tài khoản khi quên mật khẩu.</p><ResendVerification /></div></section>}
+  <div className={guest ? undefined : "pb-20 md:pb-0"}>{!guest && ready && !error && !verified && !hidden && pathname !== "/account" && <section aria-label="Xác minh email" className="mx-auto w-full max-w-7xl px-4 pt-4 md:px-8"><div className="grid gap-3 rounded-md border border-warning-icon bg-warning-bg px-4 py-3 text-warning-text"><div className="flex items-start justify-between gap-3"><p className="m-0">Email của bạn chưa được xác minh. Xác minh để có thể khôi phục tài khoản khi quên mật khẩu.</p><button type="button" onClick={() => { try { sessionStorage.setItem(HIDE_KEY, "1"); } catch { /* không có sessionStorage: chỉ ẩn trong lần hiển thị này */ } setHidden(true); }} className="min-h-11 shrink-0 cursor-pointer border-0 bg-transparent px-2 font-semibold text-warning-text underline">Ẩn tạm</button></div><ResendVerification /></div></section>}
   {stale && !guest && <div className="mx-auto w-full max-w-7xl px-4 pt-4 md:px-8"><SyncBanner state="stale" /></div>}{content}</div>
   {!guest && (ready || !guestOk) && <MemberTabBar pathname={pathname} />}</>;
 }

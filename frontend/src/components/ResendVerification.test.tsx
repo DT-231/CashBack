@@ -11,7 +11,8 @@ vi.mock("@/lib/api-client", () => {
 import { ApiError, api } from "@/lib/api-client";
 import { ResendVerification } from "./ResendVerification";
 
-const button = () => screen.getByRole("button", { name: /^(Gửi|Đang gửi)/ });   // thông báo lỗi (Toast) cũng có nút Đóng
+const button = () => screen.getByRole("button");
+const note = () => screen.getByRole("status").lastElementChild!.textContent;   // câu đang hiển thị (các câu khác xếp chồng vô hình để giữ chỗ)
 beforeEach(() => { vi.clearAllMocks(); vi.useFakeTimers(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -20,7 +21,7 @@ it("gửi xong: báo thành công, nút khóa và đếm ngược từ 60 giây 
   render(<ResendVerification />);
   expect(button().textContent).toBe("Gửi lại email xác minh");
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("status").textContent).toContain("Đã gửi email xác minh");
+  expect(note()).toContain("Đã gửi email xác minh");
   expect(button().textContent).toBe("Gửi lại sau 60 giây");
   expect((button() as HTMLButtonElement).disabled).toBe(true);
   await act(async () => { vi.advanceTimersByTime(1000); });
@@ -45,7 +46,7 @@ it("bị từ chối 429 theo giây: báo đợi bao lâu và đếm ngược th
   vi.mocked(api.resendMyVerification).mockRejectedValue(new ApiError(429, "rate_limited", "x", null, 42));
   render(<ResendVerification />);
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("alert").textContent).toBe("Bạn gửi quá nhanh. Hãy đợi 42 giây rồi gửi lại." + "✕");
+  expect(note()).toBe("Bạn gửi quá nhanh. Hãy đợi 42 giây rồi gửi lại.");
   expect(button().textContent).toBe("Gửi lại sau 42 giây");
 });
 
@@ -53,7 +54,7 @@ it("hết 5 lần trong ngày (Retry-After lớn): báo giới hạn ngày, khô
   vi.mocked(api.resendMyVerification).mockRejectedValue(new ApiError(429, "rate_limited", "x", null, 7200));
   render(<ResendVerification />);
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("alert").textContent).toBe("Bạn đã gửi tối đa 5 email xác minh trong 24 giờ. Hãy thử lại sau." + "✕");
+  expect(note()).toBe("Bạn đã gửi tối đa 5 email xác minh trong 24 giờ. Hãy thử lại sau.");
   expect(button().textContent).toBe("Gửi lại email xác minh");
 });
 
@@ -61,11 +62,25 @@ it("lỗi mạng và lỗi khác có câu tiếng Việt riêng, nút bấm lạ
   render(<ResendVerification />);
   vi.mocked(api.resendMyVerification).mockRejectedValueOnce(new ApiError(0, "network", "x", null));
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("alert").textContent).toBe("Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại." + "✕");
+  expect(note()).toBe("Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.");
   vi.mocked(api.resendMyVerification).mockRejectedValueOnce(new ApiError(500, "server_error", "x", null));
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("alert").textContent).toBe("Không gửi được email xác minh. Vui lòng thử lại." + "✕");
+  expect(note()).toBe("Không gửi được email xác minh. Vui lòng thử lại.");
   vi.mocked(api.resendMyVerification).mockRejectedValueOnce(new ApiError(401, "unauthorized", "x", null));
   await act(async () => { fireEvent.click(button()); });
   expect(replace).toHaveBeenCalledWith("/login");
+});
+
+it("thông báo ở lại (không tự biến mất) và ô thông báo luôn cao bằng câu dài nhất: mặc định đã chứa mọi câu để giữ chỗ", async () => {
+  vi.mocked(api.resendMyVerification).mockResolvedValue({ ok: true });
+  render(<ResendVerification />);
+  expect(note()).toContain("Chưa thấy thư");
+  const slot = screen.getByRole("status");
+  const reserved = slot.children.length;
+  await act(async () => { fireEvent.click(button()); });
+  expect(note()).toContain("Đã gửi email xác minh");
+  await act(async () => { vi.advanceTimersByTime(120_000); });          // lâu sau vẫn còn
+  expect(note()).toContain("Đã gửi email xác minh");
+  expect(slot.children.length).toBe(reserved);
+  expect(slot.querySelectorAll("[aria-hidden=true]").length).toBe(reserved - 1);   // chỉ MỘT câu hiển thị cho trình đọc màn hình
 });

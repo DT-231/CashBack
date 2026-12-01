@@ -84,6 +84,25 @@ export function Journey({ steps }: { steps: readonly { title: string; text: stri
 }
 
 /** Vùng mở/đóng mượt theo chiều cao (grid 0fr↔1fr): nội dung chèn vào KHÔNG nhảy mà trượt xuống từ từ. Đóng thì nội dung vẫn trong DOM nhưng ẩn khỏi trình đọc màn hình. */
-export function Expand({ open, children }: { open: boolean; children: ReactNode }) {
-  return <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-(--duration-base) ease-(--ease-out) data-[open=true]:grid-rows-[1fr]" data-open={open} aria-hidden={open ? undefined : true} inert={!open}><div className="min-h-0 overflow-hidden">{children}</div></div>;
+export function Expand({ open, children, onOpened }: { open: boolean; children: ReactNode; onOpened?: () => void }) {
+  return <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-(--duration-base) ease-(--ease-out) data-[open=true]:grid-rows-[1fr]" data-open={open} aria-hidden={open ? undefined : true} inert={!open} onTransitionEnd={(e) => { if (open && e.target === e.currentTarget) onOpened?.(); }}><div className="min-h-0 overflow-hidden">{children}</div></div>;
+}
+
+/** Hoạt ảnh lặp vô hạn (`[data-loop]`: thẻ ví lơ lửng, skeleton shimmer) chỉ chạy khi đang thấy: dừng khi ra khỏi màn hình
+ * (IntersectionObserver → `data-offscreen`) và khi tab ẩn (`html[data-tab-hidden]`). CSS ở globals.css. Gắn một lần ở layout gốc. */
+export function LoopGuard() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => { if (document.hidden) root.setAttribute("data-tab-hidden", ""); else root.removeAttribute("data-tab-hidden"); };
+    sync(); document.addEventListener("visibilitychange", sync);
+    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((entries) => {
+      for (const e of entries) (e.target as HTMLElement).dataset.offscreen = String(!e.isIntersecting);
+    });
+    const seen = new WeakSet<Element>();
+    const scan = () => { if (!io) return; for (const el of document.querySelectorAll("[data-loop]")) if (!seen.has(el)) { seen.add(el); io.observe(el); } };
+    scan();
+    const mo = new MutationObserver(scan); mo.observe(document.body, { childList: true, subtree: true });
+    return () => { document.removeEventListener("visibilitychange", sync); mo.disconnect(); io?.disconnect(); root.removeAttribute("data-tab-hidden"); };
+  }, []);
+  return null;
 }

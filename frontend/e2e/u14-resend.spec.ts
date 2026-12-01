@@ -49,11 +49,11 @@ test.describe("Gửi lại email xác minh", () => {
     const btn = banner.getByRole("button", { name: "Gửi lại email xác minh" });
     await btn.focus(); await page.keyboard.press("Enter");                                    // chỉ bàn phím
     await expect(banner.getByRole("button", { name: /^Gửi lại sau \d+ giây$/ })).toBeDisabled();
-    await expect(banner.getByRole("status")).toContainText("Đã gửi email xác minh");
+    await expect(banner.getByRole("status").locator(":scope > span").last()).toContainText("Đã gửi email xác minh");   // span cuối = câu đang hiển thị (các câu khác xếp chồng vô hình để giữ chỗ)
     await page.goto("/links", { waitUntil: "networkidle" });                                  // mất trạng thái trình duyệt: backend vẫn giữ giới hạn
     await page.getByRole("region", { name: "Xác minh email" }).getByRole("button", { name: "Gửi lại email xác minh" }).click();
     const again = page.getByRole("region", { name: "Xác minh email" });
-    await expect(again.getByRole("alert")).toContainText(/Bạn gửi quá nhanh\. Hãy đợi \d+ giây rồi gửi lại\./);
+    await expect(again.getByRole("status").locator(":scope > span").last()).toContainText(/Bạn gửi quá nhanh\. Hãy đợi \d+ giây rồi gửi lại\./);
     await expect(again.getByRole("button", { name: /^Gửi lại sau \d+ giây$/ })).toBeDisabled();
     await page.setViewportSize({ width: 1440, height: 900 });
     await expectNoOverflow(page, "banner 1440"); await expectAxeClean(page, "banner 1440");

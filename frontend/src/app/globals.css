@@ -39,6 +39,9 @@
   @keyframes scroll-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 }
 
+/* Hoạt ảnh lặp vô hạn chỉ chạy khi thấy (LoopGuard): ra khỏi màn hình hoặc tab ẩn thì dừng. */
+[data-loop][data-offscreen="true"], html[data-tab-hidden] [data-loop] { animation-play-state: paused; }
+
 /* Hiện dần khi cuộn tới (Reveal): chỉ phần tử dưới màn hình bị JS đặt "hidden"; chạy MỘT lần. */
 [data-reveal-state="hidden"] { opacity: 0; translate: 0 var(--distance-slide); }
 [data-reveal-state="shown"] { transition: opacity var(--duration-slow) var(--ease-out), translate var(--duration-slow) var(--ease-out); }
