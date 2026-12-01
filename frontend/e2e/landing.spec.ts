@@ -20,6 +20,7 @@ async function open(width: number, height: number, motion: "reduce" | "no-prefer
 const nav = (page: Page, name: RegExp | string) => page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name });
 const home = async (page: Page) => { await page.goto("/", { waitUntil: "networkidle" }); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); };
 const headerBottom = (page: Page) => page.locator("header").first().evaluate((h) => h.getBoundingClientRect().bottom);
+const sectionTop = (page: Page, id: string) => page.locator(`#${id}`).evaluate((s) => s.getBoundingClientRect().top);   // mép trên của CHÍNH mục (đích của neo), không phải tiêu đề bên trong
 const headingTop = (page: Page, name: string) => page.getByRole("heading", { name }).first().evaluate((h) => h.getBoundingClientRect().top);
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 async function settled(page: Page) { let last = -1; for (let i = 0; i < 40; i++) { const y = await scrollY(page); if (y === last) return y; last = y; await page.waitForTimeout(120); } return last; }
@@ -38,6 +39,7 @@ test.describe("QA-023 neo header", () => {
     expect(await page.evaluate(() => (window as any).__soft), "không được tải lại trang").toBe(true);
     const top = await headingTop(page, "Nhận hoàn tiền trong 4 bước");
     expect(top, "tiêu đề mục không bị header che").toBeGreaterThanOrEqual(await headerBottom(page));
+    expect(await sectionTop(page, "how-it-works"), "đích của neo (scroll-margin-top) không nằm dưới header dính").toBeGreaterThanOrEqual((await headerBottom(page)) - 1);
     expect(top).toBeLessThan(200);
     await expect(page.getByRole("heading", { name: "Nhận hoàn tiền trong 4 bước" })).toBeFocused();
     await expect(nav(page, /Cách nhận/)).toHaveAttribute("aria-current", "location");
@@ -45,6 +47,7 @@ test.describe("QA-023 neo header", () => {
     await nav(page, /Câu hỏi/).click(); await settled(page);
     await expect(page).toHaveURL(/\/#faq$/);
     expect(await headingTop(page, "Câu hỏi nhanh")).toBeGreaterThanOrEqual(await headerBottom(page));
+    expect(await sectionTop(page, "faq")).toBeGreaterThanOrEqual((await headerBottom(page)) - 1);
     await expect(nav(page, /Câu hỏi/)).toHaveAttribute("aria-current", "location");
     await nav(page, "Trang chủ").click(); await settled(page);
     expect(await scrollY(page)).toBeLessThan(5);
