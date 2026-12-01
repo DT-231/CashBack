@@ -76,7 +76,7 @@ describe("AuthForm", () => {
     const button = screen.getByRole("button", { name: "Đăng nhập" });
     fireEvent.click(button); fireEvent.click(button);
     expect(api.login).toHaveBeenCalledTimes(1);
-    expect(button).toHaveProperty("disabled", true);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
     resolve({ ok: true });
     await waitFor(() => expect(push).toHaveBeenCalledWith("/links"));
   });
@@ -90,7 +90,7 @@ describe("AuthForm", () => {
     const button = screen.getByRole("button", { name: "Đăng ký" });
     fireEvent.click(button); fireEvent.click(button);
     expect(api.register).toHaveBeenCalledTimes(1);
-    expect(button).toHaveProperty("disabled", true);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
     resolve({ id: 1, email: "a@b.com", role: "member", status: "active" });
     vi.mocked(api.login).mockResolvedValue({ ok: true });
     await waitFor(() => expect(push).toHaveBeenCalledWith("/links"));

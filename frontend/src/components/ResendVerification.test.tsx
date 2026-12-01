@@ -23,7 +23,7 @@ it("gửi xong: báo thành công, nút khóa và đếm ngược từ 60 giây 
   await act(async () => { fireEvent.click(button()); });
   expect(note()).toContain("Đã gửi email xác minh");
   expect(button().textContent).toBe("Gửi lại sau 60 giây");
-  expect((button() as HTMLButtonElement).disabled).toBe(true);
+  expect(button().getAttribute("aria-disabled")).toBe("true"); expect((button() as HTMLButtonElement).disabled).toBe(false);   // khoá mềm: vẫn nhận focus
   await act(async () => { vi.advanceTimersByTime(1000); });
   expect(button().textContent).toBe("Gửi lại sau 59 giây");
   for (let i = 0; i < 59; i++) await act(async () => { vi.advanceTimersByTime(1000); });     // mỗi giây một lần render

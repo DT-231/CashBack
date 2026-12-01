@@ -47,7 +47,7 @@ export function ResendVerification() {
   }
 
   return <div className="grid gap-2">
-    <div><Button type="button" variant="secondary" size="sm" loading={busy} disabled={left > 0} onClick={send}>{busy ? "Đang gửi…" : left > 0 ? `Gửi lại sau ${left} giây` : "Gửi lại email xác minh"}</Button></div>
+    <div><Button type="button" variant="secondary" size="sm" loading={busy} locked={left > 0} onClick={send}>{busy ? "Đang gửi…" : left > 0 ? `Gửi lại sau ${left} giây` : "Gửi lại email xác minh"}</Button></div>
     {/* Vùng trạng thái cố định (role=status, không cướp focus): hiện liên tục, không tự biến mất; các câu còn lại xếp chồng vô hình để giữ chiều cao. */}
     <p role="status" className={`m-0 grid text-body-sm ${note?.tone === "error" ? "font-medium text-error-text" : note ? "font-medium text-success-text" : ""}`}>{RESERVE.map((m) => <span key={m} aria-hidden="true" className="invisible col-start-1 row-start-1">{m}</span>)}<span className="col-start-1 row-start-1">{note?.text ?? HINT}</span></p>
   </div>;

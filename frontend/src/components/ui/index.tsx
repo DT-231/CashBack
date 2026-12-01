@@ -7,9 +7,10 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger" | "danger-ghost" | "on-dark";
   size?: "md" | "sm";
   loading?: boolean;
+  locked?: boolean;   // khoá tạm (đếm ngược, đang xử lý): aria-disabled + chặn bấm, KHÔNG dùng disabled để focus không rơi về body
   block?: boolean;
 };
-const BUTTON_BASE = "inline-flex items-center justify-center gap-2 rounded-full border border-transparent font-bold no-underline cursor-pointer transition active:scale-[.98] motion-safe:enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:border-transparent disabled:bg-border disabled:text-disabled disabled:active:scale-100 aria-busy:cursor-progress";
+const BUTTON_BASE = "inline-flex items-center justify-center gap-2 rounded-full border border-transparent font-bold no-underline cursor-pointer transition active:scale-[.98] motion-safe:enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:border-transparent disabled:bg-border disabled:text-disabled disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-border aria-disabled:text-disabled aria-disabled:active:scale-100 aria-busy:cursor-progress";
 const VARIANT_CLASS = {
   primary: "bg-primary text-on-primary hover:bg-primary-text",
   secondary: "bg-surface border-border-strong text-heading hover:bg-primary-subtle",
@@ -20,10 +21,12 @@ const VARIANT_CLASS = {
 } as const;
 const SIZE_CLASS = { md: "min-h-12 px-6 py-2.5", sm: "min-h-10 px-4 py-1.5 text-body-sm" } as const;
 
-/** Nút pill (Q-66). Loading chặn bấm đúp và báo aria-busy. */
-export function Button({ variant = "primary", size = "md", loading = false, block = false, className, disabled, ...props }: ButtonProps) {
+/** Nút pill (Q-66). `loading` và `locked` là khoá TẠM: aria-disabled (trình đọc màn hình đọc "không khả dụng" kèm nhãn, ví dụ "Gửi lại sau 42 giây"),
+ * chặn mọi cú bấm/Enter/Space nhưng nút vẫn nhận focus (không mất vị trí bàn phím). `disabled` thật chỉ dành cho trạng thái KHÔNG đổi (thiếu dữ liệu, bị tắt). */
+export function Button({ variant = "primary", size = "md", loading = false, locked = false, block = false, className, disabled, onClick, ...props }: ButtonProps) {
   const cls = [BUTTON_BASE, VARIANT_CLASS[variant], SIZE_CLASS[size], block ? "w-full" : "", className ?? ""].filter(Boolean).join(" ");
-  return <button {...props} className={cls} disabled={disabled || loading} aria-busy={loading || undefined} />;
+  const soft = loading || locked;
+  return <button {...props} className={cls} disabled={disabled} aria-disabled={soft || undefined} aria-busy={loading || undefined} onClick={(e) => { if (soft) { e.preventDefault(); return; } onClick?.(e); }} />;
 }
 
 /** `trailing`: nút/icon đặt trong ô, căn giữa theo chiều dọc của CHÍNH ô nhập (không bị dòng lỗi/gợi ý bên dưới kéo lệch). */

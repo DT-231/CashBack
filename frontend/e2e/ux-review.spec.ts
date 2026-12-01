@@ -108,3 +108,18 @@ test("máy yếu (CPU 4×, 390): cuộn trang chủ không rớt khung hình / l
   expect(median.dropped, `khung rớt trung vị ${median.dropped}/${median.frames} (trước: ${base.dropped})`).toBeLessThanOrEqual(Math.max(base.dropped * 1.5, base.dropped + 10));
   expect(median.longMs, `long task tổng ${median.longMs} ms (trước: ${base.longMs})`).toBeLessThanOrEqual(Math.max(base.longMs * 1.5, base.longMs + 300));
 });
+
+test("bàn phím: bấm 'Gửi lại' bằng Enter, focus vẫn ở nút (aria-disabled), bấm thêm không gửi lại, tên nút nói rõ thời gian còn lại", async () => {
+  const { ctx, page } = await open(390, 844);
+  let posts = 0; page.on("request", (r) => { if (r.method() === "POST" && r.url().includes("resend-me")) posts++; });
+  await login(page, UNVERIFIED); await page.goto("/account", { waitUntil: "networkidle" });
+  const btn = page.getByRole("button", { name: /^Gửi lại/ });
+  await btn.focus(); await page.keyboard.press("Enter");
+  const locked = page.getByRole("button", { name: /^Gửi lại sau \d+ giây$/ });
+  await expect(locked).toHaveAttribute("aria-disabled", "true");
+  expect(await locked.evaluate((e) => e === document.activeElement), "focus vẫn ở nút").toBe(true);
+  await page.keyboard.press("Enter"); await page.keyboard.press("Space"); await locked.click({ force: true }); await page.waitForTimeout(400);
+  expect(posts, "bấm thêm khi đang khoá không gửi yêu cầu nào nữa").toBeLessThanOrEqual(1);
+  expect(await locked.evaluate((e) => e === document.activeElement), "vẫn giữ focus sau khi bấm thêm").toBe(true);
+  await ctx.close();
+});
