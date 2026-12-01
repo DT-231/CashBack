@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
-import { Alert, Button } from "@/components/ui";
+import { Button, Toast } from "@/components/ui";
 
 const GAP_SECONDS = 60;
 
@@ -15,6 +15,7 @@ export function ResendVerification() {
   const [left, setLeft] = useState(0);
   const [note, setNote] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const lock = useRef(false);
+  const clearNote = useCallback(() => setNote(null), []);
   useEffect(() => {
     if (left <= 0) return;
     const t = setTimeout(() => setLeft((n) => n - 1), 1000);
@@ -41,6 +42,6 @@ export function ResendVerification() {
 
   return <div className="grid gap-2">
     <div><Button type="button" variant="secondary" size="sm" loading={busy} disabled={left > 0} onClick={send}>{busy ? "Đang gửi…" : left > 0 ? `Gửi lại sau ${left} giây` : "Gửi lại email xác minh"}</Button></div>
-    {note && <Alert tone={note.tone}>{note.text}</Alert>}
+    {note && <Toast tone={note.tone} ms={10000} onClose={clearNote}>{note.text}</Toast>}   {/* nổi lên trên trang: KHÔNG đẩy nội dung phía dưới xuống (QA-027) */}
   </div>;
 }

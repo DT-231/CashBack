@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api-client";
 import type { EntryOut, WalletOut } from "@/lib/types";
+import { AnimatedNumber } from "@/components/motion";
 import { formatDateTime, formatPercent, formatVnd } from "@/lib/format";
 import { Alert, BottomSheet, Button, Dialog, ErrorRetry, Skeleton } from "@/components/ui";
 
@@ -74,15 +75,15 @@ export default function WalletPage() {
     <header><h1 className="text-h2 font-bold text-heading">Ví</h1><p className="text-body">Số dư và lịch sử giao dịch của bạn.</p></header>
     {error && <ErrorRetry onRetry={() => setAttempt((n) => n + 1)}>{error}</ErrorRetry>}
     {(wallet || loading) && <div className="grid gap-4 md:grid-cols-2">
-      <section className="flex min-h-64 flex-col justify-center gap-4 rounded-lg bg-primary p-6 text-on-primary shadow-raised">
-        <p>Có thể rút</p><p className="text-h1 font-bold tabular-nums">{loading ? <Skeleton width={180} height={40} /> : formatVnd(wallet!.available_vnd)}</p>
+      <section className="flex min-h-64 flex-col justify-start gap-4 rounded-lg bg-primary p-6 text-on-primary shadow-raised">
+        <p>Có thể rút</p><p className="text-h1 font-bold tabular-nums">{loading ? <Skeleton width={180} height={40} /> : <AnimatedNumber value={wallet!.available_vnd} format={formatVnd} />}</p>
         <div><Link href="/withdraw" className="flex w-full min-h-12 sm:inline-flex sm:w-auto items-center justify-center rounded-full bg-surface px-6 py-2.5 font-bold text-primary-text no-underline hover:bg-accent-subtle">Rút tiền</Link></div>
-        {wallet && <><p className="text-body-sm">Tỷ lệ hoàn hiện tại: {formatPercent(wallet.share_pct)}</p><p className="text-body-sm">Đơn cũ giữ tỷ lệ tại thời điểm phát sinh.</p></>}
+        {wallet ? <><p className="text-body-sm">Tỷ lệ hoàn hiện tại: {formatPercent(wallet.share_pct)}</p><p className="text-body-sm">Đơn cũ giữ tỷ lệ tại thời điểm phát sinh.</p></> : <><Skeleton width={220} height={20} /><Skeleton width={260} height={20} /></>}
       </section>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 ">
-        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 flex items-center gap-2 text-h3 font-bold text-heading"><span aria-hidden="true" className="size-1.5 rounded-full bg-warning-icon" />Chờ xác nhận</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.pending_vnd)}</p><button type="button" className="w-fit text-left text-primary-text underline" onClick={() => setHelpOpen(true)}>Vì sao tiền đang chờ?</button></section>
-        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 flex items-center gap-2 text-h3 font-bold text-heading"><span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />Đang chờ chi trả</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : formatVnd(wallet!.held_vnd)}</p><p className="text-body-sm text-muted">Đã trừ khỏi số dư có thể rút</p></section>
-        {typeof wallet?.paid_total_vnd === "number" && <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 text-h3 font-bold text-heading">Tổng đã nhận</h2><p className="text-h3 font-bold tabular-nums text-heading">{formatVnd(wallet.paid_total_vnd)}</p></section>}
+        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 flex items-center gap-2 text-h3 font-bold text-heading"><span aria-hidden="true" className="size-1.5 rounded-full bg-warning-icon" />Chờ xác nhận</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : <AnimatedNumber value={wallet!.pending_vnd} format={formatVnd} />}</p><button type="button" className="w-fit text-left text-primary-text underline" onClick={() => setHelpOpen(true)}>Vì sao tiền đang chờ?</button></section>
+        <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 flex items-center gap-2 text-h3 font-bold text-heading"><span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />Đang chờ chi trả</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : <AnimatedNumber value={wallet!.held_vnd} format={formatVnd} />}</p><p className="text-body-sm text-muted">Đã trừ khỏi số dư có thể rút</p></section>
+        {(loading || typeof wallet?.paid_total_vnd === "number") && <section className="grid content-center gap-3 rounded-lg border border-border bg-surface p-6"><h2 className="m-0 text-h3 font-bold text-heading">Tổng đã nhận</h2><p className="text-h3 font-bold tabular-nums text-heading">{loading ? <Skeleton width={120} height={28} /> : <AnimatedNumber value={wallet!.paid_total_vnd!} format={formatVnd} />}</p></section>}
       </div>
     </div>}
     {mobile ? <BottomSheet open={helpOpen} title="Vì sao tiền đang chờ?" onClose={() => setHelpOpen(false)}>{explanation}</BottomSheet> : <Dialog open={helpOpen} title="Vì sao tiền đang chờ?" onClose={() => setHelpOpen(false)}>{explanation}</Dialog>}

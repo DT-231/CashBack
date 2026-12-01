@@ -49,18 +49,53 @@
   --text-body-md: 16px; --text-body-md--line-height: 24px;
   --text-body-sm: 14px; --text-body-sm--line-height: 20px;
   --text-caption: 12px; --text-caption--line-height: 16px;
+  /* Hệ thống chuyển động (Q-106). MỌI thời lượng, easing, khoảng trượt, độ trễ nằm ở đây; nơi khác chỉ dùng var(--…) hoặc class animate-*. */
+  --duration-fast: 150ms;   /* hover, nhấn, đổi màu, toast ra/vào */
+  --duration-base: 250ms;   /* hiện dần, dialog, accordion, kết quả trượt vào */
+  --duration-slow: 400ms;   /* bottom sheet, vẽ đường nối, thanh tiến độ */
+  --duration-count: 900ms;  /* đếm số */
+  --duration-float: 6s;     /* thẻ ví lơ lửng (rất chậm) */
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
-  --default-transition-duration: 120ms; /* phản hồi hành động (Motion Spec) */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --distance-slide: 16px;   /* quãng trượt khi hiện */
+  --distance-float: 6px;
+  --stagger: 80ms;          /* lệch giữa các phần tử con liền kề */
+  --delay-toast: 1100ms;    /* thẻ "Vừa về ví" ở hero trượt vào sau khi số đếm xong */
+  --header-height: 64px;    /* chiều cao header dính; scroll-margin của mục neo = nó + khoảng thở */
+  --default-transition-duration: var(--duration-fast);
   --default-transition-timing-function: var(--ease-out);
   --duration-route: 160ms; /* chuyển trang: fade + trượt 6px, chỉ khi không reduced-motion (Q-99) */
   --animate-route: route-in var(--duration-route) var(--ease-out);
   --animate-shimmer: shimmer 1.2s linear infinite;
-  --animate-fade: fade 200ms var(--ease-out);
-  --animate-drop: drop 120ms var(--ease-out);
-  --animate-slide-up: slide-up 320ms var(--ease-out);
+  --animate-fade: fade var(--duration-base) var(--ease-out);
+  --animate-drop: drop var(--duration-fast) var(--ease-out);
+  --animate-drop-out: drop-out var(--duration-fast) var(--ease-in-out) forwards;
+  --animate-slide-up: slide-up var(--duration-slow) var(--ease-out);
+  --animate-pop: pop var(--duration-base) var(--ease-out);
+  --animate-rise: rise var(--duration-base) var(--ease-out) backwards;
+  --animate-rise-soft: rise-soft var(--duration-base) var(--ease-out) backwards;
+  --animate-slide-in: slide-in var(--duration-base) var(--ease-out) backwards;
+  --animate-grow-x: grow-x var(--duration-slow) var(--ease-out) backwards;
+  --animate-float: float var(--duration-float) var(--ease-in-out) infinite;
   @keyframes shimmer { to { background-position: -200% 0; } }
   @keyframes route-in { from { opacity: 0; transform: translateY(6px); } }
   @keyframes fade { from { opacity: 0; } }
   @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
+  @keyframes drop-out { to { opacity: 0; transform: translateY(-12px); } }
   @keyframes slide-up { from { transform: translateY(100%); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(var(--distance-slide)); } }
+  @keyframes rise-soft { from { transform: translateY(var(--distance-slide)); } } /* chỉ trượt, KHÔNG mờ: chữ chính luôn thấy ngay (LCP) */
+  @keyframes slide-in { from { opacity: 0; transform: translateX(var(--distance-slide)); } }
+  @keyframes grow-x { from { transform: scaleX(0); } }
+  @keyframes float { 50% { translate: 0 calc(var(--distance-float) * -1); } }
 }
+
+/* Độ trễ lần lượt (stagger) cho animate-* : stagger-1 … stagger-4 (nhân với --stagger). */
+@utility stagger-1 { animation-delay: calc(var(--stagger) * 1); }
+@utility stagger-2 { animation-delay: calc(var(--stagger) * 2); }
+@utility stagger-3 { animation-delay: calc(var(--stagger) * 3); }
+@utility stagger-4 { animation-delay: calc(var(--stagger) * 4); }
+@utility stagger-toast { animation-delay: var(--delay-toast); }
+/* Thẻ nổi lên khi hover (chỉ khi không giảm chuyển động). */
+@utility lift { transition-property: box-shadow, translate, border-color; &:hover { box-shadow: var(--shadow-md); } @media (prefers-reduced-motion: no-preference) { &:hover { translate: 0 -2px; } } }

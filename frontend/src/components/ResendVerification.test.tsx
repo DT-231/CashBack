@@ -11,7 +11,7 @@ vi.mock("@/lib/api-client", () => {
 import { ApiError, api } from "@/lib/api-client";
 import { ResendVerification } from "./ResendVerification";
 
-const button = () => screen.getByRole("button");
+const button = () => screen.getByRole("button", { name: /^(Gửi|Đang gửi)/ });   // thông báo lỗi (Toast) cũng có nút Đóng
 beforeEach(() => { vi.clearAllMocks(); vi.useFakeTimers(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -45,7 +45,7 @@ it("bị từ chối 429 theo giây: báo đợi bao lâu và đếm ngược th
   vi.mocked(api.resendMyVerification).mockRejectedValue(new ApiError(429, "rate_limited", "x", null, 42));
   render(<ResendVerification />);
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("alert").textContent).toBe("Bạn gửi quá nhanh. Hãy đợi 42 giây rồi gửi lại.");
+  expect(screen.getByRole("alert").textContent).toBe("Bạn gửi quá nhanh. Hãy đợi 42 giây rồi gửi lại." + "✕");
   expect(button().textContent).toBe("Gửi lại sau 42 giây");
 });
 
@@ -53,7 +53,7 @@ it("hết 5 lần trong ngày (Retry-After lớn): báo giới hạn ngày, khô
   vi.mocked(api.resendMyVerification).mockRejectedValue(new ApiError(429, "rate_limited", "x", null, 7200));
   render(<ResendVerification />);
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("alert").textContent).toBe("Bạn đã gửi tối đa 5 email xác minh trong 24 giờ. Hãy thử lại sau.");
+  expect(screen.getByRole("alert").textContent).toBe("Bạn đã gửi tối đa 5 email xác minh trong 24 giờ. Hãy thử lại sau." + "✕");
   expect(button().textContent).toBe("Gửi lại email xác minh");
 });
 
@@ -61,10 +61,10 @@ it("lỗi mạng và lỗi khác có câu tiếng Việt riêng, nút bấm lạ
   render(<ResendVerification />);
   vi.mocked(api.resendMyVerification).mockRejectedValueOnce(new ApiError(0, "network", "x", null));
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("alert").textContent).toBe("Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.");
+  expect(screen.getByRole("alert").textContent).toBe("Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại." + "✕");
   vi.mocked(api.resendMyVerification).mockRejectedValueOnce(new ApiError(500, "server_error", "x", null));
   await act(async () => { fireEvent.click(button()); });
-  expect(screen.getByRole("alert").textContent).toBe("Không gửi được email xác minh. Vui lòng thử lại.");
+  expect(screen.getByRole("alert").textContent).toBe("Không gửi được email xác minh. Vui lòng thử lại." + "✕");
   vi.mocked(api.resendMyVerification).mockRejectedValueOnce(new ApiError(401, "unauthorized", "x", null));
   await act(async () => { fireEvent.click(button()); });
   expect(replace).toHaveBeenCalledWith("/login");

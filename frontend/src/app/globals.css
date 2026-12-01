@@ -5,7 +5,8 @@
   :root { color-scheme: light; }
   html { scrollbar-gutter: stable; overflow-y: scroll; /* luôn chừa chỗ thanh cuộn: trang ngắn↔dài không lệch ngang. Đo ở Chrome: riêng scrollbar-gutter không đủ (QA-022) */ font-family: var(--font-sans); font-size: 16px; line-height: 24px; color: var(--color-body); background: var(--color-background); }
   body { margin: 0; min-width: 320px; }
-  h1, h2, h3 { color: var(--color-heading); margin: 0 0 8px; font-weight: 700; }
+  h1, h2, h3 { color: var(--color-heading); margin: 0 0 8px; font-weight: 700; text-wrap: balance; /* QA-026: tiêu đề không để lại một chữ mồ côi ở dòng cuối */ }
+  section[id] { scroll-margin-top: calc(var(--header-height) + 16px); /* QA-023: neo cuộn tới không bị header dính che */ }
   h1 { font-size: var(--text-h1); line-height: var(--text-h1--line-height); letter-spacing: -0.02em; }
   h2 { font-size: var(--text-h2); line-height: var(--text-h2--line-height); }
   h3 { font-size: var(--text-h3); line-height: var(--text-h3--line-height); }
@@ -16,16 +17,41 @@
   :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
   form { display: grid; gap: 16px; }
   input, select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-heading); font: inherit; }
+  input, select, textarea { transition-property: border-color, background-color, box-shadow; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--color-primary); }
   input::placeholder, textarea::placeholder { color: var(--color-muted); }
   input[aria-invalid="true"] { border-color: var(--color-error-icon); }
   textarea { overflow-wrap: anywhere; }
+  /* Accordion mở/đóng mượt chiều cao (chỉ nơi hỗ trợ ::details-content; nơi khác mở/đóng tức thì). Đây là chỗ DUY NHẤT animate chiều cao. */
+  details { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size var(--duration-base) var(--ease-out), content-visibility var(--duration-base) allow-discrete; }
+  details[open]::details-content { block-size: auto; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th, td { padding: 12px 8px; border-bottom: 1px solid var(--color-border); text-align: left; overflow-wrap: anywhere; }
   th { font-size: var(--text-body-sm); color: var(--color-muted); font-weight: 600; }
 }
 
 /* Chuyển động giảm (Motion Spec trang 12): bỏ trượt và nhấp nháy, giữ mờ dần tối đa 100 ms. MỘT quy tắc duy nhất, không dùng `*` với !important cho animation (sẽ đè các dòng này). */
+/* Thanh tiến độ cuộn ở đầu trang chủ: chỉ nơi hỗ trợ scroll-driven animation; không thì ẩn. Không JS. */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { display: block; transform-origin: left; animation: scroll-grow linear both; animation-timeline: scroll(root); }
+  @keyframes scroll-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* Hiện dần khi cuộn tới (Reveal): chỉ phần tử dưới màn hình bị JS đặt "hidden"; chạy MỘT lần. */
+[data-reveal-state="hidden"] { opacity: 0; translate: 0 var(--distance-slide); }
+[data-reveal-state="shown"] { transition: opacity var(--duration-slow) var(--ease-out), translate var(--duration-slow) var(--ease-out); }
+[data-reveal-stagger] > [data-reveal-state="shown"]:nth-child(2) { transition-delay: calc(var(--stagger) * 1); }
+[data-reveal-stagger] > [data-reveal-state="shown"]:nth-child(3) { transition-delay: calc(var(--stagger) * 2); }
+[data-reveal-stagger] > [data-reveal-state="shown"]:nth-child(4) { transition-delay: calc(var(--stagger) * 3); }
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-pop, .animate-drop-out { animation: fade 100ms linear; }
+  .animate-rise, .animate-rise-soft, .animate-slide-in, .animate-grow-x, .animate-float { animation: none; }
+  .scroll-progress { display: none; }
+  [data-reveal-state] { opacity: 1 !important; translate: none !important; transition: none !important; }
+  details::details-content { transition: none; }
   .animate-drop, .animate-slide-up { animation: fade 100ms linear; }
   .animate-fade { animation-duration: 100ms; }
   .animate-shimmer { animation: none; }

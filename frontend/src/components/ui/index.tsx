@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { Check, Copy } from "lucide-react";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger" | "danger-ghost" | "on-dark";
@@ -8,7 +9,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean;
   block?: boolean;
 };
-const BUTTON_BASE = "inline-flex items-center justify-center gap-2 rounded-full border border-transparent font-bold no-underline cursor-pointer transition active:scale-[.98] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-border disabled:text-disabled disabled:active:scale-100 aria-busy:cursor-progress";
+const BUTTON_BASE = "inline-flex items-center justify-center gap-2 rounded-full border border-transparent font-bold no-underline cursor-pointer transition active:scale-[.98] motion-safe:enabled:hover:-translate-y-px disabled:cursor-not-allowed disabled:border-transparent disabled:bg-border disabled:text-disabled disabled:active:scale-100 aria-busy:cursor-progress";
 const VARIANT_CLASS = {
   primary: "bg-primary text-on-primary hover:bg-primary-text",
   secondary: "bg-surface border-border-strong text-heading hover:bg-primary-subtle",
@@ -40,14 +41,15 @@ const ALERT_CLASS = {
   info: "bg-primary-subtle text-primary-text border-primary",
   success: "bg-success-bg text-success-text border-success",
 } as const;
-export function Alert({ children, tone = "error", id }: { children: ReactNode; tone?: "error" | "warning" | "info" | "success"; id?: string }) {
-  return <p id={id} role={tone === "error" ? "alert" : "status"} className={`rounded-md border px-4 py-3 ${ALERT_CLASS[tone]}`}>{children}</p>;
+/** `compact`: một dòng gọn (body-sm) dùng ngay dưới ô nhập; mặc định là hộp đầy đủ. */
+export function Alert({ children, tone = "error", id, compact = false }: { children: ReactNode; tone?: "error" | "warning" | "info" | "success"; id?: string; compact?: boolean }) {
+  return <p id={id} role={tone === "error" ? "alert" : "status"} className={`rounded-md border ${compact ? "px-3 py-2 text-body-sm" : "px-4 py-3"} ${ALERT_CLASS[tone]}`}>{children}</p>;
 }
 
 export function CopyButton({ value, variant = "secondary", size = "sm" }: { value: string; variant?: ButtonProps["variant"]; size?: ButtonProps["size"] }) {
   const [copied, setCopied] = useState<"ok" | "fail" | null>(null);
   const close = useCallback(() => setCopied(null), []);
-  return <><Button type="button" variant={variant} size={size} onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied("ok"); } catch { setCopied("fail"); } }}><span key={String(copied)} className="animate-fade">{copied === "ok" ? "Đã sao chép" : "Sao chép"}</span></Button>
+  return <><Button type="button" variant={variant} size={size} onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied("ok"); } catch { setCopied("fail"); } }}><span key={String(copied)} className="inline-flex animate-pop items-center gap-1.5">{copied === "ok" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied === "ok" ? "Đã sao chép" : "Sao chép"}</span></Button>
     {copied && <Toast tone={copied === "ok" ? "success" : "error"} onClose={close}>{copied === "ok" ? "Đã sao chép link" : "Không sao chép được, hãy chép thủ công"}</Toast>}</>;
 }
 
@@ -61,7 +63,7 @@ const BADGE_CLASS = {
   neutral: "bg-border text-body",
 } as const;
 export function StatusBadge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
-  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-0.5 text-body-sm font-semibold ${BADGE_CLASS[tone]}`}><span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{children}</span>;
+  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-0.5 text-body-sm font-semibold transition-colors ${BADGE_CLASS[tone]}`}><span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{children}</span>;
 }
 
 /** Money Track (Q-68): 4 bước; `step` do backend/ánh xạ trạng thái đơn quyết định, UI không tự tính. */
@@ -107,7 +109,7 @@ function Overlay({ kind, open, title, description, onClose, children, actions }:
   const ref = useOverlay(open, onClose);
   if (!open) return null;
   return <div className={`fixed inset-0 z-50 grid animate-fade bg-scrim ${kind === "sheet" ? "place-items-end p-0" : "place-items-center p-4"}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} role="presentation">
-    <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`grid gap-4 overflow-auto bg-surface shadow-raised ${kind === "dialog" ? "max-h-[90vh] w-full max-w-[560px] animate-fade rounded-xl p-6" : "max-h-[80vh] w-full animate-slide-up rounded-t-xl px-4 py-6"}`}>
+    <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`grid gap-4 overflow-auto bg-surface shadow-raised ${kind === "dialog" ? "max-h-[90vh] w-full max-w-[560px] animate-pop rounded-xl p-6" : "max-h-[80vh] w-full animate-slide-up rounded-t-xl px-4 py-6"}`}>
       <header className="flex items-start justify-between gap-3"><div><h2 className="m-0 text-h3">{title}</h2>{description && <p>{description}</p>}</div>
         <Button type="button" variant="ghost" size="sm" aria-label="Đóng" onClick={onClose}>✕</Button></header>
       <div className="grid gap-3">{children}</div>
@@ -121,10 +123,12 @@ export { StateCard } from "./StateCard";
 
 /** Toast (Motion Spec): hiện 200ms, tự ẩn sau `ms`; role=status để trình đọc màn hình đọc. */
 export function Toast({ children, ms = 4000, onClose, tone = "success" }: { children: ReactNode; ms?: number; onClose: () => void; tone?: "success" | "info" | "error" }) {
-  // Lỗi đóng bằng tay (Motion Spec); các loại khác tự ẩn sau `ms`.
-  useEffect(() => { if (tone === "error") return; const id = setTimeout(onClose, ms); return () => clearTimeout(id); }, [ms, onClose, tone]);
+  // Lỗi đóng bằng tay (Motion Spec); các loại khác tự ẩn sau `ms`. Ra đi bằng hiệu ứng trượt lên, xong (animationend) mới gỡ.
+  const [leaving, setLeaving] = useState(false);
+  const leave = useCallback(() => setLeaving(true), []);
+  useEffect(() => { if (tone === "error") return; const id = setTimeout(leave, ms); return () => clearTimeout(id); }, [ms, leave, tone]);
   const cls = { success: "bg-success-bg text-success-text", info: "bg-primary-subtle text-primary-text", error: "bg-error-bg text-error-text" }[tone];
-  return <div role={tone === "error" ? "alert" : "status"} className={`fixed left-1/2 top-4 z-50 flex w-[min(100%-2rem,420px)] -translate-x-1/2 animate-drop items-start justify-between gap-3 rounded-md px-4 py-3 shadow-md ${cls}`}>{children}{tone === "error" && <button type="button" aria-label="Đóng thông báo" onClick={onClose} className="cursor-pointer border-0 bg-transparent font-bold text-current">✕</button>}</div>;
+  return <div role={tone === "error" ? "alert" : "status"} onAnimationEnd={() => { if (leaving) onClose(); }} className={`fixed left-1/2 top-4 z-50 flex w-[min(100%-2rem,420px)] -translate-x-1/2 ${leaving ? "animate-drop-out" : "animate-drop"} items-start justify-between gap-3 rounded-md px-4 py-3 shadow-md ${cls}`}>{children}{tone === "error" && <button type="button" aria-label="Đóng thông báo" onClick={leave} className="cursor-pointer border-0 bg-transparent font-bold text-current">✕</button>}</div>;
 }
 
 /** S-09: banner đồng bộ. `stale` khi dữ liệu chưa mới; mặc định đang đồng bộ. */

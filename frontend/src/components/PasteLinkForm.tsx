@@ -33,7 +33,7 @@ export function PasteLinkForm({ value, onChange, onSubmit, busy, serverError, hi
         className="min-h-12 min-w-0 flex-1 rounded-full border-0 bg-surface px-4 text-heading focus-visible:outline-none" />
       <Button type="submit" loading={busy}>{busy ? "Đang tạo link…" : "Tạo link hoàn tiền"}</Button>
     </div>
-    {shown ? <Alert id="paste-link-note">{shown}</Alert> : hint ? <p id="paste-link-hint" className={`text-body-sm ${bordered ? "text-muted" : ""}`}>{hint}</p> : null}
+    {shown ? <Alert id="paste-link-note" compact>{shown}</Alert> : hint ? <p id="paste-link-hint" className={`text-body-sm ${bordered ? "text-muted" : ""}`}>{hint}</p> : null}
     {children}
   </form>;
 }
