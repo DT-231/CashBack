@@ -242,11 +242,11 @@ if (PHASE) test("video: trang chủ cuộn hết, bấm neo, lỗi ô dán, tạ
   await nav(page, "Trang chủ").click().catch(() => {}); await page.waitForTimeout(1200);
   await page.getByRole("button", { name: "Tạo link hoàn tiền" }).click(); await page.waitForTimeout(1500);
   await page.getByLabel("Link sản phẩm Shopee", { exact: true }).fill("https://shopee.vn/x-i.1.2"); await page.waitForTimeout(800);
-  await save(ctx, page, "home-1440");
+  await save(ctx, page, "video-home-cuon-neo-loi-1440");
   ({ ctx, page } = await open(1440, 900, "no-preference", { video: "member" }));
   await login(page, MEMBER); await page.goto("/links", { waitUntil: "networkidle" }); await page.waitForTimeout(600);
   await page.getByLabel("Link sản phẩm", { exact: true }).fill("https://shopee.vn/san-pham-i.9999001.1111"); await page.getByRole("button", { name: "Tạo link hoàn tiền" }).click(); await page.waitForTimeout(2200);
   await page.getByRole("button", { name: /^Sao chép$/ }).first().click(); await page.waitForTimeout(1500);
   await page.goto("/wallet"); await page.waitForTimeout(2500);
-  await save(ctx, page, "member-1440");
+  await save(ctx, page, "video-tao-link-vi-1440");
 });
