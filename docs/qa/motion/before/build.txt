@@ -1,0 +1,56 @@
+> next build
+   ▲ Next.js 15.5.29
+   - Environments: .env.local
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 3.9s
+   Linting and checking validity of types ...
+   We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+   The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+   	- include was updated to add '.next-size/types/**/*.ts'
+   Collecting page data ...
+   Generating static pages (0/31) ...
+   Generating static pages (7/31) 
+   Generating static pages (15/31) 
+   Generating static pages (23/31) 
+ ✓ Generating static pages (31/31)
+   Finalizing page optimization ...
+   Collecting build traces ...
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    6.62 kB         120 kB
+├ ○ /_not-found                            156 B         103 kB
+├ ○ /account                             4.93 kB         118 kB
+├ ○ /admin                               3.41 kB         117 kB
+├ ○ /admin/fraud-flags                   2.79 kB         116 kB
+├ ○ /admin/health                        2.38 kB         116 kB
+├ ○ /admin/mfa                           2.44 kB         116 kB
+├ ○ /admin/orders                        2.63 kB         116 kB
+├ ○ /admin/orphans                       2.78 kB         116 kB
+├ ○ /admin/reconciliation                2.04 kB         115 kB
+├ ○ /admin/session                       2.02 kB         115 kB
+├ ○ /admin/users                         2.62 kB         116 kB
+├ ○ /admin/withdrawals                   4.82 kB         118 kB
+├ ƒ /bff/api/[...path]                     156 B         103 kB
+├ ƒ /bff/auth/[action]                     156 B         103 kB
+├ ƒ /bff/health                            156 B         103 kB
+├ ○ /forgot-password                     1.33 kB         115 kB
+├ ○ /links                               2.85 kB         116 kB
+├ ○ /login                               3.03 kB         116 kB
+├ ○ /maintenance                         3.53 kB         110 kB
+├ ○ /offline                             4.32 kB         110 kB
+├ ○ /orders                              2.71 kB         116 kB
+├ ○ /privacy                               168 B         106 kB
+├ ○ /rate-limited                        3.53 kB         110 kB
+├ ○ /register                            3.03 kB         116 kB
+├ ○ /reset-password                      2.67 kB         116 kB
+├ ○ /session-expired                     3.53 kB         110 kB
+├ ○ /support                               165 B         106 kB
+├ ○ /terms                                 168 B         106 kB
+├ ○ /verify-email                        1.58 kB         115 kB
+├ ○ /wallet                               2.8 kB         116 kB
+└ ○ /withdraw                            5.59 kB         119 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/1255-b84741b894bb9354.js      46.6 kB
+  ├ chunks/4bd1b696-f785427dddbba9fb.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

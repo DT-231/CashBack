@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Banner xác minh: bấm gửi lại (hiện kết quả)",
+    "viewport": "390",
+    "clsAll": 0.0776,
+    "clsOfficial": 0,
+    "worst": "0.0776 @ div | div",
+    "moved": [
+      {
+        "el": "div \"Đồng bộ đơn hàng đang ch\"",
+        "dx": 0,
+        "dy": 90
+      },
+      {
+        "el": "p[status] \"Đồng bộ đơn hàng đang ch\"",
+        "dx": 0,
+        "dy": 90
+      },
+      {
+        "el": "div \"Link của tôiDán link sản\"",
+        "dx": 0,
+        "dy": 90
+      },
+      {
+        "el": "div \"Link của tôiDán link sản\"",
+        "dx": 0,
+        "dy": 90
+      },
+      {
+        "el": "main \"Link của tôiDán link sản\"",
+        "dx": 0,
+        "dy": 90
+      },
+      {
+        "el": "section \"Link của tôiDán link sản\"",
+        "dx": 0,
+        "dy": 90
+      },
+      {
+        "el": "div \"Link của tôiDán link sản\"",
+        "dx": 0,
+        "dy": 90
+      },
+      {
+        "el": "h1 \"Link của tôi\"",
+        "dx": 0,
+        "dy": 90
+      }
+    ]
+  },
+  {
+    "name": "Rút tiền: lỗi form",
+    "viewport": "390",
+    "clsAll": 0.0019,
+    "clsOfficial": 0,
+    "worst": "0.0019 @ div",
+    "moved": []
+  },
+  {
+    "name": "Thêm ngân hàng: lỗi form",
+    "viewport": "390",
+    "clsAll": 0.0469,
+    "clsOfficial": 0,
+    "worst": "0.0469 @ section | label",
+    "moved": []
+  }
+]

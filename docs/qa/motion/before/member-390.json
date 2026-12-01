@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Link: hiện lỗi ô dán",
+    "viewport": "390",
+    "clsAll": 0.0234,
+    "clsOfficial": 0,
+    "worst": "0.0234 @ section",
+    "moved": []
+  },
+  {
+    "name": "Link: tạo thành công (kết quả hiện)",
+    "viewport": "390",
+    "clsAll": 0.2448,
+    "clsOfficial": 0.0234,
+    "worst": "0.2213 @ section",
+    "moved": []
+  },
+  {
+    "name": "Sao chép link: toast",
+    "viewport": "390",
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": []
+  },
+  {
+    "name": "Menu tài khoản: mở",
+    "viewport": "390",
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": []
+  },
+  {
+    "name": "Menu tài khoản: đóng",
+    "viewport": "390",
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": []
+  },
+  {
+    "name": "Đơn hàng: đổi bộ lọc",
+    "viewport": "390",
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": []
+  },
+  {
+    "name": "Đơn hàng: đổi bộ lọc lại",
+    "viewport": "390",
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": []
+  },
+  {
+    "name": "Tài khoản: lỗi đổi mật khẩu",
+    "viewport": "390",
+    "clsAll": 0.0307,
+    "clsOfficial": 0,
+    "worst": "0.0307 @ label | section",
+    "moved": []
+  },
+  {
+    "name": "Ví: đang tải → có dữ liệu",
+    "viewport": "390",
+    "clsAll": 0.1708,
+    "clsOfficial": 0.1708,
+    "worst": "0.1073 @ div",
+    "moved": []
+  }
+]

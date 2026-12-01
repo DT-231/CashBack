@@ -28,16 +28,25 @@ Mức: P0 sai tiền/bảo mật/chặn luồng · P1 sai chức năng hoặc th
 | QA-020 | `/login`, `/register`, `/reset-password`, `/account` (mọi ô mật khẩu) | 1440, 390 | E | P2 | Ô mật khẩu có dòng lỗi → icon hiện/ẩn bị đặt theo đáy của cả khối (ô + lỗi) nên tụt xuống đè viền dưới ô (tâm icon 466 vs tâm ô 440) | Icon luôn căn giữa dọc theo CHÍNH ô nhập, có hoặc không có lỗi | `shots/QA-020-before-1440.png|390.png`, `shots/QA-020-after-1440.png|390.png` | ĐÃ SỬA: `TextField` có `trailing` (icon nằm trong khối chỉ gồm ô nhập); e2e đo hình học ở 1440 và 390 |
 | QA-021 | Mọi form nhiều ô | mọi | B | P1 | Báo: đăng nhập trống cả Email và Mật khẩu chỉ báo lỗi Mật khẩu | Báo tất cả ô sai cùng lúc, focus ô lỗi đầu tiên | e2e `forms.spec.ts` | ĐÃ SỬA phần có thật; **không tái hiện được ở trang đăng nhập trên HEAD** (đã thử: bấm nút, Enter ở ô Email, Enter ở ô Mật khẩu, bấm đúp, Email toàn khoảng trắng, mô phỏng autofill bắn `input`: luôn đủ cả hai lỗi và focus Email, ở 1440 và 390). Rà mọi form nhiều ô thì **Đặt lại mật khẩu** chỉ báo MỘT lỗi mỗi lần (và xóa cả hai ô khi sai): đã sửa thành lỗi theo từng ô. Nếu PO còn gặp ở đăng nhập, cần trình duyệt/phiên bản và các bước chính xác |
 | QA-022 | Mọi chuyển trang khu thành viên/admin/đăng nhập | mọi | UX | P1 | Chuyển trang “nhảy bụp”, khựng: CLS tới 0,54 (390) / 0,34 (1440), màn “Đang tải tài khoản…”, header biến mất rồi hiện lại | Chuyển mềm, header đứng yên, không lệch layout, hiệu ứng vào 160 ms | e2e `smoothness.spec.ts` (CLS < 0,05, header không remount, reduced-motion) | ĐÃ SỬA. **Gốc**: menu/tab/avatar dùng `<a href>` thường ⇒ mỗi lần bấm tải lại cả tài liệu (remount layout, gọi lại `/me`, vẽ lại từ trắng) + layout chặn toàn bộ bằng một dòng “Đang tải…” + thanh cuộn 15 px xuất hiện/biến mất đẩy ngang + font swap. Xem `docs/qa/smoothness/README.md` (bảng trước/sau) |
+| QA-023 | Header khách `/` → neo `#how-it-works`, `#faq` | 1440, 1024, 768, 390 | UX | P1 | Bấm "Cách nhận hoàn tiền" → nhảy giật xuống, mục chui dưới header, URL đổi bằng tải lại | Cuộn mượt, chừa chỗ cho header dính, hash đổi không tải lại, từ trang khác chuyển mềm rồi cuộn, mục đang xem được đánh dấu, focus vào tiêu đề, giảm chuyển động thì nhảy thẳng | `motion/` | ĐÃ SỬA: `GuestHeader` + `lib/scroll.ts` + `scroll-margin-top`; `landing.spec.ts` |
+| QA-024 | `/` hero ô dán link | 1440, 1280, 1024 | E | P1 | Bấm "Tạo link hoàn tiền" khi trống → hình tròn + thẻ tiền cột phải bị đẩy xuống 33–45 px | Chỉ phần ngay dưới ô được đẩy; cột phải đứng yên | `motion/before/guest-1440.json` | ĐÃ SỬA: `lg:items-start`, lỗi gọn (`Alert compact`) |
+| QA-025 | `/` hero hình tròn xanh | 1440 (và mọi cỡ) | E | P2 | Hình tròn cắt vuông ở mép trên/phải | Tròn trọn vẹn | `landing.spec.ts` | ĐÃ SỬA: hình tròn 340 px nằm trong khung, bỏ `overflow-hidden` |
+| QA-026 | `/` hero tiêu đề | 1440, 1024, 390 | E | P2 | "hoa / hồng" ngắt hai dòng | Giữ "hoa hồng", "60%", số tiền không tách; `text-wrap: balance` | `landing.spec.ts` | ĐÃ SỬA |
+| QA-027 | `/login`, `/register`, `/forgot-password`, `/reset-password` | 1440, 390 | E | P1 | Hiện lỗi → CẢ khối form nhảy lên 14–38 px (cột căn giữa dọc) | Khối form đứng yên, chỉ phần dưới lỗi đi theo | `motion/before/guest-*.json` | ĐÃ SỬA: `AuthLayout` căn đầu (`justify-start`) |
+| QA-028 | Banner "Xác minh email" (mọi trang thành viên) | 390 | E | P1 | Bấm "Gửi lại email xác minh" → hộp kết quả đẩy cả trang xuống 90 px, CLS 0,078 | Không đẩy nội dung | `motion/before/forms-390.json` | ĐÃ SỬA: thông báo là `Toast` nổi (CLS 0,000); nút đếm ngược vẫn báo trạng thái |
+| QA-029 | Mọi trang thành viên (ví, đơn…) tải → có dữ liệu | 1440, 390 | E | P1 | CLS 0,09 (1440) / 0,17 (390): banner "đồng bộ chậm" tới sau và đẩy cả trang; thẻ ví đổi chiều cao khi có dữ liệu (căn giữa, thiếu dòng/thẻ giữ chỗ); lề `my-8` của khung chờ "xuyên" ra ngoài rồi biến mất | Không nhảy khi dữ liệu tới | `motion/before/member-*.json` | ĐÃ SỬA: hỏi trạng thái đồng bộ cùng lúc với `/me` trước khi vẽ, banner nằm trong cùng khung với nội dung, thẻ ví căn đầu + giữ chỗ bằng skeleton đúng cỡ, `py-8` thay `my-8` |
+| QA-030 | `/` (khách) đang tải → nội dung | 1440, 390 | E | P1 | Chân trang nằm ngay dưới dòng "Đang tải…" rồi nhảy xuống khi hero tới: CLS 0,43 | Không nhảy | `landing.spec.ts` "cuộn…CLS" | ĐÃ SỬA: khung chờ `min-h-svh` (chân trang vẫn ngoài màn hình cả trước và sau) |
+| QA-031 | `/links`, `/` (đã đăng nhập) tạo link thành công | 390 | E | P2 | Kết quả chèn vào đẩy danh sách xuống tức thì (CLS tới 0,24) | Kết quả trượt vào, không nhảy | `motion/before/member-390.json` | CHẤP NHẬN CÓ ĐIỀU KIỆN: nội dung người dùng vừa yêu cầu nên phần dưới đi theo; làm mượt bằng `Expand` (trượt xuống) + `animate-rise`; CLS chuẩn 0,00; phần trên/bên cạnh đứng yên (test). Xem `motion/README.md` |
 
 ## Tổng kết
 | Mức | Tổng | Đã sửa | PARKED |
 |---|---|---|---|
 | P0 | 1 (QA-009) | 1 | 0 |
-| P1 | 12 (QA-001,002,003,004,005,011,012,013,014,018,019,021) | 12 | 0 |
-| P2 | 6 (QA-006,007,008,015,016,020) | 6 | 0 |
+| P1 | 19 (QA-001,002,003,004,005,011,012,013,014,018,019,021,022,023,024,027,028,029,030) | 19 | 0 |
+| P2 | 9 (QA-006,007,008,015,016,020,025,026,031) | 9 (QA-031 chấp nhận có điều kiện) | 0 |
 | P3 | 2 (QA-010, QA-017) | 0 | 2 |
 
-Tổng 21 lỗi: 19 đã sửa, 2 PARKED (P3). Báo cáo dọn DB dev: `docs/qa/db-cleanup-report.md`.
+Tổng 31 lỗi: 29 đã sửa (QA-031 chấp nhận có điều kiện), 2 PARKED (P3). QA-023…031: đợt UX motion, số liệu `docs/qa/motion/README.md`. Báo cáo dọn DB dev: `docs/qa/db-cleanup-report.md`.
 
 ## Đột biến (rà PR #4)
 Mỗi đột biến: commit trước, phá, chạy đúng test e2e liên quan, phải ĐỎ, hoàn lại bằng `git checkout -- <file>`, xác nhận file sạch.

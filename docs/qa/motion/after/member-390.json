@@ -1,0 +1,102 @@
+[
+  {
+    "name": "Link: hiện lỗi ô dán",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0073,
+    "clsOfficial": 0,
+    "worst": "0.0073 @ section.grid.gap-4 y526→544 h318→300",
+    "moved": [],
+    "shifts": [
+      "0.0073 @ section.grid.gap-4 y526→544 h318→300"
+    ]
+  },
+  {
+    "name": "Link: tạo thành công (kết quả hiện)",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.2074,
+    "clsOfficial": 0.0073,
+    "worst": "0.2001 @ section.grid.gap-4 y526→0 h318→0",
+    "moved": [],
+    "shifts": [
+      "0.0073 @ section.grid.gap-4 y544→526 h300→318",
+      "0.2001 @ section.grid.gap-4 y526→0 h318→0"
+    ]
+  },
+  {
+    "name": "Sao chép link: toast",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": [],
+    "shifts": []
+  },
+  {
+    "name": "Menu tài khoản: mở",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": [],
+    "shifts": []
+  },
+  {
+    "name": "Menu tài khoản: đóng",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": [],
+    "shifts": []
+  },
+  {
+    "name": "Đơn hàng: đổi bộ lọc",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": [],
+    "shifts": []
+  },
+  {
+    "name": "Đơn hàng: đổi bộ lọc lại",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": [],
+    "shifts": []
+  },
+  {
+    "name": "Tài khoản: lỗi đổi mật khẩu",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0307,
+    "clsOfficial": 0,
+    "worst": "0.0307 @ label.grid.gap-2 y475→503 h80→128 | section.grid.gap-4 y732→808 h112→36",
+    "moved": [],
+    "shifts": [
+      "0.0307 @ label.grid.gap-2 y475→503 h80→128 | section.grid.gap-4 y732→808 h112→36"
+    ]
+  },
+  {
+    "name": "Ví: đang tải → có dữ liệu",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0067,
+    "clsOfficial": 0.0067,
+    "worst": "0.0041 @ div.grid.gap-4 y616→630 h228→214",
+    "moved": [],
+    "shifts": [
+      "0.0041 @ div.grid.gap-4 y616→630 h228→214",
+      "0.0026 @ div.relative.flex y10→10 h44→44"
+    ]
+  }
+]
