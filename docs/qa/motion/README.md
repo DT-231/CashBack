@@ -118,3 +118,26 @@ Video "trước" quay trên `main` (a59fed6) bằng cùng kịch bản; hai vide
 
 ## Hiệu ứng đã thêm (Q-106)
 Trang chủ khách: tiêu đề/mô tả/ô dán/liên kết hiện lần lượt (stagger 80 ms; tiêu đề chỉ trượt); thẻ ví vào bằng scale+trượt, số `250.000 ₫` đếm lên một lần, thanh tiến độ chạy tới, thẻ "+24.225 ₫ Vừa về ví" trượt vào sau, cả cụm lơ lửng 6 s; mỗi mục hiện dần + trượt lên khi vào màn hình (một lần, thẻ con stagger); "Nhận hoàn tiền trong 4 bước": đường nối tự vẽ theo tiến độ cuộn, từng bước sáng lên; thanh tiến độ cuộn mảnh ở đầu trang (CSS `animation-timeline: scroll()`); neo header cuộn mượt + đánh dấu mục; FAQ mở/đóng mượt chiều cao. Toàn site: nút nổi nhẹ khi hover / thu 0,98 khi nhấn, thẻ nổi bóng (`lift`), ô nhập đổi viền mượt, `Sao chép` → dấu tick + "Đã sao chép", kết quả tạo link trượt vào (`Expand` + `animate-rise`), số dư đếm khi đổi (header, trang chủ, ví), huy hiệu trạng thái đổi màu mượt, toast trượt vào/ra, dialog/bottom sheet scale/trượt. Giảm chuyển động: tắt hết hiệu ứng trang trí, nội dung đủ ngay.
+
+## Review PR #6 (vòng 2)
+**Banner xác minh email** (QA-028, sửa lại): KHÔNG dùng toast. Banner hiện liên tục tới khi xác minh; ô thông báo kết quả nằm TRONG banner, `role="status"` (không cướp focus), luôn cao bằng câu dài nhất (các câu còn lại xếp chồng vô hình, `aria-hidden`) nên kết quả hiện ra không đẩy gì (CLS 0,000, không phần tử nào xê dịch ở 1440 và 390); không nổi nên không che thanh điều hướng dưới. Có nút "Ẩn tạm" (sessionStorage: ẩn trong phiên, mở phiên mới vẫn hiện). Test: `ux-review.spec.ts` (đợi 11 s vẫn còn, axe, tràn ngang, điểm giữa ô không bị che, không focus trong ô).
+
+**Mọi hoạt ảnh lặp vô hạn trong ứng dụng (chỉ 2):**
+| Hoạt ảnh | Nơi | Điều khiển |
+|---|---|---|
+| `animate-float` (thẻ ví lơ lửng, 6 s) | hero trang chủ khách | `data-loop`; dừng khi ra khỏi màn hình và khi tab ẩn; tắt hẳn khi giảm chuyển động |
+| `animate-shimmer` (skeleton, 1,2 s) | `Skeleton` mọi trang | `data-loop`; như trên |
+
+`LoopGuard` (layout gốc): IntersectionObserver gắn `data-offscreen`, `visibilitychange` gắn `html[data-tab-hidden]`; CSS `animation-play-state: paused`. Thanh tiến độ cuộn là hoạt ảnh gắn với cuộn, không chạy khi đứng yên. Test: `ux-review.spec.ts` "hoạt ảnh lặp vô hạn chỉ chạy khi thấy".
+
+**Máy yếu** (Playwright CPU chậm 4×, 390×844, cuộn trang chủ khách từ đầu tới cuối, 3 lần, lấy lần giữa; khung rớt = khoảng cách giữa hai khung > 25 ms):
+| | Khung hình | Khung rớt | Khung tệ nhất | Long task |
+|---|---|---|---|---|
+| Trước (`main`) | 120 | 1 | 33 ms | 0 (0 ms) |
+| Sau | 131 | 1 | 33 ms | 0 (0 ms) |
+
+Số thô: `before/perf.json`, `after/perf.json`. Test chặn hồi quy: khung rớt ≤ max(1,5× trước, trước + 10), long task ≤ max(1,5× trước, trước + 300 ms).
+
+**QA-031**: ở 390, sau khi tạo link, kết quả được cuộn vào tầm nhìn (`scrollIntoView({block:"nearest"})` sau khi vùng mở xong, `scroll-mt-20 scroll-mb-24` chừa header và thanh dưới; giảm chuyển động thì nhảy thẳng). Test cả hai chế độ chuyển động ở viewport 390×640.
+
+Đột biến thêm (đều ĐỎ): bỏ cuộn kết quả vào tầm nhìn; bỏ `animation-play-state: paused` của `data-loop`; bỏ các câu xếp chồng giữ chỗ trong ô thông báo.
