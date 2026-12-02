@@ -28,7 +28,7 @@ test.describe("header trang xác thực @1440", () => {
 });
 
 test.describe("header trang xác thực @390", () => {
-  test.use({ viewport: { width: 390, height: 500 } });   // thấp: giả lập bàn phím ảo đang mở
+  test.use({ viewport: { width: 390, height: 300 } });   // rất thấp: giả lập bàn phím ảo đang mở
   test("/register: còn lối sang đăng nhập trong form; không tràn ngang; vùng chạm ≥ 44px", async ({ page }) => {
     await page.goto("/register", { waitUntil: "networkidle" });
     await expect(hdrLink(page, "Đăng nhập")).toBeHidden();       // header ẩn nút này ở màn nhỏ
@@ -48,6 +48,7 @@ test.describe("header trang xác thực @390", () => {
     const inputs = page.locator("main input:not([type=hidden])");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(150);
+    expect(await inputs.first().evaluate((i) => i.getBoundingClientRect().bottom), "ô nhập phải đang cuộn khỏi màn hình để focus kéo nó lại").toBeLessThan(0);
     await inputs.first().focus();
     await page.waitForTimeout(400);
     const [top, bottom] = await Promise.all([inputs.first().evaluate((i) => i.getBoundingClientRect().top), header(page).evaluate((h) => h.getBoundingClientRect().bottom)]);
