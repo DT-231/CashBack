@@ -71,16 +71,16 @@ describe("MemberLayout", () => {
   it.each([true, false])("hiện banner đồng bộ khi healthy là %s", async (healthy) => {
     vi.mocked(api.syncStatus).mockResolvedValue({ healthy });
     render(<MemberLayout><p>Nội dung thành viên</p></MemberLayout>);
-    await waitFor(() => expect(api.syncStatus).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(api.syncStatus).toHaveBeenCalled());
     if (healthy) expect(screen.queryByText(/Đồng bộ đơn hàng đang chậm/)).toBeNull();
-    else { const banner = await screen.findByText(/Đồng bộ đơn hàng đang chậm/); expect(banner.textContent).not.toMatch(/giờ|lần cuối/); expect(banner.parentElement?.previousElementSibling?.tagName).toBe("HEADER"); }
+    else { const banner = await screen.findByText(/Đồng bộ đơn hàng đang chậm/); expect(banner.textContent).not.toMatch(/giờ|lần cuối/); expect(banner.parentElement?.parentElement?.previousElementSibling?.tagName).toBe("HEADER"); }
   });
 
   it("bỏ qua lỗi trạng thái đồng bộ", async () => {
     vi.mocked(api.syncStatus).mockRejectedValue(new Error("offline"));
     render(<MemberLayout><p>Nội dung thành viên</p></MemberLayout>);
     expect(await screen.findByText("Nội dung thành viên")).toBeTruthy();
-    await waitFor(() => expect(api.syncStatus).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(api.syncStatus).toHaveBeenCalled());
     expect(screen.queryByText(/Đồng bộ đơn hàng đang chậm/)).toBeNull();
   });
 

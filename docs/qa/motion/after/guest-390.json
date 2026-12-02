@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Hero: hiện lỗi ô dán link",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.015,
+    "clsOfficial": 0,
+    "worst": "0.015 @ div.relative.grid y700→754 h144→90 | div.relative.w-full y791→0 h53→0",
+    "moved": [],
+    "shifts": [
+      "0.015 @ div.relative.grid y700→754 h144→90 | div.relative.w-full y791→0 h53→0"
+    ]
+  },
+  {
+    "name": "Hero: ẩn lỗi khi gõ",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.015,
+    "clsOfficial": 0.015,
+    "worst": "0.015 @ div.relative.grid y754→700 h90→144 | div.relative.w-full y0→791 h0→53",
+    "moved": [],
+    "shifts": [
+      "0.015 @ div.relative.grid y754→700 h90→144 | div.relative.w-full y0→791 h0→53"
+    ]
+  },
+  {
+    "name": "Hero: lỗi link sai định dạng",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0194,
+    "clsOfficial": 0,
+    "worst": "0.0194 @ div.relative.grid y700→774 h144→70 | div.relative.w-full y791→0 h53→0",
+    "moved": [],
+    "shifts": [
+      "0.0194 @ div.relative.grid y700→774 h144→70 | div.relative.w-full y791→0 h53→0"
+    ]
+  },
+  {
+    "name": "FAQ: mở",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0359,
+    "clsOfficial": 0,
+    "worst": "0.0359 @ footer.bg-secondary.px-5 y675→751 h169→93 | details.group.rounded-lg y467→543 h66→66",
+    "moved": [],
+    "shifts": [
+      "0.0359 @ footer.bg-secondary.px-5 y675→751 h169→93 | details.group.rounded-lg y467→543 h66→66"
+    ]
+  },
+  {
+    "name": "FAQ: đóng",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0359,
+    "clsOfficial": 0,
+    "worst": "0.0359 @ footer.bg-secondary.px-5 y751→675 h93→169 | details.group.rounded-lg y543→467 h66→66",
+    "moved": [],
+    "shifts": [
+      "0.0359 @ footer.bg-secondary.px-5 y751→675 h93→169 | details.group.rounded-lg y543→467 h66→66"
+    ]
+  },
+  {
+    "name": "Bottom sheet: mở",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": [],
+    "shifts": []
+  },
+  {
+    "name": "Bottom sheet: đóng",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": [],
+    "shifts": []
+  },
+  {
+    "name": "Form Đăng nhập: hiện lỗi",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0195,
+    "clsOfficial": 0,
+    "worst": "0.0195 @ label.grid.gap-2 y289→317 h80→108 | a.inline-flex.min-h-11 y389→445 h44→44",
+    "moved": [],
+    "shifts": [
+      "0.0195 @ label.grid.gap-2 y289→317 h80→108 | a.inline-flex.min-h-11 y389→445 h44→44"
+    ]
+  },
+  {
+    "name": "Form Đăng ký: hiện lỗi",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0163,
+    "clsOfficial": 0,
+    "worst": "0.0163 @ label.grid.gap-2 y289→317 h80→108 | p.mt-6.text-center y461→517 h44→44",
+    "moved": [],
+    "shifts": [
+      "0.0163 @ label.grid.gap-2 y289→317 h80→108 | p.mt-6.text-center y461→517 h44→44"
+    ]
+  },
+  {
+    "name": "Form Quên mật khẩu: hiện lỗi",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0022,
+    "clsOfficial": 0,
+    "worst": "0.0022 @ a.inline-flex.min-h-11 y337→365 h44→44 | p.m-0.text-body-sm y430→458 h44→44",
+    "moved": [],
+    "shifts": [
+      "0.0022 @ a.inline-flex.min-h-11 y337→365 h44→44 | p.m-0.text-body-sm y430→458 h44→44"
+    ]
+  },
+  {
+    "name": "Form Đặt lại mật khẩu: hiện lỗi",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0164,
+    "clsOfficial": 0,
+    "worst": "0.0164 @ label.grid.gap-2 y289→337 h80→108 | p.m-0.text-body-sm y486→562 h44→44",
+    "moved": [],
+    "shifts": [
+      "0.0164 @ label.grid.gap-2 y289→337 h80→108 | p.m-0.text-body-sm y486→562 h44→44"
+    ]
+  }
+]

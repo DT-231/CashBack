@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { formatVnd } from "@/lib/format";
+import { AnimatedNumber } from "@/components/motion";
 
 /** Số dư "Có thể rút" + avatar chữ cái + menu tài khoản (Esc, bấm ngoài để đóng). `balance` null khi chưa tải được. */
 export function AccountMenu({ email, balance, onLogout }: { email: string; balance: number | null; onLogout: () => void }) {
@@ -18,7 +19,7 @@ export function AccountMenu({ email, balance, onLogout }: { email: string; balan
   }, [open]);
   const initial = (email.trim()[0] ?? "").toUpperCase(); // chưa có email: ô tròn trống, không nháy "?"
   return <div ref={box} className="relative flex items-center gap-2">
-    {balance === null ? <span aria-hidden="true" className="hidden h-11 w-24 md:block" /> : <Link href="/wallet" aria-label={`Có thể rút ${formatVnd(balance)}`} className="inline-flex min-h-11 items-center font-bold tabular-nums text-heading no-underline">{formatVnd(balance)}</Link>}
+    {balance === null ? <span aria-hidden="true" className="hidden h-11 w-24 md:block" /> : <Link href="/wallet" aria-label={`Có thể rút ${formatVnd(balance)}`} className="inline-flex min-h-11 items-center font-bold tabular-nums text-heading no-underline"><AnimatedNumber value={balance} format={formatVnd} /></Link>}
     <button type="button" aria-label="Menu tài khoản" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-heading">
       <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-primary-subtle font-bold text-primary-text">{initial}</span><ChevronDown size={18} aria-hidden="true" className="hidden md:block" /></button>
     {open && <div className="absolute right-0 top-full z-40 mt-2 grid min-w-56 animate-fade gap-1 rounded-md border border-border bg-surface p-2 shadow-md">

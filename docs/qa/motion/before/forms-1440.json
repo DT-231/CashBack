@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Banner xác minh: bấm gửi lại (hiện kết quả)",
+    "viewport": "1440",
+    "clsAll": 0.0315,
+    "clsOfficial": 0,
+    "worst": "0.0315 @ div | div",
+    "moved": []
+  },
+  {
+    "name": "Rút tiền: lỗi form",
+    "viewport": "1440",
+    "clsAll": 0.0012,
+    "clsOfficial": 0,
+    "worst": "0.0012 @ div",
+    "moved": []
+  },
+  {
+    "name": "Thêm ngân hàng: lỗi form",
+    "viewport": "1440",
+    "clsAll": 0.0077,
+    "clsOfficial": 0,
+    "worst": "0.0077 @ label | label",
+    "moved": []
+  }
+]

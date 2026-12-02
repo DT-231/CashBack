@@ -47,3 +47,11 @@ Cất mỗi khóa ở **hai nơi ngoài máy** (trình quản lý mật khẩu +
 
 ## Xoay khóa đã thực hiện (đợt QA, 2026-11-30 18:33:45 +0700)
 `.env` cũ được coi là đã lộ nên đã xoay `SUBID_SECRET`, `JWT_SECRET`, `IP_SALT`, `BANK_ENC_KEY`, `BFF_SHARED_SECRET` (đồng bộ sang `frontend/.env.local`); `BACKUP_ENC_KEY` không đổi (không nằm trong `.env`). Kiểm bằng dấu vân tay `sha256[:8]` trước/sau (khác hết), không in giá trị. Hệ quả: mọi phiên đăng nhập cũ hết hiệu lực (`JWT_SECRET`); chữ ký `sub_id` cũ không còn khớp (không đặt `SUBID_SECRET_PREVIOUS` vì chỉ còn dữ liệu dev; production cần đặt nếu còn đơn đang chờ đối soát); băm IP/click đổi (`IP_SALT`). Dữ liệu mã hóa bằng `BANK_ENC_KEY` lúc đó: 0 tài khoản ngân hàng, 0 TOTP, 0 cookie Shopee (nên không cần mã hóa lại). **Nhắc: sao lưu `.env` mới ra hai nơi ngoài máy.**
+
+## Bí mật ngoài repo trên máy dev: `~/.cashback-secrets/` (quyền thư mục 700, tệp 600)
+| Tệp | Nội dung | Dùng bởi |
+|---|---|---|
+| `backup.key` | `BACKUP_ENC_KEY` (khóa mã hóa sao lưu, xem `backup.md`) | `backend/scripts/backup_db.py` |
+| `app-db.url` | URL đầy đủ của role `cashback_app` (`postgresql+psycopg://cashback_app:<mật khẩu>@127.0.0.1:5433/cashback`) | API khi `WITHDRAWALS_ENABLED=1` (từ chối chạy bằng superuser/chủ bảng) |
+Nạp mà không in: `DATABASE_URL="$(cat ~/.cashback-secrets/app-db.url)" ... python -m app.main_api`. Luôn đọc từ tệp này; KHÔNG đặt lại mật khẩu role mỗi lần dựng môi trường (chỉ đổi khi xoay khóa, rồi ghi đè tệp). Không để bí mật ở Desktop/Downloads (đồng bộ iCloud) hay trong repo. Môi trường xem tay cho PO: `docs/qa/QA-RULES.md` mục "Luật môi trường xem tay".
+

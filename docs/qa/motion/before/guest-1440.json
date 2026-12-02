@@ -1,0 +1,347 @@
+[
+  {
+    "name": "Hero: hiện lỗi ô dán link",
+    "viewport": "1440",
+    "clsAll": 0.0118,
+    "clsOfficial": 0,
+    "worst": "0.0118 @ div | section#how-it-works",
+    "moved": [
+      {
+        "el": "div[img] \"Có thể rút250.000 ₫Ví dụ\"",
+        "dx": 0,
+        "dy": 33
+      },
+      {
+        "el": "span",
+        "dx": 0,
+        "dy": 33
+      },
+      {
+        "el": "div \"Có thể rút250.000 ₫Ví dụ\"",
+        "dx": 0,
+        "dy": 33
+      },
+      {
+        "el": "p \"Có thể rút\"",
+        "dx": 0,
+        "dy": 33
+      },
+      {
+        "el": "svg",
+        "dx": 0,
+        "dy": 33
+      },
+      {
+        "el": "path",
+        "dx": 0,
+        "dy": 33
+      },
+      {
+        "el": "path",
+        "dx": 0,
+        "dy": 33
+      },
+      {
+        "el": "p \"250.000 ₫\"",
+        "dx": 0,
+        "dy": 33
+      }
+    ]
+  },
+  {
+    "name": "Hero: ẩn lỗi khi gõ",
+    "viewport": "1440",
+    "clsAll": 0.0118,
+    "clsOfficial": 0.0118,
+    "worst": "0.0118 @ div | span",
+    "moved": [
+      {
+        "el": "div[img] \"Có thể rút250.000 ₫Ví dụ\"",
+        "dx": 0,
+        "dy": -33
+      },
+      {
+        "el": "span",
+        "dx": 0,
+        "dy": -33
+      },
+      {
+        "el": "div \"Có thể rút250.000 ₫Ví dụ\"",
+        "dx": 0,
+        "dy": -33
+      },
+      {
+        "el": "p \"Có thể rút\"",
+        "dx": 0,
+        "dy": -33
+      },
+      {
+        "el": "svg",
+        "dx": 0,
+        "dy": -33
+      },
+      {
+        "el": "path",
+        "dx": 0,
+        "dy": -33
+      },
+      {
+        "el": "path",
+        "dx": 0,
+        "dy": -33
+      },
+      {
+        "el": "p \"250.000 ₫\"",
+        "dx": 0,
+        "dy": -33
+      }
+    ]
+  },
+  {
+    "name": "Hero: lỗi link sai định dạng",
+    "viewport": "1440",
+    "clsAll": 0.0161,
+    "clsOfficial": 0,
+    "worst": "0.0161 @ div | section#how-it-works",
+    "moved": [
+      {
+        "el": "div[img] \"Có thể rút250.000 ₫Ví dụ\"",
+        "dx": 0,
+        "dy": 45
+      },
+      {
+        "el": "span",
+        "dx": 0,
+        "dy": 45
+      },
+      {
+        "el": "div \"Có thể rút250.000 ₫Ví dụ\"",
+        "dx": 0,
+        "dy": 45
+      },
+      {
+        "el": "p \"Có thể rút\"",
+        "dx": 0,
+        "dy": 45
+      },
+      {
+        "el": "svg",
+        "dx": 0,
+        "dy": 45
+      },
+      {
+        "el": "path",
+        "dx": 0,
+        "dy": 45
+      },
+      {
+        "el": "path",
+        "dx": 0,
+        "dy": 45
+      },
+      {
+        "el": "p \"250.000 ₫\"",
+        "dx": 0,
+        "dy": 45
+      }
+    ]
+  },
+  {
+    "name": "FAQ: mở",
+    "viewport": "1440",
+    "clsAll": 0.0144,
+    "clsOfficial": 0,
+    "worst": "0.0144 @ footer | details",
+    "moved": []
+  },
+  {
+    "name": "FAQ: đóng",
+    "viewport": "1440",
+    "clsAll": 0.0144,
+    "clsOfficial": 0,
+    "worst": "0.0144 @ footer | details",
+    "moved": []
+  },
+  {
+    "name": "Dialog: mở",
+    "viewport": "1440",
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": []
+  },
+  {
+    "name": "Dialog: đóng",
+    "viewport": "1440",
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": []
+  },
+  {
+    "name": "Form Đăng nhập: hiện lỗi",
+    "viewport": "1440",
+    "clsAll": 0.0041,
+    "clsOfficial": 0,
+    "worst": "0.0041 @ div | p",
+    "moved": [
+      {
+        "el": "div \"Đăng nhậpEmailHãy nhập e\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "div \"Đăng nhậpEmailHãy nhập e\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "h1 \"Đăng nhập\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "form \"EmailHãy nhập email.Mật \"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "label \"EmailHãy nhập email.\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "input#login-email",
+        "dx": 0,
+        "dy": -28
+      }
+    ]
+  },
+  {
+    "name": "Form Đăng ký: hiện lỗi",
+    "viewport": "1440",
+    "clsAll": 0.0036,
+    "clsOfficial": 0,
+    "worst": "0.0036 @ div | p",
+    "moved": [
+      {
+        "el": "div \"Tạo tài khoảnEmailHãy nh\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "div \"Tạo tài khoảnEmailHãy nh\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "h1 \"Tạo tài khoản\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "form \"EmailHãy nhập email.Mật \"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "label \"EmailHãy nhập email.\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "input#register-email",
+        "dx": 0,
+        "dy": -28
+      }
+    ]
+  },
+  {
+    "name": "Form Quên mật khẩu: hiện lỗi",
+    "viewport": "1440",
+    "clsAll": 0.0012,
+    "clsOfficial": 0,
+    "worst": "0.0012 @ div | p",
+    "moved": [
+      {
+        "el": "div \"Quên mật khẩuEmailHãy nh\"",
+        "dx": 0,
+        "dy": -14
+      },
+      {
+        "el": "div \"Quên mật khẩuEmailHãy nh\"",
+        "dx": 0,
+        "dy": -14
+      },
+      {
+        "el": "h1 \"Quên mật khẩu\"",
+        "dx": 0,
+        "dy": -14
+      },
+      {
+        "el": "form \"EmailHãy nhập email.Gửi \"",
+        "dx": 0,
+        "dy": -14
+      },
+      {
+        "el": "label \"EmailHãy nhập email.\"",
+        "dx": 0,
+        "dy": -14
+      },
+      {
+        "el": "input#forgot-email",
+        "dx": 0,
+        "dy": -14
+      }
+    ]
+  },
+  {
+    "name": "Form Đặt lại mật khẩu: hiện lỗi",
+    "viewport": "1440",
+    "clsAll": 0.0031,
+    "clsOfficial": 0,
+    "worst": "0.0031 @ div | p",
+    "moved": [
+      {
+        "el": "div \"Đặt lại mật khẩuMật khẩu\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "div \"Đặt lại mật khẩuMật khẩu\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "h1 \"Đặt lại mật khẩu\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "form \"Mật khẩu mớiHãy nhập mật\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "label \"Mật khẩu mớiHãy nhập mật\"",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "span",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "input#reset-password",
+        "dx": 0,
+        "dy": -28
+      },
+      {
+        "el": "span",
+        "dx": 0,
+        "dy": -28
+      }
+    ]
+  }
+]

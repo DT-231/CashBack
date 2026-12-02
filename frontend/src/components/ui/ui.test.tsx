@@ -9,7 +9,7 @@ describe("Button", () => {
     const onClick = vi.fn();
     render(<Button loading onClick={onClick}>Gửi</Button>);
     const b = screen.getByRole("button") as HTMLButtonElement;
-    expect(b.disabled).toBe(true); expect(b.getAttribute("aria-busy")).toBe("true");
+    expect(b.getAttribute("aria-disabled")).toBe("true"); expect(b.disabled).toBe(false); expect(b.getAttribute("aria-busy")).toBe("true");
     fireEvent.click(b); expect(onClick).not.toHaveBeenCalled();
   });
   it("disabled thì không gọi onClick; nút thường bấm được", () => {
@@ -50,5 +50,17 @@ describe("Dialog focus trap (QA-018)", () => {
     screen.getByRole("button", { name: "ngoài" }).focus(); fireEvent.keyDown(document, { key: "Tab" });
     expect(document.activeElement).toBe(close);
     fireEvent.keyDown(document, { key: "Escape" }); expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("Button khoá tạm (locked)", () => {
+  it("aria-disabled, chặn bấm/submit, vẫn nhận focus; disabled thật vẫn là disabled", () => {
+    const onClick = vi.fn(); const onSubmit = vi.fn((e: Event) => e.preventDefault());
+    render(<form onSubmit={onSubmit as never}><Button type="submit" locked onClick={onClick}>Gửi lại sau 42 giây</Button><Button type="button" disabled>Tắt</Button></form>);
+    const b = screen.getByRole("button", { name: "Gửi lại sau 42 giây" }) as HTMLButtonElement;
+    b.focus(); expect(document.activeElement).toBe(b);
+    fireEvent.click(b); expect(onClick).not.toHaveBeenCalled(); expect(onSubmit).not.toHaveBeenCalled();
+    expect(b.getAttribute("aria-disabled")).toBe("true"); expect(b.disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "Tắt" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

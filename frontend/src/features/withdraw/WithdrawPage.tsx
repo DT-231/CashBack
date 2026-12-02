@@ -170,7 +170,7 @@ export default function WithdrawPage() {
               <option value="">Chọn tài khoản</option>{accounts.filter((account) => account.usable_now).map((account) => <option key={account.id} value={account.id}>{account.bank_code} · •••• {account.last4}</option>)}
             </select>{accountErr && <span id="withdraw-account-note" className="text-body-sm font-medium text-error-text">{accountErr}</span>}</label>
             {formError && <Alert>{formError}</Alert>}
-            <Button type="submit" block disabled={cannotSubmit} aria-busy={submitting || undefined}>{submitting ? "Đang gửi…" : "Gửi yêu cầu rút"}</Button>
+            <Button type="submit" block loading={submitting} disabled={cannotSubmit && !submitting}>{submitting ? "Đang gửi…" : "Gửi yêu cầu rút"}</Button>
           </form>
           <div className="grid gap-2 border-t border-border pt-4"><h2 className="m-0 text-h3 font-bold text-heading">Tài khoản ngân hàng</h2>
             <p className="m-0 text-body-sm text-muted">Tài khoản mới dùng được sau {rules.bank_change_cooldown_hours} giờ kể từ khi thêm</p>

@@ -1,0 +1,36 @@
+[
+  {
+    "name": "Banner xác minh: bấm gửi lại (hiện kết quả)",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0,
+    "clsOfficial": 0,
+    "worst": "",
+    "moved": [],
+    "shifts": []
+  },
+  {
+    "name": "Rút tiền: lỗi form",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0019,
+    "clsOfficial": 0,
+    "worst": "0.0019 @ div.grid.gap-2 y783→811 h61→33",
+    "moved": [],
+    "shifts": [
+      "0.0019 @ div.grid.gap-2 y783→811 h61→33"
+    ]
+  },
+  {
+    "name": "Thêm ngân hàng: lỗi form",
+    "viewport": "390",
+    "expands": false,
+    "clsAll": 0.0469,
+    "clsOfficial": 0,
+    "worst": "0.0469 @ section.grid.gap-4 y606→690 h118→118 | label.grid.gap-2 y413→469 h80→108",
+    "moved": [],
+    "shifts": [
+      "0.0469 @ section.grid.gap-4 y606→690 h118→118 | label.grid.gap-2 y413→469 h80→108"
+    ]
+  }
+]

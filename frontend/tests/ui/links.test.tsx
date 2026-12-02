@@ -69,7 +69,7 @@ describe("LinksPage", () => {
     const button = screen.getByRole("button", { name: "Tạo link hoàn tiền" });
     fireEvent.click(button); fireEvent.click(button);
     expect(api.createLink).toHaveBeenCalledTimes(1);
-    expect(button).toHaveProperty("disabled", true);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
     reject(new MockApiError(400, "invalid_input", "chưa hỗ trợ link rút gọn", null));
     expect((await screen.findByRole("alert")).textContent).toBe("chưa hỗ trợ link rút gọn");
     expect(input).toHaveProperty("value", "https://shopee.vn/short");

@@ -10,14 +10,15 @@ describe("Toast", () => {
     render(<Toast ms={1000} onClose={onClose}>Đã sao chép link</Toast>);
     expect(screen.getByRole("status").textContent).toBe("Đã sao chép link");
     act(() => { vi.advanceTimersByTime(999); }); expect(onClose).not.toHaveBeenCalled();
-    act(() => { vi.advanceTimersByTime(2); }); expect(onClose).toHaveBeenCalledTimes(1);
+    act(() => { vi.advanceTimersByTime(2); }); expect(onClose).not.toHaveBeenCalled();     // đang trượt ra
+    fireEvent.animationEnd(screen.getByRole("status")); expect(onClose).toHaveBeenCalledTimes(1);
   });
   it("lỗi dùng role=alert, không tự ẩn, đóng bằng tay", () => {
     vi.useFakeTimers(); const onClose = vi.fn();
     render(<Toast tone="error" ms={1000} onClose={onClose}>Lỗi</Toast>);
     expect(screen.getByRole("alert")).not.toBeNull();
     act(() => { vi.advanceTimersByTime(5000); }); expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Đóng thông báo" })); expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Đóng thông báo" })); fireEvent.animationEnd(screen.getByRole("alert")); expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 describe("SyncBanner (S-09)", () => {
