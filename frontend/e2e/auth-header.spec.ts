@@ -49,7 +49,7 @@ test.describe("header trang xác thực @390", () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(150);
     expect(await inputs.first().evaluate((i) => i.getBoundingClientRect().bottom), "ô nhập phải đang cuộn khỏi màn hình để focus kéo nó lại").toBeLessThan(0);
-    await inputs.first().focus();
+    await inputs.first().evaluate((i) => { (i as HTMLInputElement).focus({ preventScroll: true }); i.scrollIntoView({ block: "nearest" }); });   // cách trình duyệt/bàn phím ảo đưa ô đang focus vào tầm nhìn tối thiểu: phải tôn trọng scroll-margin
     await page.waitForTimeout(400);
     const [top, bottom] = await Promise.all([inputs.first().evaluate((i) => i.getBoundingClientRect().top), header(page).evaluate((h) => h.getBoundingClientRect().bottom)]);
     expect(top, "ô nhập phải nằm dưới header").toBeGreaterThanOrEqual(bottom);
