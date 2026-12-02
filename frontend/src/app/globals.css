@@ -6,7 +6,8 @@
   html { scrollbar-gutter: stable; overflow-y: scroll; /* luôn chừa chỗ thanh cuộn: trang ngắn↔dài không lệch ngang. Đo ở Chrome: riêng scrollbar-gutter không đủ (QA-022) */ font-family: var(--font-sans); font-size: 16px; line-height: 24px; color: var(--color-body); background: var(--color-background); }
   body { margin: 0; min-width: 320px; }
   h1, h2, h3 { color: var(--color-heading); margin: 0 0 8px; font-weight: 700; text-wrap: balance; /* QA-026: tiêu đề không để lại một chữ mồ côi ở dòng cuối */ }
-  section[id] { scroll-margin-top: calc(var(--header-height) + 16px); /* QA-023: neo cuộn tới không bị header dính che */ }
+  input, select, textarea { scroll-margin-top: calc(var(--header-height) + 16px); }   /* header dính không che ô nhập khi focus/bàn phím ảo */
+section[id] { scroll-margin-top: calc(var(--header-height) + 16px); /* QA-023: neo cuộn tới không bị header dính che */ }
   h1 { font-size: var(--text-h1); line-height: var(--text-h1--line-height); letter-spacing: -0.02em; }
   h2 { font-size: var(--text-h2); line-height: var(--text-h2--line-height); }
   h3 { font-size: var(--text-h3); line-height: var(--text-h3--line-height); }
